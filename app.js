@@ -362,7 +362,9 @@
   // 2 Dec (May): a first visit to the prototype starts connected, so the opening (butterflies) lands on Home and reviewers
   // see the timeline straight away. The set-up screens (QR, code, Who's watching?, Welcome, First viewing) are in the
   // review panel; "Reset (TV not connected)" shows the real first screen.
-  let paired = store.get("paired", true);
+  // 1 Dec (May): every fresh open of the link lands on Home after the butterflies, even if an earlier Reset or Sign out saved
+  // "not connected" in this browser. Reset and Sign out still show the QR screen for the rest of that visit.
+  let paired = true; store.set("paired", true);
 
   // Opening (26 Nov, every time the TV opens): the logo and name, then the logo bursts and butterflies fly out from the centre of the
   // screen (29 Nov), all round, fast, towards you and away, and Home (or the QR screen) appears behind them. About 3 s; any key skips straight there.
