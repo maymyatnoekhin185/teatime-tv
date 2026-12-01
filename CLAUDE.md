@@ -29,7 +29,7 @@ When one of these changes here, change it in the mobile repo too (and the other 
 ## Branches and publishing (set up 19 Nov)
 - **`tv-design`** is the workspace: make and commit all changes here.
 - **`main`** is the approved version the team and client see. GitHub Pages publishes the live site from `main`: https://maymyatnoekhin185.github.io/teatime-tv/
-- **Publish** only when May says so: fast-forward `main` to `tv-design` (`git switch main && git merge --ff-only tv-design && git push origin main`, then switch back to `tv-design`). Never commit work directly on `main`.
+- **Publish** only when May says so: fast-forward `main` to `tv-design` (`git switch main && git merge --ff-only tv-design && git push origin main`, then switch back to `tv-design`). Never commit work directly on `main`. Before publishing, bump the `?v=` tag on `styles.css` and `app.js` in `index.html`, or browsers can keep showing the old version for up to 10 minutes.
 - The repo is public: don't push anything May wants to keep private.
 
 ## TV design notes
