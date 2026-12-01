@@ -359,28 +359,19 @@
   /* ================= Setup screens ================= */
   const S = {};
   let screen = null;
-  // 2 Dec (May): a first visit to the prototype starts connected, so the opening (butterflies) lands on Home and reviewers
-  // see the timeline straight away. The set-up screens (QR, code, Who's watching?, Welcome, First viewing) are in the
-  // review panel; "Reset (TV not connected)" shows the real first screen.
-  let paired = store.get("paired", true);
+  let paired = store.get("paired", false);
 
-  // Opening (2 Dec, May: two moments).
-  //   #splash — opening the app: the TeaTime logo spins beside the name and tagline (about 2.6 s), then it fades to the QR
-  //   screen, or Home once connected. No butterflies.
-  //   #splash/connected — right after the phone and TV connect (QR scanned or the code typed): the logo and branding again,
-  //   then at 1.5 s the butterflies burst from the centre and carry you into Who's watching?. This is the only time they fly.
-  //   #splash/intro — the prototype link only (May): a reviewer has no phone or code, so opening the link plays the logo
-  //   and branding, then the butterflies, then Home, skipping the set-up (the real app never does this).
-  // Any key skips straight on.
+  // Opening (26 Nov, every time the TV opens): the logo and name, then the logo bursts and butterflies fly out from the centre of the
+  // screen (29 Nov), all round, fast, towards you and away, and Home (or the QR screen) appears behind them. About 3 s; any key skips straight there.
   S.splash = {
-    html: (arg) => '<div class="scr splash' + (arg === "connected" || arg === "intro" ? " is-connected" : "") + '">' + glows + '<div class="splash-brand"><img src="' + A("logo-emblem.svg") + '" alt=""><div><div class="name">TeaTime</div><div class="tag">Your family is waiting</div></div></div></div>',
-    mount(arg) {
-      this.next = arg === "connected" ? "name" : arg === "intro" ? "home" : paired ? "home" : "connect";
-      if ((arg === "connected" || arg === "intro") && !reduceMotion) { this.t = setTimeout(() => butterflies(this.next), 1500); return; }
-      this.t = setTimeout(() => { const b = $(".splash-brand", stage); if (b) b.classList.add("is-out"); this.t = setTimeout(() => go(this.next, true), 450); }, arg === "connected" ? 2200 : 2600);
+    html: () => '<div class="scr splash">' + glows + '<div class="splash-brand"><img src="' + A("logo-emblem.svg") + '" alt=""><div><div class="name">TeaTime</div><div class="tag">Your family is waiting</div></div></div></div>',
+    mount() {
+      const next = paired ? "home" : "connect";
+      if (reduceMotion) { this.t = setTimeout(() => go(next, true), 2200); return; }
+      this.t = setTimeout(() => butterflies(next), 1500);
     },
     unmount() { clearTimeout(this.t); },
-    key() { clearTimeout(this.t); go(this.next || (paired ? "home" : "connect"), true); return true; },
+    key() { clearTimeout(this.t); go(paired ? "home" : "connect", true); return true; },
   };
   // A butterfly in the brand colours (29 Nov, redrawn): a rounded forewing with a pointed tip and a hindwing with a gold eye spot,
   // veins, a soft sheen and white dots along the edge; a slim body with curled antennae. The wings beat; each one is one of three gradients.
@@ -2510,7 +2501,7 @@
     paired = true; store.set("paired", true);
     LSTATE.home = null;
     FIRST.t0 = performance.now(); // the phone starts sending its welcome pack now
-    go("splash/connected"); // 2 Dec: the butterflies, then Who's watching? → Welcome → First viewing → Home
+    go("name"); // 29 Nov: Who's watching? → Welcome → First viewing → Home (the connected message lives on the name screen)
   }
   function go(route, replace) {
     const h = "#" + route;
@@ -2720,6 +2711,6 @@
   $(".viewport").addEventListener("transitionend", fit);
   fit();
 
-  if (!location.hash) history.replaceState(null, "", "#splash/intro"); // the prototype link: logo, butterflies, then Home
+  if (!location.hash) history.replaceState(null, "", "#splash");
   render();
 })();
