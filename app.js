@@ -19,6 +19,7 @@
     mai: { name: "Mai", avatar: A("avatar-sarah.jpg") },
     henry: { name: "Henry", avatar: A("avatar-ed.jpg") },
     grace: { name: "Grace", avatar: A("avatar-grace.jpg") },
+    kate: { name: "Kate", avatar: A("avatar-grace.jpg") }, // joins the Johnsons in the "timeline growing" simulation (placeholder avatar)
     // Care home staff who post for residents (care community TV only)
     activities: { name: "Activities team", avatar: A("avatar-community.svg") },
     priya: { name: "Nurse Priya", avatar: A("avatar-grace.jpg") },
@@ -95,15 +96,18 @@
 
   // Moments = what someone sent (unchanged by memories). The bulk upload is one moment with 100 photos.
   const P = (src, o) => ({ type: "photo", src: A(src), o: o || "l" });
-  // A video: a real clip in assets/ (placeholder 10 s clips made from family photos; swap in real phone videos any time) + its first frame as the poster.
-  const VID = (clip, poster, o) => ({ type: "video", src: A(clip), poster: A(poster), o: o || "l", dur: 10 });
+  // A video: a clip in assets/ + its cover (the still shown on cards and before it plays). Swap in the family's own phone videos any time.
+  // Real short clips from Pexels (free under the Pexels licence; stock people stand in for the family, like the sample photos).
+  // dur = the clip's length in seconds, shown before the file reports its own.
+  const CLIP_SECS = { "clip-lunch-l.mp4": 13, "clip-presents-l.mp4": 14, "clip-drawing-p.mp4": 7, "clip-tom-p.mp4": 19, "clip-dog-l.mp4": 18 };
+  const VID = (clip, poster, o) => ({ type: "video", src: A(clip), poster: A(poster), o: o || "l", dur: CLIP_SECS[clip] || 10 });
   const MOMENTS = {
     "m-bulk": { by: "sarah", date: "Yesterday", caption: "Six months of us, in one go.", isNew: true, bulk: true, range: "May – Oct 2026",
       memories: ["tl-six", "pl-daylesford", "ev-lily", "ev-out"], items: [] },
     "m-may": { by: "may", date: "12 Oct 2026", caption: "We always enjoy regular visits from Leckie — the kids love the lake!",
       items: [P("photo-kids-path.jpg"), P("photo-autumn-dog.jpg"), P("photo-sarah-3.jpg", "p"), P("photo-beach.jpg"), P("photo-ed-1.jpg")] },
     "m-ed-video": { by: "ed", date: "11 Oct 2026", caption: "Sunday lunch at ours — Lisa, you were missed! Here’s the toast.",
-      items: [VID("clip-lunch-l.webm", "photo-ed-1.jpg")] },
+      items: [VID("clip-lunch-l.mp4", "poster-lunch.jpg")] },
     "m-cake": { by: "sarah", date: "25 Oct 2026", caption: "Six candles, one big breath — happy birthday, Lily!", items: [P("photo-birthday.jpg")] },
     "m-autumn": { by: "tom", date: "10 Oct 2026", caption: "Biscuit’s first proper walk in the leaves.", items: [P("photo-autumn-dog.jpg")] },
     "m-drawing": { by: "sarah", date: "9 Oct 2026", caption: "Mia drew our whole family for you, Grandma — that’s you in the middle!", items: [P("photo-drawing.jpg", "p")] },
@@ -114,31 +118,31 @@
     // Longest captions allowed on the phone (250 characters): one landscape, one portrait.
     "m-long-l": { by: "may", date: "15 Nov 2026", caption: "Mum, we finally made it back to the little beach near Anglesea where you used to take us every summer. The kids built a sandcastle with a moat, Ed fell asleep under the umbrella, and we all agreed the fish and chips are still the best on the coast!", items: [P("photo-beach.jpg"), P("xmas-beach.jpg")] },
     "m-long-p": { by: "sarah", date: "13 Nov 2026", caption: "Found this one from Christmas and it made me cry a little. Lily still talks about that big hug every time we drive past your street. She asked if we can visit again before the holidays, so of course I said yes. Love you heaps, see you very soon.", items: [P("xmas-nan-hug.jpg", "p")] },
-    "m-vid-p": { by: "tom", date: "16 Nov 2026", caption: "Going up on stage for the science prize — Mum filmed it!", items: [VID("clip-tom-p.webm", "photo-tom-grad.jpg", "p")] },
-    "m-mix": { by: "sarah", date: "15 Nov 2026", caption: "Our weekend away: a few photos and a couple of videos.", items: [P("photo-autumn-dog.jpg"), VID("clip-dog-l.webm", "photo-kids-path.jpg"), P("photo-sarah-3.jpg", "p"), VID("clip-drawing-p.webm", "photo-drawing.jpg", "p"), P("photo-beach.jpg")] },
+    "m-vid-p": { by: "tom", date: "16 Nov 2026", caption: "Going up on stage for the science prize — Mum filmed it!", items: [VID("clip-tom-p.mp4", "poster-tom.jpg", "p")] },
+    "m-mix": { by: "sarah", date: "15 Nov 2026", caption: "Our weekend away: a few photos and a couple of videos.", items: [P("photo-autumn-dog.jpg"), VID("clip-dog-l.mp4", "poster-dog.jpg"), P("photo-sarah-3.jpg", "p"), VID("clip-drawing-p.mp4", "poster-drawing.jpg", "p"), P("photo-beach.jpg")] },
     // Every shape a phone sends, in one moment: 16:9, 4:3, 3:2, square, 3:4, 9:16, panorama.
     "m-shapes": { by: "may", date: "14 Nov 2026", caption: "All sorts of shapes from our trip — the TV shows each one whole.", items: [P("photo-kids-path.jpg"), P("shape-43.jpg"), P("photo-sofa-dog.jpg"), P("xmas-tree.jpg"), P("photo-drawing.jpg", "p"), P("xmas-star.jpg", "p"), P("shape-pano.jpg")] },
-    "m-tom-video": { by: "tom", date: "2 Nov 2026", caption: "Biscuit learning to fetch (sort of).", items: [VID("clip-dog-l.webm", "photo-autumn-dog.jpg")] },
-    "m-may-video": { by: "may", date: "19 Oct 2026", caption: "Mia showing you her drawing — she made you a card too!", items: [VID("clip-drawing-p.webm", "photo-drawing.jpg", "p")] },
+    "m-tom-video": { by: "tom", date: "2 Nov 2026", caption: "Biscuit learning to fetch (sort of).", items: [VID("clip-dog-l.mp4", "poster-dog.jpg")] },
+    "m-may-video": { by: "may", date: "19 Oct 2026", caption: "Mia showing you her drawing — she made you a card too!", items: [VID("clip-drawing-p.mp4", "poster-drawing.jpg", "p")] },
     // Last Christmas: older moments, further back than Recent.
     "m-xmas-tree": { by: "sarah", date: "20 Dec 2025", caption: "Tree’s up! Lily put the star on (with a little help).", items: [P("xmas-tree.jpg"), P("xmas-star.jpg", "p")] },
     "m-xmas-baking": { by: "may", date: "22 Dec 2025", caption: "The gingerbread production line is open.", items: [P("xmas-baking.jpg")] },
     "m-xmas-day": { by: "ed", date: "25 Dec 2025", caption: "Christmas lunch at Mum’s — what a feast.", items: [P("xmas-dinner.jpg"), P("xmas-presents.jpg"), P("xmas-nan-hug.jpg", "p")] },
-    "m-xmas-video": { by: "ed", date: "25 Dec 2025", caption: "Leo opening the big present. Worth the wait!", items: [VID("clip-presents-l.webm", "xmas-presents.jpg")] },
+    "m-xmas-video": { by: "ed", date: "25 Dec 2025", caption: "Leo opening the big present. Worth the wait!", items: [VID("clip-presents-l.mp4", "poster-presents.jpg")] },
     "m-boxing": { by: "tom", date: "26 Dec 2025", caption: "Boxing Day swim at Torquay — freezing!", items: [P("xmas-beach.jpg")] },
     // Cheltenham Manor's posts for Margaret (care community TV only; placeholder photos repeat).
     "c-concert": { fam: "community", by: "activities", date: "17 Nov 2026", caption: "Margaret enjoyed the garden concert this afternoon — a lovely sing-along!", items: [P("photo-ed-1.jpg")], isNew: true },
     "c-scones": { fam: "community", by: "activities", date: "14 Nov 2026", caption: "Scone morning in the Lakeside kitchen. Margaret was in charge of the jam!", items: [P("xmas-baking.jpg")] },
     "c-dog": { fam: "community", by: "priya", date: "11 Nov 2026", caption: "Biscuit the therapy dog came to visit. Margaret didn’t want to let him go.", items: [P("photo-sofa-dog.jpg")] },
-    "c-music": { fam: "community", by: "activities", date: "6 Nov 2026", caption: "Music afternoon in the lounge — Margaret led the singing.", items: [VID("clip-lunch-l.webm", "photo-ed-1.jpg")] },
+    "c-music": { fam: "community", by: "activities", date: "6 Nov 2026", caption: "Music afternoon in the lounge — Margaret led the singing.", items: [VID("clip-lunch-l.mp4", "poster-lunch.jpg")] },
     // The other two families on this TV (placeholder photos repeat).
     "m-linh-1": { fam: "nguyens", by: "linh", date: "16 Nov 2026", caption: "Bánh xèo night — the kids flipped their own!", items: [P("xmas-dinner.jpg"), P("xmas-baking.jpg")] },
     "m-nam-1": { fam: "nguyens", by: "nam", date: "8 Nov 2026", caption: "Morning walk before the rain came in.", items: [P("photo-kids-path.jpg")] },
-    "m-mai-video": { fam: "nguyens", by: "mai", date: "1 Nov 2026", caption: "Bà, this song is for you!", items: [VID("clip-drawing-p.webm", "photo-drawing.jpg", "p")] },
+    "m-mai-video": { fam: "nguyens", by: "mai", date: "1 Nov 2026", caption: "Bà, this song is for you!", items: [VID("clip-drawing-p.mp4", "poster-drawing.jpg", "p")] },
     "m-linh-2": { fam: "nguyens", by: "linh", date: "20 Oct 2026", caption: "Mai’s first day at big school.", items: [P("photo-sarah-3.jpg", "p")] },
     "m-henry-1": { fam: "wilsons", by: "henry", date: "14 Nov 2026", caption: "Back on the boat for the first time since winter.", items: [P("photo-beach.jpg"), P("xmas-beach.jpg")] },
     "m-grace-1": { fam: "wilsons", by: "grace", date: "3 Nov 2026", caption: "The garden is finally blooming.", items: [P("photo-autumn-dog.jpg")] },
-    "m-henry-video": { fam: "wilsons", by: "henry", date: "24 Oct 2026", caption: "Grandpa’s famous card trick, filmed at last.", items: [VID("clip-lunch-l.webm", "photo-ed-1.jpg")] },
+    "m-henry-video": { fam: "wilsons", by: "henry", date: "24 Oct 2026", caption: "Grandpa’s famous card trick, filmed at last.", items: [VID("clip-lunch-l.mp4", "poster-lunch.jpg")] },
   };
   // Sarah's 100 photos, May – Oct 2026 (placeholder photos repeat). Grouped by month for the opened view.
   const BULK_MONTHS = [["2026-10", 18], ["2026-09", 21], ["2026-08", 17], ["2026-07", 16], ["2026-06", 14], ["2026-05", 14]];
@@ -153,6 +157,62 @@
       }
     });
   })();
+  /* ----- Family timeline (Timeline Home, 25 Nov) -----
+     A story = everything the family sent from the same day (and place), whoever sent it. Each person's part (c) keeps
+     their own caption. A story sent by 2+ people is "shared". title null = nobody named it on the phone → its date is the title.
+     later: Kate's part only appears once she joins (Simulate). fam "community" = the care home's posts (care TV only). */
+  const TL_RAW = [
+    { id: "tl-xmas", tod: "Afternoon", m: "2025-12", d: 25, title: "Christmas at Mum’s", place: "Box Hill", c: [
+      { by: "sarah", cap: "Tree’s up! Lily put the star on (with a little help).", items: [P("xmas-tree.jpg"), P("xmas-star.jpg", "p"), P("xmas-baking.jpg")] },
+      { by: "ed", cap: "Christmas lunch at Mum’s — what a feast. Leo couldn’t wait for the big present.", items: [P("xmas-dinner.jpg"), VID("clip-presents-l.mp4", "poster-presents.jpg"), P("xmas-nan-hug.jpg", "p")] },
+      { by: "kate", later: true, cap: "Thanks for having us, Mum! The kids haven’t stopped talking about it.", items: [P("xmas-presents.jpg"), P("photo-drawing.jpg", "p"), P("photo-sarah-3.jpg", "p")] }] },
+    { id: "tl-boxing", tod: "Morning", m: "2025-12", d: 26, title: "Boxing Day swim", place: "Torquay", c: [
+      { by: "tom", cap: "Boxing Day swim at Torquay — freezing!", items: [P("xmas-beach.jpg")] }] },
+    { id: "tl-daylesford", tod: "Afternoon", m: "2026-05", d: 10, title: "A weekend in Daylesford", place: "Daylesford", c: [
+      { by: "sarah", cap: "Leaves everywhere and two very happy kids.", items: [P("photo-autumn-dog.jpg"), P("photo-kids-path.jpg")] },
+      { by: "tom", cap: "Biscuit’s first proper walk in the leaves.", items: [VID("clip-dog-l.mp4", "poster-dog.jpg")] }] },
+    { id: "tl-june", tod: "Morning", m: "2026-06", d: 21, title: null, c: [
+      { by: "sarah", cap: "Quiet morning with the little one. Rosie wouldn’t leave her side.", items: [P("photo-sarah-3.jpg", "p"), P("photo-sofa-dog.jpg")] }] },
+    { id: "tl-torquay", tod: "Evening", m: "2026-07", d: 14, title: "Picnic at Torquay", place: "Torquay", c: [
+      { by: "ed", cap: "Fish and chips on the sand, and nobody wanted to go home.", items: [P("shape-pano.jpg"), P("photo-beach.jpg")] },
+      { by: "sarah", cap: "Mia found a crab and named it Kevin.", items: [P("xmas-beach.jpg")] }] },
+    { id: "tl-lakewalk", tod: "Morning", m: "2026-08", d: 9, title: null, place: "Lake Wendouree", c: [
+      { by: "kate", later: true, cap: "Leo and Mia held hands all the way round the lake.", items: [P("shape-43.jpg"), P("photo-kids-path.jpg")] }] },
+    { id: "tl-drawing", tod: "Afternoon", m: "2026-09", d: 9, title: "Mia’s drawing for Grandma", c: [
+      { by: "sarah", cap: "Mia drew our whole family for you, Grandma — that’s you in the middle!", items: [P("photo-drawing.jpg", "p"), P("photo-sarah-3.jpg", "p"), P("photo-tom-grad.jpg", "p")] },
+      { by: "may", cap: "She made you a card too — here she is showing it off.", items: [VID("clip-drawing-p.mp4", "poster-drawing.jpg", "p")] }] },
+    { id: "tl-dinner", tod: "Evening", m: "2026-10", d: 4, title: "Dad’s birthday dinner", c: [
+      { by: "ed", cap: "Everyone round the table for Dad’s birthday. Here’s the toast!", items: [P("photo-ed-1.jpg"), VID("clip-lunch-l.mp4", "poster-lunch.jpg")] }] },
+    { id: "tl-lake", tod: "Afternoon", m: "2026-10", d: 12, title: null, c: [
+      { by: "may", cap: "We always enjoy regular visits from Leckie — the kids love the lake!", items: [P("photo-kids-path.jpg"), P("photo-autumn-dog.jpg")] }] },
+    { id: "tl-lily", tod: "Afternoon", m: "2026-10", d: 25, title: "Lily’s 6th birthday", c: [
+      { by: "sarah", cap: "Six candles, one big breath — happy birthday, Lily!", items: [P("photo-birthday.jpg"), P("photo-sofa-dog.jpg")] },
+      { by: "ed", cap: "Cake first, presents second. Lily’s rules.", items: [P("xmas-star.jpg", "p"), P("xmas-nan-hug.jpg", "p"), P("photo-ed-1.jpg")] },
+      { by: "kate", later: true, cap: "Sorry we were late — we brought extra balloons!", items: [P("xmas-presents.jpg")] }] },
+    { id: "tl-anglesea", tod: "Afternoon", m: "2026-11", d: 15, title: "Back to Anglesea", place: "Anglesea", c: [
+      { by: "may", cap: "Mum, we finally made it back to the little beach near Anglesea where you used to take us every summer. The kids built a sandcastle with a moat, Ed fell asleep under the umbrella, and we all agreed the fish and chips are still the best on the coast!", items: [P("photo-beach.jpg"), P("xmas-beach.jpg")] }] },
+    { id: "tl-prize", tod: "Morning", m: "2026-11", d: 16, title: "Tom’s science prize", c: [
+      { by: "tom", cap: "Got the science prize at school today!", items: [P("photo-tom-grad.jpg", "p")] },
+      { by: "sarah", cap: "Going up on stage — I filmed it!", items: [VID("clip-tom-p.mp4", "poster-tom.jpg", "p")] }] },
+    // Cheltenham Manor's posts, as stories on Margaret's timeline (care TV only)
+    { id: "tl-c-dog", tod: "Morning", fam: "community", m: "2026-11", d: 11, title: "Biscuit the therapy dog", c: [{ by: "priya", cap: "Biscuit came to visit. Margaret didn’t want to let him go.", items: [P("photo-sofa-dog.jpg")] }] },
+    { id: "tl-c-scones", tod: "Morning", fam: "community", m: "2026-11", d: 14, title: "Scone morning", c: [{ by: "activities", cap: "Scone morning in the Lakeside kitchen. Margaret was in charge of the jam!", items: [P("xmas-baking.jpg")] }] },
+    { id: "tl-c-concert", tod: "Afternoon", fam: "community", m: "2026-11", d: 17, title: "Garden concert", c: [{ by: "activities", cap: "Margaret enjoyed the garden concert this afternoon — a lovely sing-along!", items: [P("photo-ed-1.jpg"), VID("clip-lunch-l.mp4", "poster-lunch.jpg")] }] },
+  ];
+  const TLmap = {};
+  TL_RAW.forEach((s) => (TLmap[s.id] = s));
+  const KATE = { in: false }; // Simulate → "Kate joins and adds her photos"
+  const tlParts = (s) => s.c.filter((p) => !p.later || KATE.in);
+  // Every photo/video in a story, in order, each knowing who sent it and which part (caption) it belongs to.
+  const storyItems = (s) => tlParts(s).flatMap((p, ci) => p.items.map((it) => Object.assign({}, it, { by: p.by, ci })));
+  const storyFrom = (s) => [...new Set(tlParts(s).map((p) => p.by))];
+  const tlStories = () => TL_RAW.filter((s) => tlParts(s).length && (s.fam !== "community" || isCare())).sort((a, b) => (a.m + pad2(a.d)).localeCompare(b.m + pad2(b.d)));
+  function pad2(n) { return String(n).padStart(2, "0"); }
+  const storyDate = (s, withYear) => { const y = +s.m.slice(0, 4), mo = +s.m.slice(5); return ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][new Date(y, mo - 1, s.d).getDay()] + " " + s.d + " " + MONTHS[mo - 1] + (withYear ? " " + y : ""); };
+  const storyTitle = (s) => s.title || storyDate(s);
+  const storyCover = (s) => { const its = storyItems(s), l = its.find((x) => x.type === "photo" && x.o !== "p") || its[0]; return l.poster || l.src; };
+  const storyNewFrom = (s) => (KATE.in && s.c.some((p) => p.later) ? "kate" : null);
+
   // On Margaret's TV the Johnsons are "Margaret's family" (the phone names a care family after the resident).
   const famName = (fam) => (isCare() && fam.id === "johnsons" ? "Margaret’s family" : fam.name);
   const FAMILY_OF = (m) => (m && m.fam === "community" ? TV.community : famName(FAMILIES.find((f) => f.id === ((m && m.fam) || "johnsons")) || FAMILIES[0]));
@@ -169,14 +229,33 @@
     get(k, d) { try { const v = localStorage.getItem("teatime.tv." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem("teatime.tv." + k, JSON.stringify(v)); } catch (e) {} },
   };
-  const CONCEPTS = { A: "Rails on Home", B: "Memories space", C: "Featured + one rail" };
   const q = new URLSearchParams(location.search);
-  // 19 Nov: the old C (channels on Home) was dropped and its channels became a rail; the old D (Featured + one rail) is now C.
-  let concept = q.get("concept") || store.get("concept", "C");
-  if (concept === "D") concept = "C";
-  if (!CONCEPTS[concept]) concept = "C";
-  let launch = q.has("launch") ? q.get("launch") === "1" : store.get("launch", false); // launch = no AI yet: no People, no Events
+  // Memories on Home (29 Nov): design A only, every memory type its own rail. B (a Memories space) and C (featured + one rail) were removed.
+  const launch = false; // the "launch version" (no AI: no People, no Events) was a review-panel option until 26 Nov; removed
   TV = TVS[q.get("tv") === "care" || (!q.has("tv") && store.get("tv", "home") === "care") ? "care" : "home"];
+  // Home is the family timeline (25 Nov: the Classic immersive-list Home was removed; its rails live on under the timeline, Show → All).
+  const TLV = { view: "months", filter: "all" }; // timeline: Months or Years; which rails the Show chips picked
+  // Timeline look and behaviour (25 Nov, quick sketches for review): line (current) · playhead · string (the month mosaic was tried and removed, 25 Nov); off · step · cinema · drift
+  // 26 Nov, more looks from May’s references: scrap (a photo diary; plays itself on paper) · depth (a corridor of cards)
+  const TL_LOOKS = ["playhead", "string", "scrap", "depth"]; // 30 Nov: Line and Film reel dropped; 1 Dec: Tea vine dropped
+  TLV.look = q.get("look") || store.get("tllook", "playhead"); if (!TL_LOOKS.includes(TLV.look)) TLV.look = "playhead";
+  // Where the Show filters live (26 Nov, to compare): chips under the timeline, or buttons at the top (each button its own page)
+  TLV.tabs = "chips"; // 1 Dec: the Show filters are chips under the timeline (the "buttons at the top" option was removed)
+  // 29 Nov, ideas from the client's "Next Look and Feel" deck, as options next to ours (our designs stay the default):
+  // hero: where Play the timeline and Months/Years sit · play: how a story plays · idle: what Home shows when left alone
+  const pick = (k, sk, d, ok) => { const v = q.get(k) || store.get(sk, d); return ok.includes(v) ? v : d; };
+  // 1 Dec (May): how things play is no longer an option. When you choose to watch — Play the timeline, a story, a memory — it
+  // plays as Prints on a table. What plays by itself in the hero (Cinematic) and a moment (one upload) use our transitions
+  // (Push, Zoom, Doors, Iris, Blinds, Fade), as does the slideshow at rest.
+  // The wall shows at rest after the timeline and after memories (collections), never as a moment's own wall unless it's a big
+  // upload (12+ photos). A care TV keeps the slideshow: one photo at a time with its caption is easier to follow.
+  // 2 Dec (May): at rest after the timeline, a story or a memory → the memory wall; after a moment → the slideshow; care TV → slideshow
+  const WALLS = () => !isCare();
+  // For you is always on (top right of the Home hero). 1 Dec: its design follows the timeline look (May's pairs) —
+  // Playhead and Depth corridor → Stamps; Photo string and Scrapbook → Orbit.
+  Object.defineProperty(TLV, "foryou", { enumerable: true, get: () => (TLV.look === "string" || TLV.look === "scrap" ? "orbit" : "stamps") });
+  const PACE = () => (isCare() ? 1.5 : 1); // care TV (memory loss): everything plays 1.5× slower and captions type slower
+  const AUTO = { last: 0, wait: 5000, lastStep: 0, cinema: false, timer: null }; // the timeline playing itself (Cinematic)
   const visibleMem = (id) => MEM[id] && !MEM[id].hidden && (!launch || !MEM[id].ai);
   const memIds = (kind) => Object.keys(MEM).filter((id) => visibleMem(id) && (!kind || MEM[id].kind === kind));
   const newestMems = () => memIds().sort((a, b) => (MEM[b].madeAt || 0) - (MEM[a].madeAt || 0) || (MEM[b].isNew ? 1 : 0) - (MEM[a].isNew ? 1 : 0));
@@ -245,7 +324,10 @@
       else if (dir === "right") { if (b.left < r.right - 2) continue; main = dx; cross = Math.abs(dy); }
       else if (dir === "up") { if (b.bottom > r.top + 2) continue; main = -dy; cross = Math.abs(dx); }
       else { if (b.top < r.bottom - 2) continue; main = dy; cross = Math.abs(dx); }
-      const score = main + cross * 2.2;
+      // Something straight above/below (or beside) — overlapping the focused item — wins over a closer-looking one off to the side,
+      // so Up from a wide button lands on the row just above it, not two rows up
+      const overlap = dir === "up" || dir === "down" ? b.right > r.left + 2 && b.left < r.right - 2 : b.bottom > r.top + 2 && b.top < r.bottom - 2;
+      const score = main + (overlap ? cross * 0.1 : cross * 2.2);
       if (score < bestScore) { bestScore = score; best = el; }
     }
     if (best) setFocus(best);
@@ -279,12 +361,90 @@
   let screen = null;
   let paired = store.get("paired", false);
 
+  // Opening (26 Nov, every time the TV opens): the logo and name, then the logo bursts and butterflies fly out from the centre of the
+  // screen (29 Nov), all round, fast, towards you and away, and Home (or the QR screen) appears behind them. About 3 s; any key skips straight there.
   S.splash = {
-    html: () => '<div class="scr">' + glows + '<div class="splash-brand"><img src="' + A("logo-emblem.svg") + '" alt=""><div><div class="name">TeaTime</div><div class="tag">Your family is waiting</div></div></div></div>',
-    mount() { this.t = setTimeout(() => go(paired ? "home" : "connect", true), 2200); },
+    html: () => '<div class="scr splash">' + glows + '<div class="splash-brand"><img src="' + A("logo-emblem.svg") + '" alt=""><div><div class="name">TeaTime</div><div class="tag">Your family is waiting</div></div></div></div>',
+    mount() {
+      const next = paired ? "home" : "connect";
+      if (reduceMotion) { this.t = setTimeout(() => go(next, true), 2200); return; }
+      this.t = setTimeout(() => butterflies(next), 1500);
+    },
     unmount() { clearTimeout(this.t); },
-    key: () => true,
+    key() { clearTimeout(this.t); go(paired ? "home" : "connect", true); return true; },
   };
+  // A butterfly in the brand colours (29 Nov, redrawn): a rounded forewing with a pointed tip and a hindwing with a gold eye spot,
+  // veins, a soft sheen and white dots along the edge; a slim body with curled antennae. The wings beat; each one is one of three gradients.
+  const BF_GRADS = '<svg class="bf-defs" width="0" height="0" aria-hidden="true"><defs>' +
+    '<linearGradient id="bfA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2B53B"/><stop offset=".5" stop-color="#D20661"/><stop offset="1" stop-color="#6100A5"/></linearGradient>' +
+    '<linearGradient id="bfB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ccc"/><stop offset=".45" stop-color="#f63a90"/><stop offset="1" stop-color="#6100A5"/></linearGradient>' +
+    '<linearGradient id="bfC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe2a0"/><stop offset=".4" stop-color="#F2B53B"/><stop offset="1" stop-color="#D20661"/></linearGradient>' +
+    '<radialGradient id="bfShine" cx=".85" cy=".5" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
+    "</defs></svg>";
+  const FORE = "M100 50 C 84 26, 46 2, 10 0 C 2 0, -2 8, 2 16 C 8 30, 16 44, 30 52 C 52 62, 80 60, 100 58 Z";
+  const HIND = "M100 62 C 82 62, 52 66, 40 80 C 30 92, 34 108, 48 110 C 56 111, 60 117, 62 124 C 66 116, 70 108, 78 100 C 90 88, 98 76, 100 66 Z";
+  const wingSvg = (g) => '<svg viewBox="-4 -4 108 132">' +
+    '<path d="' + HIND + '" fill="url(#' + g + ')" stroke="#2a0a3d" stroke-opacity=".6" stroke-width="2.5"/>' +
+    '<path d="' + FORE + '" fill="url(#' + g + ')" stroke="#2a0a3d" stroke-opacity=".6" stroke-width="2.5"/>' +
+    '<path d="' + FORE + '" fill="url(#bfShine)"/><path d="' + HIND + '" fill="url(#bfShine)" opacity=".7"/>' +
+    '<path d="M10 0 C 2 0, -2 8, 2 16 C 6 25, 11 33, 17 40 C 20 30, 24 18, 30 6 C 24 2, 17 0, 10 0 Z" fill="#2a0a3d" opacity=".35"/>' +
+    '<path d="M100 52 C 70 30, 40 10, 12 3 M100 54 C 70 44, 40 34, 8 18 M100 56 C 74 56, 50 54, 26 48 M100 64 C 80 72, 60 86, 46 104 M100 66 C 88 80, 74 98, 64 116" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.2"/>' +
+    '<g fill="#fff"><circle cx="24" cy="3" r="1.8"/><circle cx="14" cy="4" r="2.2"/><circle cx="6" cy="10" r="2"/><circle cx="4" cy="18" r="1.6"/><circle cx="42" cy="104" r="1.8"/><circle cx="50" cy="109" r="1.5"/><circle cx="46" cy="26" r="4.5" opacity=".25"/></g>' +
+    '<circle cx="62" cy="86" r="5.5" fill="#F2B53B" stroke="#fff" stroke-opacity=".6" stroke-width="1"/><circle cx="62" cy="86" r="2.4" fill="#3a0a55"/></svg>';
+  const BF_BODY = '<svg class="bf-body" viewBox="0 0 30 130"><path d="M15 22 C 12 12, 6 7, 2 3 M15 22 C 18 12, 24 7, 28 3" fill="none" stroke="#2a0a3d" stroke-width="1.8" stroke-linecap="round"/>' +
+    '<circle cx="2" cy="3" r="2.6" fill="#F2B53B"/><circle cx="28" cy="3" r="2.6" fill="#F2B53B"/><circle cx="15" cy="26" r="5" fill="#2a0a3d"/>' +
+    '<ellipse cx="15" cy="44" rx="5.5" ry="13" fill="#3a1050"/><ellipse cx="15" cy="82" rx="4" ry="26" fill="#3a1050"/><ellipse cx="13.6" cy="44" rx="1.6" ry="8" fill="#fff" opacity=".3"/></svg>';
+  function butterflies(next) {
+    const n = 30, ns = 44, layer = document.createElement("div");
+    const grads = ["bfA", "bfB", "bfC"];
+    layer.className = "bfly";
+    layer.innerHTML = BF_GRADS + '<div class="bfly-veil">' + glows + '</div><div class="bfly-bloom"></div>' +
+      Array.from({ length: ns }, () => '<i class="bf-spark"></i>').join("") +
+      Array.from({ length: n }, (_, i) => { const w = wingSvg(grads[i % 3]); return '<div class="bf"><div class="bf-w l">' + w + '</div><div class="bf-w r">' + w + "</div>" + BF_BODY + "</div>"; }).join("");
+    // The logo and name fade as before; the butterflies burst from the exact centre of the screen (on the 1920 × 1080 stage)
+    const brand = $(".splash-brand", stage), ox = 960, oy = 540;
+    if (brand) brand.classList.add("is-burst");
+    const bloom = $(".bfly-bloom", layer); bloom.style.left = ox + "px"; bloom.style.top = oy + "px";
+    stage.appendChild(layer);
+    // An even burst all round the logo: each butterfly curls a little to one side as it flies out, flutters, and grows as it comes towards you.
+    // Gold sparkles follow, slower, and twinkle out.
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const path = (ang, dist, curl) => { const x1 = Math.cos(ang) * dist, y1 = Math.sin(ang) * dist * 0.62; return { x1, y1, cx: x1 * 0.45 - Math.sin(ang) * curl, cy: y1 * 0.45 + Math.cos(ang) * curl * 0.62 }; };
+    const flies = $$(".bf", layer).map((el, i) => Object.assign({ el, s0: rnd(0.28, 0.45), s1: rnd(1.3, 2.5), delay: rnd(0, 320), dur: rnd(1100, 1600), wob: rnd(10, 22), ph: rnd(0, 6.28) },
+      path((i / n) * Math.PI * 2 + rnd(-0.12, 0.12), rnd(1150, 1600), rnd(-260, 260))));
+    flies.forEach((f) => f.el.style.setProperty("--beat", rnd(0.12, 0.18).toFixed(3) + "s"));
+    const sparks = $$(".bf-spark", layer).map((el, i) => Object.assign({ el, s0: rnd(0.5, 1), s1: rnd(0.2, 0.6), delay: rnd(60, 700), dur: rnd(1200, 1900), wob: 0, ph: 0, spark: true },
+      path((i / ns) * Math.PI * 2 + rnd(-0.2, 0.2), rnd(380, 900), rnd(-120, 120))));
+    const all = flies.concat(sparks);
+    const t0 = performance.now();
+    let swapped = false;
+    const tick = (now) => {
+      const t = now - t0;
+      if (!swapped && !layer.isConnected) return; // a key skipped the opening
+      if (!swapped && t > 560) { swapped = true; go(next, true); stage.appendChild(layer); layer.classList.add("is-open"); } // Home appears behind the swarm
+      let alive = false;
+      all.forEach((f) => {
+        const k = Math.min(1, Math.max(0, (t - f.delay) / f.dur));
+        const e = f.spark ? 1 - (1 - k) * (1 - k) : k * k * (3 - 2 * k) * 0.45 + k * k * 0.55; // butterflies speed up as they leave; sparkles drift and slow
+        if (k < 1) alive = true;
+        let x = (1 - e) * (1 - e) * 0 + 2 * (1 - e) * e * f.cx + e * e * f.x1, y = 2 * (1 - e) * e * f.cy + e * e * f.y1;
+        const dx = 2 * (1 - e) * f.cx + 2 * e * (f.x1 - f.cx), dy = 2 * (1 - e) * f.cy + 2 * e * (f.y1 - f.cy);
+        const s = f.s0 + (f.s1 - f.s0) * e;
+        if (f.spark) {
+          f.el.style.transform = "translate(" + (ox + x).toFixed(1) + "px," + (oy + y).toFixed(1) + "px) scale(" + s.toFixed(2) + ")";
+          f.el.style.opacity = t < f.delay ? 0 : (1 - k) * (0.55 + 0.45 * Math.sin(t / 60 + f.x1));
+          return;
+        }
+        const len = Math.hypot(dx, dy) || 1, w = Math.sin(t / 90 + f.ph) * f.wob; // flutter: a little side to side across the path
+        x += (-dy / len) * w; y += (dx / len) * w;
+        const rot = Math.atan2(dy, dx) * 57.3 + 90 + Math.sin(t / 140 + f.ph) * 8;
+        f.el.style.transform = "translate(" + (ox + x).toFixed(1) + "px," + (oy + y).toFixed(1) + "px) rotate(" + rot.toFixed(1) + "deg) scale(" + s.toFixed(2) + ")";
+        f.el.style.opacity = t < f.delay ? 0 : k < 0.08 ? k / 0.08 : k > 0.82 ? (1 - k) / 0.18 : 1;
+      });
+      if (alive && layer.isConnected) requestAnimationFrame(tick); else layer.remove();
+    };
+    requestAnimationFrame(tick);
+  }
 
   // First screen when this TV isn't connected. Scanning with any phone camera opens TeaTime (or the app store), signs in,
   // and goes to "Name your family" (or picks the family) — then this TV is connected. Nothing to type on the TV.
@@ -309,7 +469,8 @@
       const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "✓"];
       return '<div class="scr">' + glows +
         '<div class="photo-wash" style="left:600px;width:1320px;background-image:url(' + A("photo-birthday.jpg") + ');background-size:auto 100%;background-position:-49px 0"></div>' +
-        '<div class="abs" style="left:600px;top:0;width:1320px;height:1080px;background:linear-gradient(90deg,#1a1226 0%,rgba(26,18,38,.95) 22%,rgba(26,18,38,.35) 55%,rgba(26,18,38,0) 100%)"></div>' +
+        // The fade starts 40px before the photo, solid, so the photo's left edge never shows as a hairline when the screen is scaled
+        '<div class="abs" style="left:560px;top:0;width:1360px;height:1080px;background:linear-gradient(90deg,#1a1226 0%,#1a1226 4%,rgba(26,18,38,.95) 24%,rgba(26,18,38,.35) 56%,rgba(26,18,38,0) 100%)"></div>' +
         '<div class="wash-bottom"></div>' + topbarCompact +
         '<div class="setup-copy" style="width:1920px;gap:56px;padding-bottom:60px"><div style="display:flex;flex-direction:column;gap:40px">' +
         '<div><div class="t-title">Enter the code from your family</div><p class="t-body muted" style="width:900px;margin:24px 0 0;line-height:44px">It’s in the set-up message your family sent from the TeaTime app. At a care home, staff can help type it in.</p></div>' +
@@ -357,7 +518,7 @@
 
   /* ================= Rails (immersive list) — shared by Home, Memories and the opened 100-photo moment ================= */
   // Card sizes [w, h, focused w, focused h]
-  const SIZE = { moment: [330, 440, 356, 475], memory: [560, 315, 600, 338], door: [560, 315, 600, 338], channel: [560, 315, 600, 338], person: [240, 300, 240, 300], photo: [352, 198, 380, 214] };
+  const SIZE = { moment: [330, 440, 356, 475], memory: [560, 315, 600, 338], story: [560, 315, 600, 338], person: [240, 300, 240, 300], photo: [352, 198, 380, 214] };
   const LSTATE = {};
   const lstate = (key) => (LSTATE[key] = LSTATE[key] || { row: 0, cols: {}, offs: {}, onChip: false, focusId: null });
 
@@ -371,27 +532,23 @@
         (video ? '<div class="badge-video"><img src="' + A("icon-play.svg") + '" alt=""></div>' : "") +
         '<div class="cap"><b>' + PEOPLE[m.by].name + "</b><span>" + (m.bulk ? m.range : m.date) + "</span></div></div>";
     }
-    if (it.t === "memory" || it.t === "channel") {
-      const m = MEM[it.id], ch = it.t === "channel";
-      return '<div class="mcard' + (ch ? " is-channel" : "") + '"' + at + ' style="background-image:url(' + phSrc(m.photos[0]) + ')"><div class="scrim"></div>' +
-        '<div class="mtags">' + (ch ? '<span class="kind kind-channel"><i class="live"></i>Channel</span>' : kindChip(m)) + (m.isNew && !ch ? '<span class="pill-new static">New</span>' : "") + "</div>" +
+    if (it.t === "memory") {
+      const m = MEM[it.id];
+      return '<div class="mcard"' + at + ' style="background-image:url(' + phSrc(m.photos[0]) + ')"><div class="scrim"></div>' +
+        '<div class="mtags">' + kindChip(m) + (m.isNew ? '<span class="pill-new static">New</span>' : "") + "</div>" +
         '<div class="badge-video"><img src="' + A("icon-play.svg") + '" alt=""></div>' +
-        '<div class="cap"><b>' + m.title + "</b><span>" + (ch ? "Plays non-stop" : memSub(m).slice(0, 2).join(" · ")) + "</span></div></div>";
-    }
-    if (it.t === "channelAll") {
-      return '<div class="mcard is-channel"' + at + ' style="background-image:url(' + phSrc("xmas-beach") + ')"><div class="scrim"></div>' +
-        '<div class="mtags"><span class="kind kind-channel"><i class="live"></i>Channel</span></div><div class="badge-video"><img src="' + A("icon-play.svg") + '" alt=""></div>' +
-        '<div class="cap"><b>Everything, newest first</b><span>Plays non-stop</span></div></div>';
+        '<div class="cap"><b>' + m.title + "</b><span>" + memSub(m).slice(0, 2).join(" · ") + "</span></div></div>";
     }
     if (it.t === "person") {
       const m = MEM[it.id];
       return '<div class="pcard"' + at + '><div class="face" style="' + faceStyle(m.person) + '"></div><b>' + m.title + "</b><span>" + m.photos.length + " photos</span></div>";
     }
-    if (it.t === "door") {
-      const ids = newestMems(), n = ids.filter((id) => MEM[id].isNew).length;
-      return '<div class="mcard door"' + at + '><div class="collage">' + ids.slice(0, 4).map((id) => '<i style="background-image:url(' + phSrc(MEM[id].photos[0]) + ')"></i>').join("") + '</div><div class="scrim"></div>' +
-        '<div class="mtags"><span class="kind kind-door">Memories</span>' + (n ? '<span class="pill-new static">' + n + " new</span>" : "") + "</div>" +
-        '<div class="cap"><b>' + (it.label || "All memories") + "</b><span>" + ids.length + " memories · people, events, places</span></div></div>";
+    if (it.t === "story") { // a timeline story in a rail (Show chips on the Timeline Home)
+      const s = TLmap[it.id], from = storyFrom(s);
+      return '<div class="mcard"' + at + ' style="background-image:url(' + storyCover(s) + ')"><div class="scrim"></div>' +
+        '<div class="mtags">' + (from.length > 1 ? '<span class="kind tl-shared">Shared</span>' : '<span class="kind kind-door">Story</span>') + (storyNewFrom(s) ? '<span class="pill-new static">New</span>' : "") + "</div>" +
+        '<div class="badge-video"><img src="' + A("icon-play.svg") + '" alt=""></div>' +
+        '<div class="cap"><b>' + storyTitle(s) + "</b><span>" + (s.title ? storyDate(s, s.m < THIS_MONTH.slice(0, 4)) + " · " : "") + countLabel({ items: storyItems(s) }) + "</span></div></div>";
     }
     if (it.t === "photo") {
       const ph = MOMENTS["m-bulk"].items[it.idx];
@@ -404,7 +561,6 @@
   // Four lines, each with one job (big to small): eyebrow (status · kind, small text, no pills) → title → one line of facts → the caption or a short description.
   // Nothing is said twice (e.g. "from Sarah and Ed" lives only in the facts line).
   const NEWTAG = (t) => '<b class="new">' + t + "</b>";
-  const LIVE = '<i class="live"></i>Channel';
   const eyebrow = (...parts) => parts.filter(Boolean).join('<span class="dot">·</span>');
   function heroFor(it) {
     if (it.t === "moment" && MOMENTS[it.id].fam === "community") {
@@ -420,26 +576,19 @@
         who: '<img src="' + who.avatar + '" alt=""><span class="hero-title">' + who.name + "</span>",
         meta: FAMILY_OF(m) + DOT + (m.bulk ? m.items.length + " photos" + DOT + m.range : countLabel(m) + DOT + m.date), quote: "“" + m.caption + "”", caption: true, dots: Math.min(5, m.items.length) };
     }
-    if (it.t === "memory" || it.t === "channel" || it.t === "featured") {
-      const m = MEM[it.id], ch = it.t === "channel";
+    if (it.t === "memory" || it.t === "featured") {
+      const m = MEM[it.id];
       return { bg: m.photos.map(phSrc), portrait: PH[m.photos[0]].o === "p", preview: true,
-        eyebrow: ch ? LIVE : eyebrow(m.isNew ? NEWTAG("New memory") : it.t === "featured" ? "A memory for you" : "", m.label),
+        eyebrow: eyebrow(m.isNew ? NEWTAG("New memory") : it.t === "featured" ? "A memory for you" : "", m.label),
         who: '<span class="hero-title">' + m.title + "</span>",
         meta: [whenOf(m), m.photos.length + " photos", m.from.length ? "from " + names(m.from) : ""].filter(Boolean).join(DOT),
-        quote: ch ? "Plays by itself, one memory after another. Left and right change channel." : m.kind === "person" ? "Every photo with " + (PEOPLE[m.person].you ? "you" : PEOPLE[m.person].name) + ", from everyone in the family." : m.chapters ? "Told month by month." : "" };
+        quote: m.kind === "person" ? "Every photo with " + (PEOPLE[m.person].you ? "you" : PEOPLE[m.person].name) + ", from everyone in the family." : m.chapters ? "Told month by month." : "" };
     }
-    if (it.t === "channelAll") return { bg: Object.keys(PH).reverse().map(phSrc), preview: true, eyebrow: LIVE, who: '<span class="hero-title">Everything, newest first</span>', meta: "Every photo the family has sent", quote: "Plays by itself. Left and right change channel." };
     if (it.t === "person") {
       const m = MEM[it.id], p = PEOPLE[m.person];
       return { bg: m.photos.map(phSrc), preview: true, eyebrow: "Person",
         who: '<span class="face sm" style="' + faceStyle(m.person) + '"></span><span class="hero-title">' + m.title + "</span>",
         meta: m.photos.length + " photos" + DOT + m.when, quote: "Every photo with " + (p.you ? "you" : p.name) + ", from everyone in the family." };
-    }
-    if (it.t === "door") {
-      const ids = newestMems(), n = ids.filter((id) => MEM[id].isNew).length;
-      return { bg: ids.slice(0, 5).map((id) => phSrc(MEM[id].photos[0])), preview: true, eyebrow: n ? NEWTAG(n + " new") : "",
-        who: '<span class="hero-title">' + (it.label || "All memories") + "</span>",
-        meta: ids.length + " memories", quote: launch ? "Places and months, made by TeaTime from your family’s photos." : "People, events, places and months — made by TeaTime from your family’s photos." };
     }
     if (it.t === "photo" || it.t === "bulkhead") {
       const m = MOMENTS["m-bulk"], ph = m.items[it.idx || 0];
@@ -459,26 +608,29 @@
         this.rows = cfg.rows(arg).filter((r) => r.items.length);
         const st = lstate(key);
         const hasBtns = this.rows[0] && this.rows[0].type === "buttons";
-        this.base = hasBtns ? 650 : 562;
+        this.base = cfg.base || (hasBtns ? 650 : 562);
         let rowsHtml = "", btnHtml = "";
         this.rows.forEach((r, ri) => {
+          const custom = cfg.rowHtml && cfg.rowHtml(r, ri);
+          if (custom != null) { rowsHtml += custom; return; }
           if (r.type === "buttons") { btnHtml = '<div class="hero-btns" id="heroBtns">' + r.items.map((it, ci) => '<span class="btn' + (ci === 0 ? " primary" : "") + '" data-f data-act="open" data-r="' + ri + '" data-c="' + ci + '" data-key="' + it.key + '">' + (ci === 0 ? playIc : "") + it.label + "</span>").join("") + "</div>"; return; }
-          const t = r.items[0].t, sz = SIZE[t === "channelAll" ? "channel" : t] || SIZE.moment;
+          const t = r.items[0].t, sz = SIZE[t] || SIZE.moment;
           rowsHtml += '<section class="row row-' + t + '" data-row="' + ri + '"><h2>' + r.title + (r.hint ? '<span class="row-hint">' + r.hint + "</span>" : "") + '</h2><div class="tiles" style="height:' + sz[3] + 'px">' + r.items.map((it, ci) => cardHtml(it, ri, ci)).join("") + "</div></section>";
         });
         if (st.row >= this.rows.length) st.row = 0;
-        return '<div class="scr home rails"><div class="hero-layer" id="heroA"></div><div class="hero-layer" id="heroB" style="opacity:0"></div>' +
+        return '<div class="scr home rails' + (cfg.tl ? " tlhome" : "") + '"><div class="hero-layer" id="heroA"></div><div class="hero-layer" id="heroB" style="opacity:0"></div>' +
           '<div class="fade-left"></div><div class="fade-bottom"></div><div class="fade-top"></div>' + topbar(true, true) +
           (cfg.crumb ? '<div class="crumb">' + cfg.crumb + "</div>" : "") +
           '<div class="home-hero' + (hasBtns ? " with-btns" : "") + '"><div class="hero-copy" id="heroCopy"></div><div class="dots" id="heroDots"></div></div>' + btnHtml +
           '<div class="rows" id="rows" style="top:' + this.base + 'px">' + rowsHtml + "</div>" +
           // Row map: shows where you are in the list; click a dot to jump there.
-          (this.rows.length > 2 ? '<div class="row-map" id="rowMap">' + this.rows.map((r, ri) => '<i data-jump="' + ri + '"><b>' + (r.type === "buttons" ? r.items[0].label : r.title) + "</b></i>").join("") + "</div>" : "") +
+          (this.rows.length > 2 ? '<div class="row-map" id="rowMap">' + this.rows.map((r, ri) => (r.map === false ? "" : '<i data-jump="' + ri + '"><b>' + (r.type === "buttons" ? r.items[0].label : r.title) + "</b></i>")).join("") + "</div>" : "") +
           "</div>";
       },
       mount() {
         const st = lstate(key);
         this.heroFront = "heroA"; this.lastHero = null;
+        if (cfg.land && !st.landed) { st.landed = true; cfg.land(this, st); } // first visit: where focus starts (Timeline: the newest story)
         if (st.focusId) { // come back to the card that was playing: same row if it's there, otherwise the first row that has it
           let hit = null;
           this.rows.forEach((r, ri) => r.items.forEach((it, ci) => { if (it.key === st.focusId && (!hit || (ri === st.row && hit[0] !== st.row))) hit = [ri, ci]; }));
@@ -489,13 +641,17 @@
         setFocus(st.onChip ? $("#chip", stage) : el);
         if (st.onChip) this.hero(this.item(st.row, st.cols[st.row] || 0));
         this.layout(true);
+        if (cfg.onMount) cfg.onMount(this);
       },
-      unmount() { clearInterval(this.pv); clearTimeout(this.pvT); },
+      unmount() { clearInterval(this.pv); clearTimeout(this.pvT); this.stopStoryHero(); if (cfg.onUnmount) cfg.onUnmount(this); },
       item(r, c) { return this.rows[r] && this.rows[r].items[c]; },
       el(r, c) { return $('[data-r="' + r + '"][data-c="' + c + '"]', stage); },
       onFocus(el) {
         const st = lstate(key);
         st.onChip = el.id === "chip";
+        if (!el.classList.contains("top-tab")) st.onTabs = false;
+        fyOnFocus(el);
+        if (el.classList.contains("fy-bub")) { st.onChip = false; this.hero({ t: "story", id: el.dataset.id }); }
         if (el.dataset.r != null) { st.row = +el.dataset.r; st.cols[st.row] = +el.dataset.c; this.layout(); this.hero(this.rows[st.row].type === "buttons" ? cfg.featured(this.arg) : this.item(st.row, st.cols[st.row])); }
       },
       layout(instant) {
@@ -504,35 +660,50 @@
         const onBtns = this.rows[st.row] && this.rows[st.row].type === "buttons" && !st.onChip;
         if (btns) btns.classList.toggle("is-away", !onBtns && !st.onChip);
         let y = 0;
+        // Rows up to cfg.pin stay in their landing place (Timeline: the bar and the timeline under the hero); below that, the focused row slides up to y 562.
+        const pin = typeof cfg.pin === "function" ? cfg.pin(this) : cfg.pin, pinned = pin != null && pin >= 0 && st.row <= pin;
         $$(".row", stage).forEach((r) => {
           const ri = +r.dataset.row;
-          r.classList.toggle("is-past", ri < st.row);
+          r.classList.toggle("is-past", ri < st.row && !pinned && !st.onChip);
           if (ri === st.row) y = this.base - 562 + r.offsetTop;
         });
         if (instant) rowsEl.style.transition = "none";
-        rowsEl.style.transform = "translateY(" + (onBtns || st.onChip ? 0 : -y) + "px)";
+        rowsEl.style.transform = "translateY(" + (onBtns || st.onChip || pinned ? 0 : -y) + "px)";
         $$(".row", stage).forEach((r) => {
-          const ri = +r.dataset.row, items = this.rows[ri].items, t = items[0].t, sz = SIZE[t === "channelAll" ? "channel" : t] || SIZE.moment;
-          const c = st.cols[ri] || 0, left = c * (sz[0] + 24), w = ri === st.row && !st.onChip ? sz[2] : sz[0];
+          const ri = +r.dataset.row, items = this.rows[ri].items, t = items[0].t, sz = SIZE[t] || SIZE.moment;
+          const tiles = $(".tiles", r);
+          if (!tiles) return; // bars and chips don't scroll sideways
+          const c = st.cols[ri] || 0, cel = this.rows[ri].type === "timeline" && this.el(ri, c);
+          // The timeline's cards sit in month groups of different widths, so measure the card instead of counting.
+          // Keep about a card's width of the line visible either side, so the month before/after is always in view.
+          const left = cel ? cel.closest(".tl-story").offsetLeft - 300 : c * (sz[0] + 24);
+          const w = cel ? cel.offsetWidth + 600 : ri === st.row && !st.onChip ? sz[2] : sz[0];
           let off = st.offs[ri] || 0;
           if (left - off < 0) off = left;
           if (left + w - off > 1760) off = left + w - 1760;
+          if (cel) off = Math.max(0, Math.min(off, tlWidth(tiles) - 1760));
+          if (cel && cfg.tlOffset) { const o2 = cfg.tlOffset(tiles, cel); if (o2 != null) off = o2; } // Playhead: the focused story sits in the middle
           st.offs[ri] = off;
-          const tiles = $(".tiles", r);
           if (instant) tiles.style.transition = "none";
           tiles.style.transform = "translateX(" + -off + "px)";
         });
         if (instant) requestAnimationFrame(() => { rowsEl.style.transition = ""; $$(".tiles", stage).forEach((t) => (t.style.transition = "")); });
         $$("#rowMap i", stage).forEach((d) => d.classList.toggle("on", !st.onChip && +d.dataset.jump === st.row));
+        if (cfg.afterLayout) cfg.afterLayout(this, st);
       },
       jump(ri) { const st = lstate(key); const el = this.el(ri, Math.min(st.cols[ri] || 0, this.rows[ri].items.length - 1)); if (el) setFocus(el); },
       hero(it) {
         if (!it) return;
+        if (it.t === "chip" || it.t === "tlbtn") { // bars and chips keep the story that's playing behind them (or start the timeline's one)
+          if (this.lastHero || !cfg.idleHero) return;
+          it = cfg.idleHero(this); if (!it) return;
+        }
         const k = it.t + ":" + (it.id || it.idx || it.key);
         if (k === this.lastHero) return;
         this.lastHero = k;
+        clearInterval(this.pv); clearTimeout(this.pvT); this.stopStoryHero();
+        if (it.t === "story" || it.t === "year") return this.storyHero(it);
         const h = heroFor(it);
-        clearInterval(this.pv); clearTimeout(this.pvT);
         this.bg(h.bg[0], h.portrait);
         // Memories preview themselves: after a moment the background starts stepping through their photos.
         if (h.preview && h.bg.length > 1) {
@@ -543,7 +714,7 @@
         const fill = () => {
           copy.innerHTML = (h.eyebrow ? '<div class="eyebrow">' + h.eyebrow + "</div>" : "") + '<div class="who">' + h.who + "</div>" + '<div class="hero-meta sep">' + h.meta + "</div>" +
             (h.quote ? '<div class="hero-quote' + (h.caption ? " is-caption" : "") + '">' + h.quote + "</div>" : "");
-          copy.classList.remove("is-swapping");
+          copy.classList.remove("is-swapping", "tl-copy");
         };
         if (copy.innerHTML) { copy.classList.add("is-swapping"); clearTimeout(this.swapT); this.swapT = setTimeout(fill, 160); } else fill();
         const dots = $("#heroDots", stage), n = h.dots || 0;
@@ -554,18 +725,83 @@
         const back = this.heroFront === "heroA" ? "heroB" : "heroA";
         const b = $("#" + back, stage), f = $("#" + this.heroFront, stage);
         if (!b) return;
+        clearTimeout(this.txT); txClear(b); txClear(f); b.style.transition = f.style.transition = ""; b.style.zIndex = f.style.zIndex = "";
+        b.innerHTML = "";
         b.style.backgroundImage = "url(" + src + ")";
         b.classList.toggle("is-portrait", !!portrait);
         b.classList.toggle("kb", !!kb);
         b.style.opacity = 1; f.style.opacity = 0; this.heroFront = back;
       },
+      /* ----- Story hero (Timeline Home): the focused story plays itself behind the text ----- */
+      // A page = one photo/video, or 2–3 photos side by side (Ed's p13). The change uses the chosen Photo transition;
+      // dir: which way the timeline moved (Push comes in from that side).
+      layerHtml(html, dir, name) {
+        const back = this.heroFront === "heroA" ? "heroB" : "heroA";
+        const b = $("#" + back, stage), f = $("#" + this.heroFront, stage);
+        if (!b) return null;
+        $$("video", f).forEach((v) => v.pause());
+        clearTimeout(this.txT); txClear(b); txClear(f);
+        b.style.backgroundImage = "none"; b.classList.remove("is-portrait", "kb");
+        b.innerHTML = html;
+        // New layer on top, at full opacity, running the transition; the old one stays underneath (or moves away) until it's done
+        b.style.transition = f.style.transition = "none"; b.style.zIndex = 1; f.style.zIndex = 0; b.style.opacity = 1;
+        const hadOld = f.style.opacity !== "0" && (f.innerHTML || (f.style.backgroundImage && f.style.backgroundImage !== "none"));
+        name = name || "fade";
+        if (hadOld) { txRun(b, f, dir || 1, name); this.txT = setTimeout(() => { f.style.opacity = 0; txClear(f); }, txMs(name)); }
+        else f.style.opacity = 0;
+        this.heroFront = back;
+        return b;
+      },
+      stopStoryHero() {
+        clearTimeout(this.shT); clearTimeout(this.shPage); clearTimeout(this.twT);
+        $$(".hero-layer video", stage).forEach((v) => v.pause());
+        const cap = $("#heroCopy .tw", stage); if (cap) clearInterval(cap._tw);
+      },
+      storyHero(it) {
+        const yr = it.t === "year", s = yr ? null : TLmap[it.id];
+        const list = yr ? tlStories().filter((x) => x.m.startsWith(it.y)) : null;
+        let pages = yr ? list.slice().reverse().map((x) => ({ items: [{ type: "photo", src: storyCover(x), o: "l" }] })) : pagesOf(storyItems(s));
+        // Which way did we move along the timeline? New story slides in from that side.
+        const order = tlStories().map((x) => x.id), idx = yr ? +it.y : order.indexOf(it.id);
+        const dir = this.lastStoryIdx == null || this.lastStoryKind !== it.t ? 0 : Math.sign(idx - this.lastStoryIdx);
+        this.lastStoryIdx = idx; this.lastStoryKind = it.t;
+        let i = 0, prevPg = null;
+        const show = (first) => {
+          if (!yr) { pages = pagesOf(storyItems(s)); i = i % pages.length; }
+          const pg = pages[i]; if (!pg) return;
+          const name = first ? txForStory() : txForPage(prevPg, pg);
+          prevPg = pg;
+          const layer = this.layerHtml(pageHtml(pg, { hero: true, alt: i % 2 }), first ? dir : 0, name);
+          const v = layer && $("video", layer);
+          const next = () => { if (pages.length < 2 && !v) return; i = (i + 1) % pages.length; show(false); };
+          if (v) {
+            v.loop = pages.length < 2;
+            v.addEventListener("ended", () => { if (this.heroFront && layer.isConnected) next(); });
+            const p = v.play(); if (p && p.catch) p.catch(() => {});
+          } else if (pages.length > 1) this.shPage = setTimeout(next, pg.items.length > 1 ? 6500 : 5200);
+        };
+        // Wait for the focus to settle (holding Right skims stories without flashing every one)
+        clearTimeout(this.shT); this.shT = setTimeout(() => show(true), 140);
+        const copy = $("#heroCopy", stage);
+        const fill = () => {
+          copy.classList.add("tl-copy");
+          copy.innerHTML = yr ? yearCopy(it.y, list) : storyCopy(s);
+          copy.classList.remove("is-swapping");
+          const cap = $(".tw", copy);
+          if (cap) this.twT = setTimeout(() => typeInto(cap, cap.dataset.text, 34), 750); // after the title and the quiet line have come in
+        };
+        if (copy.innerHTML) { copy.classList.add("is-swapping"); clearTimeout(this.swapT); this.swapT = setTimeout(fill, 160); } else fill();
+        const dots = $("#heroDots", stage); if (dots) dots.style.visibility = "hidden";
+      },
       act(a, el) {
         if (a === "thistv") return go("thistv");
+        if (cfg.actHook && cfg.actHook(a, el, this)) return;
         const it = this.item(+el.dataset.r, +el.dataset.c);
         if (it) activate(it, this, +el.dataset.r);
       },
       key(k) {
         const st = lstate(key);
+        if (cfg.keyHook && cfg.keyHook(k, this, st)) return true; // a screen can take keys first
         if (cfg.home) {
           if (toastState.countdown && ["up", "down", "left", "right"].includes(k)) cancelArrival();
           if (k === "ok" && toastState.countdown) { playArrival(); return true; }
@@ -589,6 +825,26 @@
   function activate(it, scr, r) {
     const st = lstate(scr.sname);
     const back = scr.sname === "moment" ? "moment/" + scr.arg : scr.sname;
+    // Timeline Home
+    const redraw = (focusKey) => { if (focused) focused.classList.remove("is-focus"); focused = null; st.focusId = focusKey; rerender(); };
+    if (it.t === "story") return playStory(it.id, { route: back, key: scr.sname });
+    if (it.t === "year") { TLV.view = "months"; const ys = tlStories().filter((s) => s.m.startsWith(it.y)); return redraw("st:" + ys[ys.length - 1].id); } // a year opens on its newest story
+    if (it.t === "tlbtn") {
+      const tr = tlRowOf(scr);
+      if (it.act === "playtl") return playStory("all", { route: back, key: scr.sname });
+      if (TLV.view === it.act) return;
+      TLV.view = it.act; st.offs[tr] = 0;
+      // Focus stays on the button; Down then lands on this year (Years) or the newest story (Months)
+      st.cols[tr] = it.act === "years" ? Math.max(0, tlYears().indexOf(thisYear)) : tlStories().length - 1;
+      scr.lastHero = null;
+      return redraw(it.key);
+    }
+    if (it.t === "chip") {
+      if (TLV.filter === it.f) return;
+      TLV.filter = it.f;
+      Object.keys(st.cols).forEach((k) => { if (+k > 2) { delete st.cols[k]; delete st.offs[k]; } }); // new rails start at their first card
+      return redraw(it.key);
+    }
     if (it.t === "moment") {
       const m = MOMENTS[it.id];
       if (m.bulk) { LSTATE.moment = null; return go("moment/" + it.id); } // a big upload opens month by month first (Play all is focused)
@@ -600,12 +856,8 @@
       const queue = it.t === "featured" ? newestMems() : scr.rows[r].items.filter((x) => x.t === "memory" || x.t === "person").map((x) => x.id);
       return playMemory(it.id, queue, { route: back, key: scr.sname });
     }
-    if (it.t === "channel" || it.t === "channelAll") { st.focusId = it.key; PL.chFrom = { route: back, key: scr.sname }; return go("channel/" + (it.id || "all")); }
-    if (it.t === "door") return go("memories");
     if (it.t === "btn") {
       if (it.act === "playall") return openViewer(["m-bulk"], 0, { route: back, key: scr.sname, focusId: it.key }, 0);
-      if (it.act === "playfeatured") return playMemory(it.id, newestMems(), { route: back, key: scr.sname });
-      if (it.act === "seeall") return go("memories");
     }
   }
 
@@ -648,28 +900,362 @@
       { title: "Events", items: memIds("event").map(MM) },
       { title: "Places", items: memIds("place").map(MM) },
       { title: "Looking back", items: memIds("timeline").map(MM) },
-      { title: "Memory channels", items: channelItems(), hint: "pick one and leave it playing" },
-    ];
+    ]; // 1 Dec: Memory channels removed (May chose Live instead: the family say hi while you watch)
   }
-  function channelItems() {
-    const ids = memIds().sort((a, b) => memOrder[MEM[a].kind] - memOrder[MEM[b].kind]);
-    return [{ t: "channelAll", key: "ch:all" }].concat(ids.map((id) => ({ t: "channel", id, key: "ch:" + id })));
-  }
-  const featuredId = () => newestMems()[0];
   function homeRows() {
     const { recent, members, community } = momentRows();
-    const top = community ? [recent, community] : [recent];
-    if (concept === "A") return top.concat(memoryRows(), members);
-    if (concept === "B") return top.concat([{ title: "Memories", items: [{ t: "door", key: "door", label: "Memories" }] }], members);
-    const f = featuredId();
-    return [
-      { type: "buttons", items: [{ t: "btn", act: "playfeatured", id: f, label: "Play memory", key: "btn:play" }, { t: "btn", act: "seeall", label: "See all memories", key: "btn:all" }] },
-    ].concat(top, [
-      { title: "Memories", items: newestMems().slice(0, 6).map(MC).concat([{ t: "door", key: "door", label: "See all memories" }]) },
-    ], members);
+    return (community ? [recent, community] : [recent]).concat(memoryRows(), members);
   }
 
-  S.home = railScreen("home", { chip: true, home: true, rows: homeRows, featured: () => ({ t: "featured", id: featuredId() }) });
+
+  /* ----- Timeline Home (25 Nov): the family timeline first, then Show chips and the rails ----- */
+  const ST = (id) => ({ t: "story", id, key: "st:" + id });
+  const SHOW = [["all", "All"], ["people", "People"], ["years", "Years"], ["events", "Events"], ["places", "Places"], ["lastyear", "This time last year"], ["fav", "Favourites"]];
+  /* ----- For you (30 Nov, an option): what matters to the person watching, right now ----- */
+  // Up to three stories (two on a care TV), each with its reason instead of a rank (family moments are never numbered).
+  // In order: new and not watched yet → a family date coming up → a year ago this month → a favourite. Nothing worth
+  // showing → no panel. Watching a story takes it off the list (the next one moves up).
+  const TODAY = new Date(2026, 10, 30); // the prototype's "today"
+  const watched = new Set(store.get("watched", []));
+  const markWatched = (id) => { if (watched.has(id)) return; watched.add(id); store.set("watched", [...watched]); };
+  const FAV_STORIES = ["tl-drawing", "tl-torquay"]; // hearted on the phone (prototype sample)
+  function forYouPicks() {
+    const ss = tlStories(), out = [], add = (st, p) => { if (st && !out.some((x) => x.s === st)) out.push(Object.assign({ s: st }, p)); };
+    const dayOf = (x) => new Date(+x.m.slice(0, 4), +x.m.slice(5) - 1, x.d), ago = (x) => Math.round((TODAY - dayOf(x)) / 864e5);
+    const short = (x) => x.d + " " + MONTHS[+x.m.slice(5) - 1].slice(0, 3);
+    const when = (x) => { const n = ago(x); return n <= 0 ? "today" : n === 1 ? "yesterday" : n < 7 ? "on " + storyDate(x).split(" ")[0] : short(x); };
+    const fromName = (x) => (x.fam === "community" ? TV.community : names(storyFrom(x)));
+    // 1 · new and not watched yet (sent in the last 30 days, or someone just added to it)
+    ss.filter((x) => (ago(x) <= 30 || storyNewFrom(x)) && !watched.has(x.id)).reverse().forEach((x) => {
+      const nf = storyNewFrom(x);
+      add(x, { kind: "new", tag: "New", who: nf ? [nf] : x.fam === "community" ? [] : storyFrom(x), sub: "From " + (nf ? PEOPLE[nf].name : fromName(x)) + DOT + when(x) });
+    });
+    // 2 · a family date coming up: Christmas, with last year's Christmas
+    const xmas = new Date(TODAY.getFullYear(), 11, 25), toXmas = Math.round((xmas - TODAY) / 864e5);
+    if (toXmas > 0 && toXmas <= 40) { const x = ss.find((y) => y.m === TODAY.getFullYear() - 1 + "-12" && y.d === 25); add(x, { kind: "date", tag: "Christmas in " + toXmas + " days", sub: x ? "Last year" + DOT + short(x) + " " + x.m.slice(0, 4) : "" }); }
+    // 3 · a year ago (within a month either side of this day last year)
+    ss.filter((x) => Math.abs(ago(x) - 365) <= 30).forEach((x) => add(x, { kind: "ago", tag: "1 year ago", sub: short(x) + " " + x.m.slice(0, 4) }));
+    // 4 · a favourite
+    FAV_STORIES.map((id) => ss.find((x) => x.id === id)).forEach((x) => add(x, { kind: "fav", tag: "Your favourite", sub: x ? "From " + fromName(x) : "" }));
+    return out.slice(0, isCare() ? 2 : 3);
+  }
+  // For you (30 Nov): always on, top right of the Home hero, on the Timeline page. Up to three picks (two on a care TV), each
+  // carrying its reason in its shape. Two designs, each paired with timeline looks (1 Dec; Tea leaves and One at a time removed):
+  //  · Stamps (Playhead, Depth corridor) — perforated stamps, slightly tilted, like post from the family; the reason is printed
+  //    on the stamp and a postmark carries the date. The one you're on straightens up and lifts.
+  //  · Orbit (Photo string, Scrapbook) — round photos on a soft dotted curve that sways; it turns towards the one you're on.
+  // Moving onto any of them shows its title and one quiet line, and plays its story behind the text. OK plays it.
+  const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>';
+  const fyWho = (p) => (p.who && p.who.length ? PEOPLE[p.who[0]].name : "");
+  const fyWord = (p) => ({ new: "New", date: p.tag.replace("Christmas in", "In"), ago: "A year ago", fav: "Favourite" })[p.kind];
+  const fyMore = (p) => (p.kind === "date" ? "Christmas" + DOT + p.sub.replace("Last year" + DOT, "last year, ") : p.sub);
+  const fyMoreHtml = (p) => '<span class="fy-more"><b>' + storyTitle(p.s) + "</b><span>" + fyMore(p) + "</span></span>";
+  const fyOpen = (p, i, style, extra) => '<div class="fy-bub fy-' + p.kind + '" data-f data-act="fy" data-id="' + p.s.id + '"' + (extra || "") + ' style="' + style + "--i:" + i + '">';
+  const FY_STAMPS = [[1150, 200, -6], [1400, 250, 4], [1650, 186, -3]]; // left, top, tilt
+  const FY_ORBIT = { cx: 1760, cy: 840, r: 600, ang: [145, 122, 99] }; // a circle mostly off-screen; the picks sit on its upper-left arc
+  function forYouHtml() {
+    const picks = forYouPicks(); if (!picks.length) return "";
+    const d = TLV.foryou;
+    if (d === "stamps") return '<div class="fy-set fy-d-stamps">' + picks.map((p, i) => { const [l, t, ang] = FY_STAMPS[i], x = p.s;
+        const label = p.kind === "new" ? "New" + (fyWho(p) ? DOT + fyWho(p) : "") : p.kind === "fav" ? HEART + " Favourite" : fyWord(p);
+        return fyOpen(p, i, "left:" + l + "px;top:" + t + "px;--a:" + ang + "deg;") +
+          '<div class="fy-stampwrap"><div class="fy-paper"><i style="background-image:url(' + storyCover(x) + ')"></i><b>' + label + "</b></div>" +
+          '<span class="fy-post"><span>' + x.d + " " + MONTHS[+x.m.slice(5) - 1].slice(0, 3) + "</span><span>" + x.m.slice(0, 4) + "</span></span></div>" +
+          fyMoreHtml(p) + "</div>"; }).join("") + "</div>";
+    { const o = FY_ORBIT, rad = (g) => (g * Math.PI) / 180, pt = (g) => [o.cx + o.r * Math.cos(rad(g)), o.cy - o.r * Math.sin(rad(g))];
+      const [ax, ay] = pt(170), [bx, by] = pt(78);
+      return '<div class="fy-set fy-d-orbit"><div class="fy-sway"><div class="fy-turn">' +
+        '<svg class="fy-arc" viewBox="0 0 1920 1080" aria-hidden="true"><path d="M' + ax.toFixed(0) + " " + ay.toFixed(0) + " A " + o.r + " " + o.r + " 0 0 1 " + bx.toFixed(0) + " " + by.toFixed(0) + '"/></svg>' +
+        picks.map((p, i) => { const [x, y] = pt(o.ang[i]);
+          return fyOpen(p, i, "left:" + (x - 120).toFixed(0) + "px;top:" + (y - 60).toFixed(0) + "px;", ' data-ang="' + o.ang[i] + '"') +
+            '<div class="fy-orb"><i style="background-image:url(' + storyCover(p.s) + ')"></i>' + (p.kind === "fav" ? '<span class="fy-heart">' + HEART + "</span>" : "") + "</div>" +
+            '<span class="fy-word">' + fyWord(p) + "</span>" + fyMoreHtml(p) + "</div>"; }).join("") + "</div></div></div>"; }
+  }
+  function fyOnFocus(el) { // Orbit: the curve turns a little towards the pick you're on, and back when you leave
+    const turn = $(".fy-turn", stage); if (!turn) return;
+    const a = el && el.dataset && el.dataset.ang != null ? +el.dataset.ang : null;
+    turn.style.setProperty("--rot", (a == null ? 0 : (a - FY_ORBIT.ang[1]) * 0.5) + "deg");
+  }
+  // Remote: Right from Play the timeline → the first bubble; Left/Right along them (Left from the first → back to the button);
+  // Up → profile chip; Down → back to the button. OK plays it, and the timeline lands on that story afterwards.
+  // Focusing a bubble shows its story behind the text.
+  function fyKeys(k, scr, st) {
+    const items = $$(".fy-bub", stage); if (!items.length) return false;
+    const onFy = focused && focused.classList.contains("fy-bub");
+    const toBar = () => { setFocus(scr.el(0, scr.rows[0].items.length - 1)); return true; };
+    if (onFy) {
+      const i = items.indexOf(focused);
+      if (k === "left") { if (i > 0) setFocus(items[i - 1]); else toBar(); return true; }
+      if (k === "right") { if (i < items.length - 1) setFocus(items[i + 1]); return true; }
+      if (k === "up") { setFocus($("#chip", stage)); scr.layout(); return true; }
+      if (k === "down") return toBar();
+      if (k === "ok") { playPick(focused.dataset.id, scr); return true; }
+      return true;
+    }
+    const row = scr.rows[st.row];
+    if (k === "right" && !st.onChip && row && row.type === "tlbar" && (st.cols[st.row] || 0) === row.items.length - 1) { setFocus(items[0]); return true; }
+    return false;
+  }
+  function playPick(id, scr) {
+    const st = lstate("home"), tr = tlRowOf(scr);
+    if (tr >= 0 && TLV.view === "months") { const c = scr.rows[tr].items.findIndex((x) => x.id === id); if (c >= 0) { st.cols[tr] = c; st.tlCol = c; st.row = tr; } }
+    playStory(id, { route: "home", key: "home" });
+  }
+  const FAVOURITES = ["m-drawing", "m-long-p", "m-cake", "m-xmas-day", "m-may-video", "m-autumn"]; // hearted on the phone (prototype sample)
+  const tlTitle = () => (isCare() ? "Margaret’s timeline" : "The Johnsons’ timeline");
+  function tlMonths() { // every month from the first story to this month, so empty months still show on the line
+    const ss = tlStories(); if (!ss.length) return [];
+    const out = []; let [y, m] = ss[0].m.split("-").map(Number);
+    const [ey, em] = THIS_MONTH.split("-").map(Number);
+    while (y < ey || (y === ey && m <= em)) { out.push(y + "-" + pad2(m)); m++; if (m > 12) { m = 1; y++; } }
+    return out;
+  }
+  const tlYears = () => [...new Set(tlStories().map((s) => s.m.slice(0, 4)))];
+  function showRows(f) {
+    const { recent, members, community } = momentRows();
+    const top = community ? [recent, community] : [recent];
+    const ss = tlStories().slice().reverse(); // newest first in rails
+    const R = (title, items, hint) => ({ title, items, hint });
+    if (f === "people") return (launch ? [] : [R("People", memIds("person").map(MM), "everyone named on the phones")]).concat(members.slice(0, 4));
+    if (f === "years") return tlYears().reverse().map((y) => R(y, ss.filter((s) => s.m.startsWith(y)).map((s) => ST(s.id)), "stories"));
+    if (f === "events") return [R("Named stories", ss.filter((s) => s.title).map((s) => ST(s.id)), "named on the phone")].concat(launch ? [] : [R("Events", memIds("event").map(MM), "made by TeaTime")]);
+    if (f === "places") return [R("Stories with a place", ss.filter((s) => s.place).map((s) => ST(s.id)))].concat([R("Places", memIds("place").map(MM), "made by TeaTime")]);
+    if (f === "lastyear") return [R("This time last year", ss.filter((s) => s.m === "2025-11" || s.m === "2025-12").map((s) => ST(s.id)), "November – December 2025"),
+      R("A year ago", memIds("timeline").filter((id) => MEM[id].label === "A year ago").map(MC)), members.find((r) => r.title === "Last Christmas")].filter(Boolean);
+    if (f === "fav") return [R("Favourites", FAVOURITES.map(M), "hearted on the phone")];
+    // All: the rails from the Classic Home, with a rail for each memory type
+    return homeRows();
+  }
+  function tlHomeRows() {
+    const ss = tlStories();
+    const timeline = TLV.view === "years" ? tlYears().map((y) => ({ t: "year", y, key: "yr:" + y }))
+      : ss.map((s) => ST(s.id));
+    const n = ss.length, people = [...new Set(ss.flatMap(storyFrom))].filter((p) => !["activities", "priya"].includes(p)).length;
+    const ok = (r) => r && r.items && r.items.length;
+    // 30 Nov (calmer, after Netflix's thinking): one obvious button under the story. 1 Dec (May): Months · Years sits beside it,
+    // quieter (a small two-way switch), instead of at the end of the month names.
+    const head = [
+      { type: "tlbar", map: false, title: tlTitle(), hint: n + " stories" + DOT + "from " + people + " of the family", items: [{ t: "tlbtn", act: "playtl", label: "Play the timeline", key: "tl:playtl" },
+        { t: "tlbtn", act: "months", label: "Months", key: "tl:months" }, { t: "tlbtn", act: "years", label: "Years", key: "tl:years" }] },
+      { type: "timeline", title: "Timeline", items: timeline },
+    ];
+    // Buttons at the top: Timeline is the timeline + every rail; each other button is a page of its own rails (no timeline)
+    return head.concat([{ type: "chips", title: "Show", items: SHOW.map(([f, label]) => ({ t: "chip", f, label, key: "chip:" + f })) }], showRows(TLV.filter).filter(ok));
+  }
+  const TL_IDX = () => 1; // where the timeline sits on the Timeline page: right after its controls
+  const tlRowOf = (scr) => (scr && scr.rows ? scr.rows.findIndex((r) => r.type === "timeline") : -1); // -1 on a top-button page without the timeline
+  function tlRowHtml(r, ri) {
+    const at = (it, c, cls, extra) => ' class="' + cls + '" data-f data-act="open" data-r="' + ri + '" data-c="' + c + '" data-key="' + it.key + '"' + (extra || "");
+    if (r.type === "tlbar") { // the one button in the hero, solid white: you always know what to press; Months · Years beside it, quiet
+      const play = r.items[0], seg = r.items.slice(1);
+      return '<section class="row row-tlbar" data-row="' + ri + '"><div class="tlbar"><div class="tlbar-btns"><span' + at(play, 0, "btn is-play") + ">" + playIc + play.label + "</span>" +
+        '<div class="seg tl-seg">' + seg.map((it, c) => "<span" + at(it, c + 1, "btn seg-btn" + (TLV.view === it.act ? " is-on" : "")) + ">" + it.label + "</span>").join("") + "</div></div></div></section>";
+    }
+    if (r.type === "chips") {
+      return '<section class="row row-chips" data-row="' + ri + '"><div class="show-chips"><span class="show-lbl">Show</span>' +
+        r.items.map((it, c) => "<span" + at(it, c, "show-chip" + (TLV.filter === it.f ? " is-on" : "")) + ">" + it.label + "</span>").join("") + "</div></section>";
+    }
+    if (r.type !== "timeline") return null;
+    let c = 0, html = "";
+    const look = TLV.look;
+    if (TLV.view === "years") {
+      html = r.items.map((it) => {
+        const list = tlStories().filter((s) => s.m.startsWith(it.y)), cover = storyCover(list.slice().sort((a, b) => storyFrom(b).length - storyFrom(a).length)[0]);
+        return '<div class="tl-month tl-yearcol" data-m="' + it.y + '"><div class="tl-stories"><div class="tl-story"><div' + at(it, c++, "tl-thumb tl-yearcard", ' style="background-image:url(' + cover + ')"') +
+          '><div class="scrim"></div><b>' + it.y + "</b><span>" + list.length + (list.length === 1 ? " story" : " stories") + '</span></div><i class="tl-dot"></i></div></div><div class="tl-mlabel">' + it.y + "</div></div>";
+      }).join("");
+    } else {
+      const ss = tlStories(), months = tlMonths(), seenYear = {};
+      html = months.map((mo) => {
+        const inMonth = ss.filter((s) => s.m === mo); // (30 Nov: the "Sarah and Ed joined" markers on the line were removed)
+        const cards = inMonth.map((s) => {
+          const shared = storyFrom(s).length > 1, nf = storyNewFrom(s), vid = storyItems(s).some((x) => x.type === "video"), i = c;
+          // Photo string: each polaroid hangs a little lower or higher and tilts a little, like on a real string
+          // Scrapbook: prints dropped on a table, each a little higher or lower and turned.
+          const hang = look === "string" ? ' style="--sy:' + Math.round(22 + 22 * Math.sin(i * 1.7)) + "px;--rot:" + (i % 2 ? 2.6 : -2.2) + "deg;--sd:" + (i % 3) * -1.3 + 's"'
+            : look === "scrap" ? ' style="--sy:' + Math.round(10 + 26 * Math.sin(i * 2.3)) + "px;--rot:" + [-5, 3.5, -2, 6, -4, 2][i % 6] + 'deg"' : "";
+          return '<div class="tl-story' + (shared ? " is-shared" : "") + '"' + hang + "><div" + at(ST(s.id), c++, "tl-thumb", ' style="background-image:url(' + storyCover(s) + ')"') + ">" +
+            (nf ? '<span class="pill-new">New</span>' : "") + (vid ? '<span class="tl-vid"><img src="' + A("icon-play.svg") + '" alt=""></span>' : "") +
+            (look === "string" ? '<span class="pol-cap">' + s.d + " " + MONTHS[+s.m.slice(5) - 1].slice(0, 3) + (seenYear[s.m.slice(0, 4)] ? "" : ((seenYear[s.m.slice(0, 4)] = 1), " " + s.m.slice(0, 4))) + "</span>" : "") + '</div><i class="tl-dot"></i></div>'; // the first print of each year says the year
+        }).join("");
+        const lbl = MONTHS[+mo.slice(5) - 1].slice(0, 3) + (mo.endsWith("-01") || mo === months[0] ? " " + mo.slice(0, 4) : "");
+        return '<div class="tl-month' + (inMonth.length ? "" : " is-empty") + '" data-m="' + mo + '"><div class="tl-stories">' + (cards || '<div class="tl-story tl-gap"><i class="tl-dot"></i></div>') + '</div><div class="tl-mlabel">' + lbl + "</div></div>";
+      }).join("");
+    }
+    return '<section class="row row-timeline look-' + look + '" data-row="' + ri + '">' +
+      (look === "playhead" ? '<div class="tl-ghost" id="tlGhost"></div><i class="tl-playhead"></i>' : "") +
+      "" +
+      '<div class="tl-tilt"><div class="tiles tl-tiles">' + (look === "depth" ? '<div class="depth-month" id="depthMonth"></div>' : "") + (look === "string" ? '<svg class="tl-string" id="tlString"><path></path></svg>' : "") +
+      (look === "scrap" ? '<div class="scrap-note" id="scrapNote"><svg viewBox="0 0 120 90"><path d="M8 10 C 40 4, 92 18, 96 70"></path><path d="M84 60 L96 72 L104 56"></path></svg><span></span></div>' : "") +
+      '<div class="tl-line"><i class="tl-fill" id="tlFill"></i></div>' + html + "</div></div></section>";
+  }
+  // The strip's real length (the last month's right edge; scrollWidth would include the line running off-screen)
+  const tlWidth = (tiles) => { const last = tiles.lastElementChild; return last ? last.offsetLeft + last.offsetWidth : 0; };
+  // After every move: the line fills pink up to the focused story ("the year so far") and its month name turns pink.
+  function tlAfterLayout(scr, st) {
+    const home = stage.querySelector(".tlhome"), tlRow = scr.rows.findIndex((r) => r.type === "timeline");
+    if (home) { home.classList.toggle("on-rails", st.row > tlRow && !st.onChip); home.classList.toggle("on-tl", !st.onChip && st.row === tlRow); }
+    const fc = st.cols[tlRow] || 0, el = scr.el(tlRow, fc), fill = $("#tlFill", stage);
+    if (!el || !fill) return;
+    const story = el.closest(".tl-story"), month = el.closest(".tl-month"), tiles = fill.closest(".tiles");
+    fill.parentNode.style.width = tlWidth(tiles) + "px";
+    fill.style.width = story.offsetLeft + story.offsetWidth / 2 + "px"; // offsets are relative to the timeline strip
+    $$(".tl-month", stage).forEach((m) => m.classList.toggle("is-cur", m === month));
+    if (TLV.look === "playhead") { // cards shrink and fade the further they are from the playhead; the month's name sits huge behind
+      $$(".tl-thumb", tiles).forEach((t) => { const d = Math.min(3, Math.abs(+t.dataset.c - fc)); t.className = t.className.replace(/ ?pd\d/g, "") + " pd" + d; });
+      const g = $("#tlGhost", stage), m = month && month.dataset.m;
+      if (g && m && g.dataset.m !== m) { g.dataset.m = m; g.classList.remove("is-in"); void g.offsetWidth; g.textContent = /^\d{4}$/.test(m) ? m : MONTHS[+m.slice(5) - 1]; g.classList.add("is-in"); }
+    }
+    if (TLV.look === "string") drawString(tiles);
+    if (TLV.look === "depth") layoutDepth(tiles, el, month);
+    if (TLV.look === "scrap") placeScrapNote(tiles, el);
+    st.tlCol = fc;
+    $$(".tl-thumb.is-cur", tiles).forEach((t) => t !== el && t.classList.remove("is-cur")); el.classList.add("is-cur"); // the others dim
+    if (AUTO.cinema && TLV.look === "scrap") scrapShow(el.dataset.key.slice(3));
+  }
+  // Depth corridor: the focused story faces you, right of centre; older stories recede into the dark on the left, newer ones on the right.
+  // 1 Dec (May: "not smooth"): the strip itself no longer scrolls — before, the strip slid one way while every card slid back
+  // the other, on two different timings, so cards wobbled. Now the strip stays still and each card moves straight to its place
+  // in the corridor, all on one timing. The month sits under the focused card (it was a pink pill floating on the left).
+  const DEPTH_X = 820; // where the focused card's centre sits on the strip
+  function layoutDepth(tiles, el, month) {
+    const thumbs = $$(".tl-thumb", tiles), fi = thumbs.indexOf(el);
+    const first = !tiles.dataset.depth; tiles.dataset.depth = "1";
+    thumbs.forEach((t, i) => {
+      const st = t.closest(".tl-story"), home = st.offsetLeft + st.offsetWidth / 2; // where the card would sit in the strip
+      const d = i - fi, a = Math.abs(d), s = Math.sign(d);
+      const tx = a ? s * (235 + (a - 1) * 82) : 0; // where it should appear, measured from the focused card
+      const z = a ? -200 - a * 170 : 0;
+      if (first) st.style.transition = "none"; // the first layout lands without flying in
+      st.style.transform = "translateX(" + Math.round(DEPTH_X + tx - home) + "px) perspective(1100px) translateZ(" + z + "px) rotateY(" + (a ? -s * 64 : 0) + "deg)";
+      st.style.opacity = a > 9 ? 0 : Math.max(0.18, 1 - a * 0.09);
+      st.style.zIndex = 50 - a;
+    });
+    if (first) requestAnimationFrame(() => requestAnimationFrame(() => thumbs.forEach((t) => (t.closest(".tl-story").style.transition = ""))));
+    const b = $("#depthMonth", stage), m = month && month.dataset.m;
+    if (b && m) { const txt = /^\d{4}$/.test(m) ? m : MONTHS[+m.slice(5) - 1] + " " + m.slice(0, 4); if (b.textContent !== txt) { b.textContent = txt; b.classList.remove("is-in"); void b.offsetWidth; b.classList.add("is-in"); } }
+  }
+  // Scrapbook: a handwritten note with an arrow points at the focused print (its place, or its date)
+  function placeScrapNote(tiles, el) {
+    const n = $("#scrapNote", tiles); if (!n) return;
+    const it = el.dataset.key || "", s = it.startsWith("st:") && TLmap[it.slice(3)];
+    if (!s) { n.classList.remove("is-in"); return; }
+    const story = el.closest(".tl-story");
+    $("span", n).textContent = s.place ? "at " + s.place : s.d + " " + MONTHS[+s.m.slice(5) - 1];
+    n.style.left = Math.round(story.offsetLeft - 60) + "px";
+    n.classList.remove("is-in"); void n.offsetWidth; n.classList.add("is-in");
+  }
+  /* ----- Scrapbook look: when the timeline plays itself, it turns into a photo diary on paper ----- */
+  // The story's photos are dropped onto the page one by one and drift slowly left; handwritten notes with arrows say where and
+  // who; the title and the caption (typed out) sit on the right in a serif; a strip of every story runs along the bottom.
+  const SCRAP_SLOTS = [[90, 210, 330, -6], [330, 120, 300, 4], [560, 300, 340, -3], [190, 520, 300, 5], [800, 160, 280, -5]]; // x, y, width, turn
+  // 1 Dec: a story with a video. The video is the biggest print on the page and plays inside its white border, silently and once
+  // (sound is for when you choose to watch: OK opens the story); up to three photos land around it. The diary waits for the
+  // video to finish before it moves on (never longer than 40 s), then gives it 2.5 s to rest.
+  const SCRAP_VIDEO = { l: [70, 150, 640, -2], p: [150, 60, 380, -3] }, SCRAP_AROUND = [[760, 90, 300, 5], [800, 450, 290, -4], [520, 600, 260, 6]];
+  function scrapShow(id) {
+    const book = $("#scrapbook", stage), s = TLmap[id]; if (!book || !s) return;
+    if (book.dataset.id === id) return;
+    book.dataset.id = id;
+    $$(".scrap-page:not(.is-out)", book).forEach((old) => { old.classList.remove("is-on"); old.classList.add("is-out"); setTimeout(() => old.remove(), 900); });
+    const all = storyItems(s), vid = all.find((x) => x.type === "video"), from = storyFrom(s);
+    const its = vid ? [vid].concat(all.filter((x) => x.type !== "video").slice(0, 3)) : all.slice(0, 5);
+    const few = !vid && its.length <= 2; // one or two photos: bigger prints, so the page never looks empty
+    const prints = its.map((x, i) => {
+      if (x === vid) { // the video print: its own shape (a phone video stands tall), a small "Video" tag on its corner
+        const [l, t, w, r] = SCRAP_VIDEO[x.o === "p" ? "p" : "l"], h = Math.round(x.o === "p" ? w * 1.72 : w * 0.5625);
+        return '<div class="scrap-print is-video" style="left:' + l + "px;top:" + t + "px;width:" + w + "px;height:" + h + "px;--r:" + r + "deg;--i:" + i + ";background-image:url(" + x.poster + ')">' +
+          '<video src="' + x.src + '" poster="' + x.poster + '" muted playsinline preload="auto"></video><span class="scrap-vtag"><img src="' + A("icon-play.svg") + '" alt="">Video</span></div>';
+      }
+      const [l, t, w, r] = vid ? SCRAP_AROUND[i - 1] : few ? [[110, 190, 460, -5], [540, 130, 420, 4]][i] : SCRAP_SLOTS[i], h = Math.round(x.o === "p" ? w * 1.3 : w * 0.72);
+      return '<div class="scrap-print" style="left:' + l + "px;top:" + (x.o === "p" ? t - 40 : t) + "px;width:" + w + "px;height:" + h + "px;--r:" + r + "deg;--i:" + i + ";background-image:url(" + (x.poster || x.src) + ')"></div>';
+    }).join("");
+    const ss = tlStories(), strip = ss.map((x) => '<i class="' + (x.id === id ? "is-on" : "") + '" style="background-image:url(' + storyCover(x) + ')"></i>').join("");
+    const note1 = s.place ? s.place : storyDate(s), note2 = from.length > 1 ? "from " + names(from) : PEOPLE[from[0]] ? PEOPLE[from[0]].name + "’s photos" : "";
+    const p = document.createElement("div");
+    p.className = "scrap-page" + (few ? " is-few" : "") + (vid ? " has-video" : "");
+    p.innerHTML = '<div class="scrap-photos">' + prints +
+      '<div class="scrap-hand h1"><span>' + esc(note1) + '</span><svg viewBox="0 0 120 90"><path d="M10 12 C 50 2, 96 24, 92 76"></path><path d="M80 66 L92 78 L102 62"></path></svg></div>' +
+      (note2 ? '<div class="scrap-hand h2"><svg viewBox="0 0 120 90"><path d="M100 80 C 60 86, 18 64, 22 14"></path><path d="M10 26 L22 12 L34 26"></path></svg><span>' + esc(note2) + "</span></div>" : "") +
+      '</div><div class="scrap-text"><h1>' + esc(storyTitle(s)) + '.</h1><p class="tw" data-text="' + esc(tlParts(s)[0].cap) + '"></p></div>' +
+      '<div class="scrap-strip"><b>' + MONTHS[+s.m.slice(5) - 1] + " " + s.m.slice(0, 4) + "</b><div>" + strip + "</div></div>";
+    book.appendChild(p);
+    requestAnimationFrame(() => p.classList.add("is-on"));
+    setTimeout(() => typeInto($(".tw", p), $(".tw", p).dataset.text, 30), 700);
+    const v = $("video", p);
+    AUTO.hold = v || null;
+    if (v) {
+      v.addEventListener("ended", () => { if (AUTO.hold === v) { AUTO.hold = null; AUTO.lastStep = performance.now() - (8000 * PACE() - 2500); } });
+      setTimeout(() => { if (v.isConnected && AUTO.cinema) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } }, 900); // once it has landed
+    }
+  }
+  // Photo string: a string that sags between the pegs the polaroids hang from, and runs off both ends of the screen
+  function drawString(tiles) {
+    const svg = $("#tlString", tiles); if (!svg) return;
+    const w = tlWidth(tiles), pts = [[-2400, 16]];
+    $$(".tl-story", tiles).forEach((s) => { const sy = parseFloat(s.style.getPropertyValue("--sy")) || 34; pts.push([s.offsetLeft + s.offsetWidth / 2, s.querySelector(".tl-thumb") ? sy - 6 : 30]); });
+    pts.push([w + 2400, 16]);
+    let d = "M" + pts[0][0] + " " + pts[0][1];
+    for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; d += " Q" + (x0 + x1) / 2 + " " + (Math.max(y0, y1) + Math.min(46, Math.abs(x1 - x0) / 9)) + " " + x1 + " " + y1; }
+    svg.setAttribute("width", w + 4800); svg.style.left = "-2400px";
+    svg.firstChild.setAttribute("d", d); svg.setAttribute("viewBox", "-2400 0 " + (w + 4800) + " 140");
+  }
+
+  /* ----- The timeline playing itself: Cinematic (26 Nov: the one behaviour; Auto-step and Continuous drift were tried and removed) ----- */
+  // Left alone on the timeline, every 8 s the focus moves on to the next story (the hero changes, the caption types out, round
+  // again from the oldest) and everything but the photo, the story text and a thin line fades away.
+  // Any key (or moving the mouse over a card) takes over, and the first key only brings the screen back; it starts again
+  // after 15 s without input (5 s after landing on Home). It takes the place of ambient mode on Home.
+  function noteInput() {
+    AUTO.last = performance.now(); AUTO.wait = 15000;
+    if (AUTO.cinema) { setCinema(false); return true; } // the first key only brings the screen back
+    return false;
+  }
+  function setCinema(on) {
+    AUTO.cinema = on; const h = stage.querySelector(".tlhome"); if (h) h.classList.toggle("is-cinema", on);
+    const book = $("#scrapbook", stage); // Scrapbook: the photo diary opens over the screen while the timeline plays itself
+    if (book) { if (on) { const f = focused && focused.dataset.key; if (f && f.startsWith("st:")) scrapShow(f.slice(3)); } else { book.dataset.id = ""; book.innerHTML = ""; } }
+  }
+  function autoTick(scr) {
+    const now = performance.now();
+    if (current !== "home" || S.home !== TL_HOME || document.hidden || toastState.countdown) return;
+    const st = lstate("home");
+    const tr = tlRowOf(scr);
+    if (tr < 0 || st.row !== tr || st.onChip || st.onTabs || $(".dialog-back", stage)) return; // only while you're on the timeline itself
+    if (now - AUTO.last < AUTO.wait) return;
+    if (!AUTO.cinema) setCinema(true);
+    const n = scr.rows[tr].items.length;
+    if (AUTO.hold && AUTO.hold.isConnected && !AUTO.hold.ended && now - AUTO.lastStep < 40000) return; // Scrapbook: a video plays to its end first
+    if (now - AUTO.lastStep < 8000 * PACE()) return;
+    AUTO.lastStep = now;
+    const next = scr.el(tr, ((st.cols[tr] || 0) + 1) % n);
+    if (next) { AUTO.moving = true; setFocus(next); AUTO.moving = false; }
+  }
+  const TL_HOME = railScreen("home", { chip: true, home: true, tl: true, pin: (scr) => tlRowOf(scr), base: 554, rows: tlHomeRows, rowHtml: tlRowHtml, afterLayout: tlAfterLayout,
+    land(scr, st) { const tr = tlRowOf(scr); if (tr < 0) return; st.row = tr; st.cols[tr] = scr.rows[tr].items.length - 1; }, // land on the newest story, at the right end of the line
+    idleHero: (scr) => { const tr = tlRowOf(scr); return tr < 0 ? null : scr.item(tr, Math.min(lstate("home").cols[tr] || 0, scr.rows[tr].items.length - 1)); },
+    // Playhead: the focused story always sits in the middle, on the playhead. Depth corridor: the strip stays still (layoutDepth
+    // moves each card to its place instead).
+    tlOffset(tiles, cel) {
+      if (TLV.look === "depth") return 0;
+      const x = { playhead: 880 }[TLV.look]; if (x == null) return null;
+      const s = cel.closest(".tl-story"); return s.offsetLeft + s.offsetWidth / 2 - x;
+    },
+    keyHook: (k, scr, st) => fyKeys(k, scr, st),
+    actHook(a, el, scr) {
+      if (a === "fy") { playPick(el.dataset.id, scr); return true; }
+      return false;
+    },
+    onMount(scr) {
+      const home = $(".tlhome", stage);
+      home.classList.add("tlk-" + TLV.look); // "tlk-" so it never clashes with the timeline parts (tl-line…)
+      if (tlRowOf(scr) >= 0) home.insertAdjacentHTML("beforeend", forYouHtml()); // For you: on the Timeline page only
+      if (TLV.look === "scrap") home.insertAdjacentHTML("beforeend", '<div class="scrapbook" id="scrapbook"></div>');
+      AUTO.last = performance.now(); AUTO.wait = 5000; AUTO.lastStep = performance.now(); setCinema(false); clearInterval(AUTO.timer); AUTO.timer = setInterval(() => autoTick(scr), 50);
+    },
+    onUnmount() { clearInterval(AUTO.timer); AUTO.cinema = false; },
+    featured: () => null });
+  S.home = TL_HOME;
   S.memories = railScreen("memories", { back: "home", crumb: "Memories", rows: memoryRows });
   S.moment = railScreen("moment", {
     back: "home",
@@ -731,7 +1317,7 @@
   }
   const ratioOf = (it) => (it.type === "video" ? (it.o === "p" ? 9 / 16 : 16 / 9) : RATIO[it.src] || (it.o === "p" ? 0.75 : 16 / 9));
   const shapeOf = (r) => (r > 2.2 ? "pano" : r >= 1.6 ? "wide" : r >= 1.2 ? "std" : "tall");
-  setTimeout(() => { Object.values(MOMENTS).forEach((m) => m.items.forEach(measure)); Object.keys(PH).forEach((id) => measure({ src: phSrc(id) })); }, 300); // know every shape before it's needed
+  setTimeout(() => { Object.values(MOMENTS).forEach((m) => m.items.forEach(measure)); Object.keys(PH).forEach((id) => measure({ src: phSrc(id) })); TL_RAW.forEach((t) => t.c.forEach((c) => c.items.forEach(measure))); }, 0); // know every shape before it's needed
   // For full-screen places without a text column (memory player, ambient): a wide photo fills the screen; any other shape
   // sits whole in the middle, full height (or full width for a panorama), over a blurred copy of itself.
   function wholePhotoHtml(src) {
@@ -743,6 +1329,136 @@
   }
   function setWholePhoto(el, src) { const h = wholePhotoHtml(src); el.innerHTML = h || ""; el.style.backgroundImage = h ? "none" : "url(" + src + ")"; }
 
+  /* ================= Story pages (Ed's p13 "Portraits pair up to fill the screen") ================= */
+  // Landscapes (16:9-ish) play full screen. Every other shape (portrait, square, 4:3, 3:2) follows the portrait rule (25 Nov):
+  // next to each other they group into twos and threes (never one left over beside a group: 4 → 2 + 2); one on its own sits
+  // centred over a blurred copy of itself; two sit side by side, whole; three fill the 16:9 frame. A panorama and a video
+  // are always a page of their own (a video plays to the end).
+  const isUprightItem = (it) => it.type === "photo" && ratioOf(it) < 1.6;
+  function pagesOf(items) {
+    const pages = []; let run = [];
+    const flush = () => {
+      let k = run.length, i = 0; const sizes = [];
+      while (k > 0) { if (k === 4) { sizes.push(2, 2); k = 0; } else if (k >= 3) { sizes.push(3); k -= 3; } else { sizes.push(k); k = 0; } }
+      sizes.forEach((n) => { pages.push({ items: run.slice(i, i + n) }); i += n; });
+      run = [];
+    };
+    items.forEach((it) => { if (isUprightItem(it)) run.push(it); else { flush(); pages.push({ items: [it] }); } });
+    flush();
+    return pages;
+  }
+  // The frame for one portrait: inside x 1000–1824, y 56–1024, sized to the photo's own shape; cx = where it sits when centred.
+  function frameBox(r) {
+    const fw = Math.min(824, 968 * r), fh = fw / r, cx = Math.round((1920 - fw) / 2);
+    return { cx, style: "left:" + Math.round(1000 + (824 - fw) / 2) + "px;top:" + Math.round(56 + (968 - fh) / 2) + "px;width:" + Math.round(fw) + "px;height:" + Math.round(fh) + "px;--cx:" + cx + "px;" };
+  }
+  const isTallPage = (pg) => pg && pg.items.length === 1 && shapeOf(ratioOf(pg.items[0])) === "tall";
+  // The same layouts everywhere: behind the Home text, stories, memories, ambient (Ed's p13 + the one-portrait rule).
+  function pageHtml(pg, o) {
+    o = o || {};
+    const its = pg.items, it = its[0], still = (x) => (x.type === "video" ? x.poster : x.src);
+    if (its.length === 3) { // three: fill the 16:9 frame, a third each (cropped to fit)
+      const gap = 8, w = Math.floor((1920 - gap * 2) / 3);
+      return '<div class="pg-dark"></div>' + its.map((x, i) => '<div class="pg-panel" style="left:' + i * (w + gap) + "px;top:0;width:" + (i === 2 ? 1920 - 2 * (w + gap) : w) + "px;height:1080px;--d:" + i * 140 + "ms;background-image:url(" + still(x) + ')"></div>').join("");
+    }
+    if (its.length === 2) { // two: side by side, each whole at its own shape, as tall as fits; dark either side
+      const gap = 12, ws = its.map((x) => 1080 * ratioOf(x)), s = Math.min(1, (1920 - gap) / (ws[0] + ws[1])), h = Math.round(1080 * s);
+      let x = Math.round((1920 - (ws[0] + ws[1]) * s - gap) / 2);
+      return '<div class="pg-dark"></div>' + its.map((p, i) => { const w = Math.round(ws[i] * s), html = '<div class="pg-panel" style="left:' + x + "px;top:" + Math.round((1080 - h) / 2) + "px;width:" + w + "px;height:" + h + "px;--d:" + i * 140 + "ms;background-image:url(" + still(p) + ')"></div>'; x += w + gap; return html; }).join("");
+    }
+    const vid = it.type === "video" ? '<video class="pg-vid" src="' + it.src + '" poster="' + it.poster + '" muted playsinline preload="auto"></video>' : "";
+    const r = ratioOf(it), shape = shapeOf(r);
+    if (shape === "wide") return '<div class="pg-full' + (vid ? "" : " kb-" + (o.alt ? "b" : "a")) + '" style="background-image:url(' + still(it) + ')">' + vid + "</div>";
+    // One portrait (or square) on its own, photo or video — the same everywhere (26 Nov): framed on the right, the caption
+    // on the left; when the caption fades the frame glides to the centre (.is-quiet → --cx), and back when it returns.
+    if (shape === "tall" && !o.centred) { // (ambient asks for o.centred: there a portrait stays centred, as before)
+      const f = frameBox(r);
+      return '<div class="v-backdrop" style="background-image:url(' + still(it) + ')"></div><div class="v-dim-p"></div>' +
+        '<div class="v-pframe' + (vid ? " has-video" : "") + '" style="' + f.style + "background-image:url(" + still(it) + ')">' + (vid ? vid.replace('class="pg-vid"', 'class="pg-vid v-pvideo"') : "") + (o.count ? '<div class="v-count">' + o.count + "</div>" : "") + "</div>";
+    }
+    // a 4:3 / 3:2 photo or a panorama on its own: whole, centred over a blurred copy of itself
+    const fw = Math.min(1920, 1080 * r), fh = fw / r;
+    const left = (1920 - fw) / 2;
+    return '<div class="pf-blur" style="background-image:url(' + still(it) + ')"></div><div class="pf-dim"></div>' +
+      '<div class="pf-img pg-one" style="left:' + Math.round(left) + "px;top:" + Math.round((1080 - fh) / 2) + "px;width:" + Math.round(fw) + "px;height:" + Math.round(fh) + "px;background-image:url(" + still(it) + ')">' + vid + "</div>";
+  }
+
+  /* ================= Photo transitions (26 Nov: fixed, no setting) ================= */
+  // How one photo page gives way to the next, behind the Home text and in the story player. Each moment has its own:
+  //   Home, the story changes (you move along the timeline, or it moves on by itself) → Push, Zoom through and Doors
+  //     take turns, so Home keeps feeling alive without looking random (never the same one twice in a row)
+  //   in a story, you press Left/Right → Push, from the side you moved towards
+  //   the next person's photos start in a shared story → Iris, a new voice opening up
+  //   two or three photos arrive together → Blinds, the strips echo the panels
+  //   the next photo from the same person → Fade, calm and continuous
+  // None of them ever shows a photo's own edge against the screen: Push moves both photos together, Zoom only ever
+  // grows, the rest reveal on top.
+  const TX = { fade: 700, push: 950, zoom: 1000, doors: 1000, iris: 1100, blinds: 1100 };
+  const txMs = (name) => TX[name] || 700;
+  const STORY_TX = ["push", "zoom", "doors"];
+  let storyTxTurn = -1;
+  const txForStory = () => STORY_TX[(storyTxTurn = (storyTxTurn + 1) % STORY_TX.length)];
+  function txForPage(prev, pg) {
+    if (prev && prev.items[prev.items.length - 1].ci !== pg.items[0].ci) return "iris";
+    return pg.items.length > 1 ? "blinds" : "fade";
+  }
+  function txClear(el) { if (!el) return; el.classList.remove("tx-in", "tx-out"); delete el.dataset.tx; }
+  function txRun(inEl, outEl, dir, name) {
+    name = name || "fade";
+    [inEl, outEl].forEach((el) => { if (!el) return; txClear(el); el.dataset.tx = name; el.style.setProperty("--dir", dir < 0 ? -1 : 1); });
+    void inEl.offsetWidth;
+    inEl.classList.add("tx-in");
+    if (outEl) outEl.classList.add("tx-out");
+  }
+
+  /* ================= Typewriter captions ================= */
+  // Types the text in letter by letter. A hidden full copy holds the space, so lines never jump as the text grows.
+  // Reduced motion → the whole text at once.
+  const reduceMotion = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  function typeInto(el, text, cps) {
+    if (!el) return;
+    clearInterval(el._tw);
+    el.innerHTML = '<span class="tw-ghost"></span><span class="tw-t"></span>';
+    el.firstChild.textContent = text;
+    const t = el.lastChild;
+    if (reduceMotion) { t.textContent = text; return; }
+    const caret = document.createElement("i"); caret.className = "tw-caret";
+    const t0 = performance.now();
+    el.classList.remove("tw-done");
+    el._tw = setInterval(() => {
+      if (!el.isConnected) return clearInterval(el._tw);
+      const n = Math.min(text.length, Math.floor(((performance.now() - t0) / 1000) * cps));
+      t.textContent = text.slice(0, n); t.appendChild(caret);
+      if (n >= text.length) { clearInterval(el._tw); el.classList.add("tw-done"); }
+    }, 33);
+  }
+  // Home shows 2 lines of the caption at most (the whole caption plays in the story)
+  const shortCap = (t, n) => { n = n || 96; if (t.length <= n) return t; const cut = t.slice(0, n); return cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:—–-]\s*$/, "") + "…"; };
+  const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  const avatarOf = (p) => PEOPLE[p].avatar || A("avatar-community.svg");
+  const avStack = (ids) => '<div class="stack">' + ids.map((p) => '<img src="' + avatarOf(p) + '" alt="">').join("") + "</div>";
+  const thisYear = THIS_MONTH.slice(0, 4);
+  // The story text on Home (30 Nov, simpler): three lines that arrive one after another, so the eye takes one thing at a time —
+  // the title, then one quiet line (who sent it, with their faces · when · where), then their words typed out (2 lines at most).
+  // The "Shared story" pill and the photo count are gone from Home (two faces already say it's shared; the count is on the
+  // story's title card). "New from Kate" stays, in pink, at the start of the quiet line.
+  function storyCopy(s) {
+    const from = storyFrom(s), care = s.fam === "community", nf = storyNewFrom(s);
+    const when = [s.title ? storyDate(s, s.m.slice(0, 4) !== thisYear) : s.m.slice(0, 4) !== thisYear ? s.m.slice(0, 4) : "", s.place].filter(Boolean);
+    const who = care ? TV.community : "From " + names(from);
+    return '<div class="hero-title tl-title">' + storyTitle(s) + "</div>" +
+      '<div class="tl-meta">' + (care ? '<div class="stack"><img src="' + A("avatar-community.svg") + '" alt=""></div>' : avStack(from)) +
+      '<span class="sep">' + (nf ? '<b class="tl-new">New from ' + PEOPLE[nf].name + "</b>" + DOT : "") + [who].concat(when).join(DOT) + "</span></div>" +
+      '<div class="hero-quote is-caption tw" data-text="' + esc(shortCap(tlParts(s)[0].cap)) + '"></div>';
+  }
+  function yearCopy(y, list) {
+    const from = [...new Set(list.flatMap(storyFrom))].filter((p) => PEOPLE[p] && PEOPLE[p].avatar && !["activities", "priya"].includes(p));
+    const shared = list.filter((x) => storyFrom(x).length > 1).length;
+    return '<div class="hero-title tl-title tl-year">' + y + "</div>" +
+      '<div class="tl-meta">' + avStack(from) + '<span class="sep">The ' + (isCare() ? "family’s" : "Johnsons’") + " year" + DOT + "from " + names(from) + "</span></div>" +
+      '<div class="hero-quote is-caption tw" data-text="' + esc(list.length + (list.length === 1 ? " story" : " stories") + (shared ? ", " + shared + " of them shared by more than one of you." : ".")) + '"></div>';
+  }
+
   /* ================= Moment viewer ================= */
   const V = { list: [], mi: 0, pi: 0, t: 0, paused: false, from: null };
   const PHOTO_SECONDS = 6;
@@ -752,7 +1468,7 @@
   S.viewer = {
     html() { return '<div class="scr viewer" id="viewer"></div>'; },
     mount(arg) {
-      if (!V.list.length || V.list[V.mi] !== arg) { const ids = momentRows().recent.items.map((x) => x.id).filter((id) => !MOMENTS[id].bulk); V.list = ids; V.mi = Math.max(0, ids.indexOf(arg)); V.pi = 0; V.t = 0; V.paused = false; V.from = { route: "home", key: "home" }; }
+      if (!V.list.length || V.list[V.mi] !== arg) { let ids = momentRows().recent.items.map((x) => x.id).filter((id) => !MOMENTS[id].bulk); if (!ids.includes(arg) && MOMENTS[arg]) ids = [arg]; /* a moment that isn't in Recent (e.g. last Christmas) plays on its own */ V.list = ids; V.mi = Math.max(0, ids.indexOf(arg)); V.pi = 0; V.t = 0; V.paused = false; V.from = { route: "home", key: "home" }; }
       this.paint(); this.wake(this.readMs());
       let last = performance.now();
       this.tick = setInterval(() => {
@@ -788,13 +1504,13 @@
       const from = '<div class="v-from"><img src="' + who.avatar + '" alt=""><div><div class="t-title">' + who.name + '</div><div class="meta t-body">' + meta + "</div></div></div>";
       if (!vid && !RATIO[it.src]) measure(it).then(() => { if (current === "viewer" && this.item() === it && RATIO[it.src]) this.paint(); }); // first time only
       const r = ratioOf(it), shape = shapeOf(r);
-      let h;
+      let mediaH, uiH;
       if (shape === "tall") {
-        // Framed on the right, inside x 1000–1824 and y 56–1024, sized to the photo's own shape
-        const fw = Math.min(824, 968 * r), fh = fw / r, box = "left:" + Math.round(1000 + (824 - fw) / 2) + "px;top:" + Math.round(56 + (968 - fh) / 2) + "px;width:" + Math.round(fw) + "px;height:" + Math.round(fh) + "px;--cx:" + Math.round((1920 - fw) / 2) + "px;";
-        h = '<div class="v-backdrop" style="background-image:url(' + still + ')"></div><div class="v-dim-p"></div>' +
-          '<div class="v-pframe' + (vid ? " has-video" : "") + '" style="' + box + "background-image:url(" + still + ')">' + media("v-pvideo") + '<div class="v-count">' + count + "</div></div>" +
-          '<div class="v-ptext">' + from + '<div class="v-caption t-body' + (m.caption.length > 260 ? " is-long" : "") + '">' + m.caption + "</div></div>" +
+        // One portrait: framed on the right (the same frame as stories, memories and ambient); centred while the caption is away
+        const box = frameBox(r).style;
+        mediaH = '<div class="v-backdrop" style="background-image:url(' + still + ')"></div><div class="v-dim-p"></div>' +
+          '<div class="v-pframe' + (vid ? " has-video" : "") + '" style="' + box + "background-image:url(" + still + ')">' + media("v-pvideo") + '<div class="v-count">' + count + "</div></div>";
+        uiH = '<div class="v-ptext">' + from + '<div class="v-caption t-body' + (m.caption.length > 260 ? " is-long" : "") + '">' + m.caption + "</div></div>" +
           '<div class="v-pctrls">' + ctrls + "</div>" + (vid ? timeRow : '<div class="v-progress v-p-progress"><i id="bar"></i></div>');
       } else {
         let pic;
@@ -804,13 +1520,27 @@
           pic = '<div class="v-backdrop" style="background-image:url(' + still + ')"></div><div class="v-dim-p"></div>' +
             '<div class="v-fit" style="left:' + Math.round((1920 - fw) / 2) + "px;top:" + Math.round(top) + "px;width:" + Math.round(fw) + "px;height:" + Math.round(fh) + "px;background-image:url(" + still + ')">' + media("v-fitvideo") + "</div>";
         }
-        h = pic +
-          '<div class="v-scrim-b"></div><div class="v-scrim-t"></div><div class="v-count">' + count + "</div>" +
+        mediaH = pic;
+        uiH = '<div class="v-scrim-b"></div><div class="v-scrim-t"></div><div class="v-count">' + count + "</div>" +
           '<div class="v-info"><div>' + from + '<div class="v-caption t-body' + (m.caption.length > 260 ? " is-long" : "") + '">' + m.caption + "</div></div></div>" + '<div class="v-pctrls">' + ctrls + "</div>" +
           (vid ? timeRow : '<div class="v-progress"><i id="bar"></i></div>');
       }
       const v = $("#viewer", stage);
-      v.innerHTML = h;
+      if (!$("#vMedia", v)) v.innerHTML = '<div id="vMedia"></div><div id="vUI"></div>';
+      const wrap = $("#vMedia", v), key = V.list[V.mi] + ":" + V.pi, old = $(".pl-page.is-front", wrap);
+      if (old && this.lastKey === key) old.innerHTML = mediaH; // the same photo again (its shape just got measured): no transition
+      else {
+        // The photo changes with a transition: you pressed Left/Right → Push; on to the next moment → Push, Zoom through
+        // and Doors take turns; the next photo in the same moment (same person) → Fade.
+        if (old) { $$("video", old).forEach((x) => { x.pause(); x.removeAttribute("id"); }); old.classList.remove("is-front"); }
+        const d = document.createElement("div");
+        d.className = "pl-page is-front"; d.innerHTML = mediaH;
+        wrap.appendChild(d);
+        while (wrap.children.length > 2) wrap.firstChild.remove();
+        if (old) txRun(d, old, V.dir || 1, V.manual ? "push" : V.mi !== this.lastMi ? txForStory() : "fade");
+      }
+      this.lastKey = key; this.lastMi = V.mi;
+      $("#vUI", v).innerHTML = uiH;
       v.dataset.shape = shape;
       const el = $("#vid", v);
       if (el) {
@@ -830,10 +1560,11 @@
     },
     step(d, auto) {
       const m = this.moment(), mi0 = V.mi;
-      V.t = 0;
+      V.t = 0; V.dir = d > 0 ? 1 : -1; V.manual = !auto;
       if (d > 0) {
         if (V.pi < m.items.length - 1) V.pi++;
         else if (V.mi < V.list.length - 1) { V.mi++; V.pi = 0; }
+        else if (auto) return go("ambient/slides-" + V.list[V.mi]); // 2 Dec: a moment rests as the slideshow, its own photos first
         else return this.exit();
       } else {
         if (V.pi > 0) V.pi--;
@@ -882,8 +1613,9 @@
     },
   };
 
-  /* ================= Memory player (a memory plays as a short clip) + channels ================= */
-  const PL = { id: null, queue: [], from: null, i: 0, t: 0, phase: "title", paused: false, mode: "memory", ch: 0 };
+  /* ================= Memory player (a memory plays as prints on a table) ================= */
+  // 1 Dec: Memory channels (non-stop, Left/Right changed channel) were removed; May chose Live instead.
+  const PL = { id: null, queue: [], from: null, i: 0, t: 0, phase: "title", paused: false };
   const SECS = 3.6, TITLE_SECS = 2.8, NEXT_SECS = 5;
   function playMemory(id, queue, from) { PL.id = id; PL.queue = queue && queue.length ? queue : [id]; PL.from = from || { route: "home", key: "home" }; lstate(PL.from.key).focusId = "me:" + id; go("play/" + id); }
   function chapterOf(m, i) {
@@ -892,179 +1624,458 @@
     const mo = PH[m.photos[i]].m, inMonth = m.photos.filter((p) => PH[p].m === mo);
     return { months, idx: months.indexOf(mo), label: monthLabel(mo), pos: inMonth.indexOf(m.photos[i]) + 1, n: inMonth.length };
   }
-  const CHANNELS = () => ["all"].concat(memIds().sort((a, b) => memOrder[MEM[a].kind] - memOrder[MEM[b].kind]));
-  const chTitle = (id) => (id === "all" ? "Everything" : MEM[id].title);
-  const chPhotos = (id) => (id === "all" ? Object.keys(PH).reverse() : MEM[id].photos);
 
-  function playerScreen(mode) {
-    return {
-      html() { return '<div class="scr player" id="player"></div>'; },
-      mount(arg) {
-        PL.mode = mode;
-        if (mode === "memory") { if (!MEM[arg]) return go("home"); PL.id = arg; if (!PL.queue.includes(arg)) { PL.queue = newestMems(); PL.from = { route: "home", key: "home" }; } PL.phase = "title"; }
-        else { const list = CHANNELS(); PL.ch = Math.max(0, list.indexOf(arg)); PL.id = list[PL.ch]; PL.phase = "play"; PL.from = PL.chFrom || { route: "home", key: "home" }; PL.chFrom = null; }
-        PL.i = 0; PL.t = 0; PL.paused = false; PL.elapsed = 0;
-        this.build();
-        let last = performance.now();
-        this.tick = setInterval(() => { // real elapsed time, so slow TV hardware keeps the same pace
-          const now = performance.now(), dt = Math.min(1, (now - last) / 1000); last = now;
-          if (!PL.paused && !document.hidden) this.advance(dt);
-        }, 100);
-      },
-      unmount() { clearInterval(this.tick); clearTimeout(this.quietT); clearTimeout(this.stripT); },
-      photos() { return mode === "channel" ? chPhotos(PL.id) : MEM[PL.id].photos; },
-      advance(dt) {
-        PL.elapsed += dt;
-        if (PL.phase === "title") { if (PL.elapsed > TITLE_SECS) { PL.phase = "play"; PL.elapsed = 0; this.build(); } return; }
-        if (PL.phase === "next") { if (PL.elapsed > NEXT_SECS) this.playNext(); return; }
-        PL.t += dt / SECS;
-        if (PL.t >= 1) this.step(1, true); else this.progress();
-      },
-      // Whole player redraw (on start, after the title card, on channel change).
-      build() {
-        const p = $("#player", stage); if (!p) return;
-        const photos = this.photos();
-        if (mode === "memory" && PL.phase === "title") {
-          const m = MEM[PL.id];
-          p.innerHTML = '<div class="pl-photo kb kb-a" style="background-image:url(' + phSrc(photos[0]) + ')"></div><div class="pl-title-dim"></div>' +
-            '<div class="pl-title">' + kindChip(m) + "<h1>" + m.title + "</h1><p>" + [whenOf(m), photos.length + " photos", m.from.length ? "from " + names(m.from) : ""].filter(Boolean).join(DOT) + "</p></div>";
-          return;
-        }
-        const m = mode === "memory" ? MEM[PL.id] : null;
-        const ctrls = '<div class="ctrls"><div class="ring" data-f data-act="prev"><img src="' + A("icon-chev-left-39.svg") + '" alt="Previous"></div>' +
-          '<div class="ring" data-f data-act="pause" id="pp"><img src="' + A("icon-pause.svg") + '" alt=""></div>' +
-          '<div class="ring" data-f data-act="next"><img src="' + A("icon-chev-right-39.svg") + '" alt="Next"></div></div>';
-        const avatars = m ? (m.kind === "person" ? '<span class="face sm" style="' + faceStyle(m.person) + '"></span>' : '<div class="stack">' + m.from.map((f) => '<img src="' + (PEOPLE[f].avatar || "") + '" alt="">').join("") + "</div>") : "";
-        p.innerHTML = '<div id="plPhotos"></div><div class="v-scrim-b"></div><div class="v-scrim-t"></div>' +
-          '<div class="story-chip" id="storyChip"></div><div class="segs" id="segs"></div>' +
-          (mode === "channel" ? '<div class="ch-strip" id="chStrip"></div>' : "") +
-          '<div class="v-info"><div><div class="v-from">' + avatars + '<div><div class="t-title">' + (m ? m.title : chTitle(PL.id)) + '</div><div class="meta t-body" id="plMeta"></div></div></div>' +
-          '<div class="v-caption t-body" id="plCap"></div></div></div>' + '<div class="v-pctrls">' + ctrls + "</div>" + '<div class="v-progress"><i id="bar"></i></div>';
-        focused = null; setFocus($("#pp", p));
-        this.show(true);
-        this.wake();
-        if (mode === "channel") this.strip();
-      },
-      show(first) {
-        const photos = this.photos(), id = photos[PL.i], ph = PH[id];
-        const wrap = $("#plPhotos", stage); if (!wrap) return;
-        const d = document.createElement("div");
-        d.className = "pl-photo kb " + (PL.i % 2 ? "kb-b" : "kb-a") + (first ? "" : " fade-in");
-        setWholePhoto(d, phSrc(id)); // never cropped: portraits and squares sit whole over a blurred copy
-        wrap.appendChild(d);
-        while (wrap.children.length > 2) wrap.firstChild.remove();
-        const m = mode === "memory" ? MEM[PL.id] : null;
-        const ch = m && chapterOf(m, PL.i);
-        $("#storyChip", stage).innerHTML = '<b>' + (m ? m.label : LIVE) + '</b><span class="sep">' +
-          (ch ? ch.label + DOT + ch.pos + " of " + ch.n + " this month" : m ? "Photo " + (PL.i + 1) + " of " + photos.length : chTitle(PL.id)) + "</span>";
-        const segN = ch ? ch.months.length : Math.min(photos.length, 12);
-        const segOn = ch ? ch.idx : Math.min(PL.i, 11);
-        $("#segs", stage).innerHTML = photos.length > 12 && !ch ? "" : Array.from({ length: segN }, (_, i) => '<i class="' + (i < segOn ? "done" : i === segOn ? "on" : "") + '"><b></b></i>').join("");
-        $("#plMeta", stage).textContent = m ? [m.label, whenOf(m), m.from.length ? "from " + names(m.from) : ""].filter(Boolean).join(DOT) : "Channel  ·  plays non-stop";
-        $("#plCap", stage).textContent = ph.date + (ph.place ? " — " + ph.place : "");
-        this.progress();
-      },
-      progress() {
-        const n = this.photos().length, bar = $("#bar", stage);
-        if (bar) bar.style.width = ((PL.i + PL.t) / n) * 100 + "%";
-        const seg = $("#segs i.on b", stage);
-        if (seg) { const m = mode === "memory" ? MEM[PL.id] : null, ch = m && chapterOf(m, PL.i); seg.style.width = (ch ? ((ch.pos - 1 + PL.t) / ch.n) * 100 : PL.t * 100) + "%"; }
-      },
-      step(d, auto) {
-        if (PL.phase !== "play") return;
-        const n = this.photos().length;
-        PL.t = 0;
-        if (d > 0) {
-          if (PL.i < n - 1) PL.i++;
-          else if (mode === "channel") PL.i = 0; // a channel never ends
-          else return this.upNext();
-        } else if (PL.i > 0) PL.i--;
-        if (!auto) PL.paused = false;
-        this.show();
-        if (!auto) this.wake();
-      },
-      upNext() {
-        const q = PL.queue.filter(visibleMem), next = q[q.indexOf(PL.id) + 1];
-        if (!next) return this.exit();
-        PL.phase = "next"; PL.elapsed = 0; PL.nextId = next;
-        const n = MEM[next], p = $("#player", stage);
-        const card = document.createElement("div");
-        card.className = "upnext";
-        card.innerHTML = '<p class="t-small muted">Up next</p><div class="un-row"><div class="un-thumb" style="background-image:url(' + phSrc(n.photos[0]) + ')"></div><div>' + kindChip(n) + "<b>" + n.title + "</b><span>" + memSub(n).join(DOT) + "</span></div></div>" +
-          '<p class="t-small muted">Plays in 5 s' + DOT + "OK to play now" + DOT + "Back to stop</p><div class=\"drain is-run\"></div>";
-        p.classList.remove("is-quiet");
-        p.appendChild(card);
-      },
-      playNext() { PL.id = PL.nextId; PL.i = 0; PL.t = 0; PL.phase = "title"; PL.elapsed = 0; lstate(PL.from.key).focusId = "me:" + PL.id; history.replaceState(null, "", "#play/" + PL.id); this.build(); },
-      switchChannel(d) {
-        const list = CHANNELS();
-        PL.ch = (PL.ch + d + list.length) % list.length; PL.id = list[PL.ch]; PL.i = 0; PL.t = 0;
-        lstate(PL.from.key).focusId = "ch:" + (PL.id === "all" ? "all" : PL.id);
-        history.replaceState(null, "", "#channel/" + PL.id);
-        this.build();
-      },
-      strip() {
-        const list = CHANNELS(), s = $("#chStrip", stage); if (!s) return;
-        const at = (d) => chTitle(list[(PL.ch + d + list.length) % list.length]);
-        s.innerHTML = '<span class="prev">◀  ' + at(-1) + '</span><span class="cur">' + at(0) + '</span><span class="next">' + at(1) + "  ▶</span>";
-        s.classList.add("is-on"); clearTimeout(this.stripT); this.stripT = setTimeout(() => s.classList.remove("is-on"), 3000);
-      },
-      togglePause() { PL.paused = !PL.paused; const pp = $("#pp img", stage); if (pp) pp.src = A(PL.paused ? "icon-play-39.svg" : "icon-pause.svg"); $$(".pl-photo", stage).forEach((e) => (e.style.animationPlayState = PL.paused ? "paused" : "running")); this.wake(); },
-      wake() {
-        const p = $("#player", stage); if (!p) return;
-        p.classList.remove("is-quiet"); clearTimeout(this.quietT);
-        this.quietT = setTimeout(() => { if (!PL.paused && PL.phase === "play") p.classList.add("is-quiet"); }, 4000);
-      },
-      exit() { go(PL.from.route); },
-      act(a) {
-        if (a === "prev") this.step(-1); else if (a === "next") this.step(1); else if (a === "pause" && PL.phase === "play") this.togglePause();
-      },
-      key(k) {
-        if (k === "back") { this.exit(); return true; }
-        if (PL.phase === "title") { if (k === "ok") { PL.phase = "play"; PL.elapsed = 0; this.build(); } return true; }
-        if (PL.phase === "next") { if (k === "ok") this.playNext(); return true; }
-        const quiet = $("#player", stage).classList.contains("is-quiet");
-        if (k === "left" || k === "right") {
-          const a = k === "left" ? "prev" : "next";
-          if (mode === "channel") { this.switchChannel(k === "left" ? -1 : 1); return true; }
-          press($('[data-act="' + a + '"]', stage));
-          return true;
-        }
-        if (k === "ok") { if (quiet) { this.wake(); return true; } this.togglePause(); return true; }
-        if (k === "up" || k === "down") { this.wake(); if (mode === "channel") this.strip(); return true; }
-      },
-    };
+  // A memory as Prints on a table (1 Dec): its first photo full screen, the next ones land as prints over it (three at most on
+  // the table), a new month of the memory starts a fresh photo (a slide), every 5th photo too so the table never piles up;
+  // then a collage of its first photos. Each shot carries the photo it shows (p), for the chip and the caption.
+  function memShots(photos) {
+    const shots = []; let base = null, onTable = 0;
+    photos.forEach((id, p) => {
+      const it = { type: "photo", src: phSrc(id), o: PH[id].o || "l" };
+      if (!base || PH[photos[p - 1]].m !== PH[id].m || onTable >= 4) { base = it; onTable = 0; shots.push({ kind: "hero", it, p }); return; }
+      onTable++; shots.push({ kind: "print", it, base, p });
+    });
+    if (photos.length > 1) shots.push({ kind: "collage", items: photos.slice(0, 6).map((id) => ({ type: "photo", src: phSrc(id), o: PH[id].o || "l" })), p: photos.length - 1 });
+    return shots;
   }
-  S.play = playerScreen("memory");
-  S.channel = playerScreen("channel");
+  S.play = {
+    html() { return '<div class="scr player" id="player"></div>'; },
+    mount(arg) {
+      if (!MEM[arg]) return go("home"); PL.id = arg; if (!PL.queue.includes(arg)) { PL.queue = newestMems(); PL.from = { route: "home", key: "home" }; } PL.phase = "title";
+      PL.i = 0; PL.t = 0; PL.paused = false; PL.elapsed = 0;
+      PL.shots = memShots(this.photos());
+      this.build();
+      let last = performance.now();
+      this.tick = setInterval(() => { // real elapsed time, so slow TV hardware keeps the same pace
+        const now = performance.now(), dt = Math.min(1, (now - last) / 1000); last = now;
+        if (!PL.paused && !document.hidden) this.advance(dt);
+      }, 100);
+    },
+    unmount() { clearInterval(this.tick); clearTimeout(this.quietT); },
+    photos() { return MEM[PL.id].photos; },
+    advance(dt) {
+      PL.elapsed += dt;
+      if (PL.phase === "title") { if (PL.elapsed > TITLE_SECS) { PL.phase = "play"; PL.elapsed = 0; this.build(); } return; }
+      if (PL.phase === "next") { if (PL.elapsed > NEXT_SECS) this.playNext(); return; }
+      PL.t += dt / this.shotSecs();
+      if (PL.t >= 1) this.step(1, true); else this.progress();
+    },
+    count() { return PL.shots.length; },
+    shotSecs() { const k = PL.shots[PL.i].kind; return ({ hero: 5, print: 3.8, collage: 3.5 }[k] || SECS) * PACE(); },
+    photoAt() { return PL.shots[PL.i].p; }, // which photo the chip and caption talk about
+    // Whole player redraw (on start, after the title card, on the next memory).
+    build() {
+      const p = $("#player", stage); if (!p) return;
+      p.classList.add("is-prints"); // its title card fades in over a blurred first photo, like a story's
+      const photos = this.photos(), m = MEM[PL.id];
+      if (PL.phase === "title") {
+        p.innerHTML = '<div class="pl-photo kb kb-a" style="background-image:url(' + phSrc(photos[0]) + ')"></div><div class="pl-title-dim"></div>' +
+          '<div class="pl-title">' + kindChip(m) + "<h1>" + m.title + "</h1><p>" + [whenOf(m), photos.length + " photos", m.from.length ? "from " + names(m.from) : ""].filter(Boolean).join(DOT) + "</p></div>";
+        return;
+      }
+      const ctrls = '<div class="ctrls"><div class="ring" data-f data-act="prev"><img src="' + A("icon-chev-left-39.svg") + '" alt="Previous"></div>' +
+        '<div class="ring" data-f data-act="pause" id="pp"><img src="' + A("icon-pause.svg") + '" alt=""></div>' +
+        '<div class="ring" data-f data-act="next"><img src="' + A("icon-chev-right-39.svg") + '" alt="Next"></div></div>';
+      const avatars = m.kind === "person" ? '<span class="face sm" style="' + faceStyle(m.person) + '"></span>' : '<div class="stack">' + m.from.map((f) => '<img src="' + (PEOPLE[f].avatar || "") + '" alt="">').join("") + "</div>";
+      p.innerHTML = '<div id="plPhotos"></div><div class="v-scrim-b"></div><div class="v-scrim-t"></div>' +
+        '<div class="story-chip" id="storyChip"></div><div class="segs" id="segs"></div>' +
+        '<div class="v-info"><div><div class="v-from">' + avatars + '<div><div class="t-title">' + m.title + '</div><div class="meta t-body" id="plMeta"></div></div></div>' +
+        '<div class="v-caption t-body" id="plCap"></div></div></div>' + '<div class="v-pctrls">' + ctrls + "</div>" + '<div class="v-progress"><i id="bar"></i></div>';
+      focused = null; setFocus($("#pp", p));
+      this.show(true);
+      this.wake();
+    },
+    show(first) {
+      const photos = this.photos(), at = this.photoAt();
+      if (!$("#plPhotos", stage)) return;
+      drawShot({ shots: PL.shots, pi: PL.i, dir: PL.dir, paused: PL.paused }, first, () => this.step(1, true));
+      this.chrome(photos, at, PH[photos[at]]);
+    },
+    // The chip, the segments and the caption for the photo on screen
+    chrome(photos, at, ph) {
+      const m = MEM[PL.id], ch = chapterOf(m, at), collage = PL.shots[PL.i].kind === "collage";
+      $("#storyChip", stage).innerHTML = '<b>' + m.label + '</b><span class="sep">' +
+        (collage ? photos.length + " photos" : ch ? ch.label + DOT + ch.pos + " of " + ch.n + " this month" : "Photo " + (at + 1) + " of " + photos.length) + "</span>";
+      const segN = ch ? ch.months.length : Math.min(photos.length, 12);
+      const segOn = ch ? ch.idx : Math.min(at, 11);
+      $("#segs", stage).innerHTML = photos.length > 12 && !ch ? "" : Array.from({ length: segN }, (_, i) => '<i class="' + (i < segOn ? "done" : i === segOn ? "on" : "") + '"><b></b></i>').join("");
+      $("#plMeta", stage).textContent = [m.label, whenOf(m), m.from.length ? "from " + names(m.from) : ""].filter(Boolean).join(DOT);
+      $("#plCap", stage).textContent = collage ? whenOf(m) : ph.date + (ph.place ? " — " + ph.place : "");
+      this.progress();
+    },
+    progress() {
+      const n = this.count(), bar = $("#bar", stage);
+      if (bar) bar.style.width = ((PL.i + PL.t) / n) * 100 + "%";
+      const seg = $("#segs i.on b", stage);
+      if (seg) { const ch = chapterOf(MEM[PL.id], this.photoAt()); seg.style.width = (ch ? ((ch.pos - 1 + PL.t) / ch.n) * 100 : PL.t * 100) + "%"; }
+    },
+    step(d, auto) {
+      if (PL.phase !== "play") return;
+      const n = this.count();
+      PL.t = 0;
+      PL.dir = d > 0 ? 1 : -1;
+      if (d > 0) {
+        if (PL.i < n - 1) PL.i++;
+        else return this.upNext(auto);
+      } else if (PL.i > 0) PL.i--;
+      if (!auto) PL.paused = false;
+      this.show();
+      if (!auto) this.wake();
+    },
+    upNext(auto) {
+      const q = PL.queue.filter(visibleMem), next = q[q.indexOf(PL.id) + 1];
+      if (!next && auto) return go("ambient/" + PL.id); // nothing up next, nobody pressing: the memory rests as its own wall (care TV: the slideshow)
+      if (!next) return this.exit();
+      PL.phase = "next"; PL.elapsed = 0; PL.nextId = next;
+      const n = MEM[next], p = $("#player", stage);
+      const card = document.createElement("div");
+      card.className = "upnext";
+      card.innerHTML = '<p class="t-small muted">Up next</p><div class="un-row"><div class="un-thumb" style="background-image:url(' + phSrc(n.photos[0]) + ')"></div><div>' + kindChip(n) + "<b>" + n.title + "</b><span>" + memSub(n).join(DOT) + "</span></div></div>" +
+        '<p class="t-small muted">Plays in 5 s' + DOT + "OK to play now" + DOT + "Back to stop</p><div class=\"drain is-run\"></div>";
+      p.classList.remove("is-quiet");
+      p.appendChild(card);
+    },
+    playNext() { PL.id = PL.nextId; PL.i = 0; PL.t = 0; PL.phase = "title"; PL.elapsed = 0; PL.shots = memShots(this.photos()); lstate(PL.from.key).focusId = "me:" + PL.id; history.replaceState(null, "", "#play/" + PL.id); this.build(); },
+    togglePause() { PL.paused = !PL.paused; const pp = $("#pp img", stage); if (pp) pp.src = A(PL.paused ? "icon-play-39.svg" : "icon-pause.svg"); $$(".pl-photo", stage).forEach((e) => (e.style.animationPlayState = PL.paused ? "paused" : "running")); $$(".pl-page", stage).forEach((e) => e.classList.toggle("is-paused", PL.paused)); this.wake(); },
+    wake() {
+      const p = $("#player", stage); if (!p) return;
+      p.classList.remove("is-quiet"); clearTimeout(this.quietT);
+      this.quietT = setTimeout(() => { if (!PL.paused && PL.phase === "play") p.classList.add("is-quiet"); }, 4000);
+    },
+    exit() { go(PL.from.route); },
+    act(a) {
+      if (a === "prev") this.step(-1); else if (a === "next") this.step(1); else if (a === "pause" && PL.phase === "play") this.togglePause();
+    },
+    key(k) {
+      if (k === "back") { this.exit(); return true; }
+      if (PL.phase === "title") { if (k === "ok") { PL.phase = "play"; PL.elapsed = 0; this.build(); } return true; }
+      if (PL.phase === "next") { if (k === "ok") this.playNext(); return true; }
+      const quiet = $("#player", stage).classList.contains("is-quiet");
+      if (k === "left" || k === "right") {
+        const a = k === "left" ? "prev" : "next";
+        press($('[data-act="' + a + '"]', stage));
+        return true;
+      }
+      if (k === "ok") { if (quiet) { this.wake(); return true; } this.togglePause(); return true; }
+      if (k === "up" || k === "down") { this.wake(); return true; }
+    },
+  };
 
-  /* ================= Ambient (after 20 s idle on Home) ================= */
+  /* ================= Story player (Timeline Home: Watch / Play the timeline) ================= */
+  // Title card → pages (Ed's p13 layouts) → Up next. Each person's caption types out when their photos come up.
+  // "all" = Play the timeline: every story, oldest to newest; a month card bridges stories when the month changes.
+  const SP = { list: [], si: 0, pages: [], pi: 0, t: 0, phase: "title", elapsed: 0, paused: false, from: null, mode: "one", capCi: -1 };
+  // Prints on a table (29 Nov, an option from the client's deck): the first photo full screen with a slow drift; each next photo
+  // slides in as a print landing over the last (the photo underneath dims); a video plays full screen to its end; then every
+  // photo settles into one collage, and the story fades. Inside a story things slide; a fade always means a new story.
+  function shotsOf(items) {
+    const shots = []; let base = null;
+    items.forEach((it) => {
+      if (it.type === "video") { shots.push({ kind: "video", it }); base = null; return; }
+      if (!base) { base = it; shots.push({ kind: "hero", it }); return; }
+      shots.push({ kind: "print", it, base });
+    });
+    if (items.length > 1) shots.push({ kind: "collage", items: items.slice(0, 6) });
+    return shots;
+  }
+  const PRINT_SPOT = [[1120, 470, -4], [1010, 490, 3], [1190, 450, -2], [1060, 500, 5], [1150, 480, -3], [1000, 460, 2]]; // centre x, y, turn
+  const stillOf = (x) => (x.type === "video" ? x.poster : x.src);
+  function printHtml(it, k) {
+    const [cx, cy, turn] = PRINT_SPOT[k % PRINT_SPOT.length], rr = ratioOf(it);
+    let w = 980, h = w / rr; if (h > 680) { h = 680; w = h * rr; }
+    return '<div class="pr-print" style="left:' + cx + "px;top:" + cy + "px;width:" + Math.round(w) + "px;height:" + Math.round(h) + "px;--turn:" + turn + "deg;background-image:url(" + stillOf(it) + ')"></div>';
+  }
+  function playStory(id, from) { SP.from = from || { route: "home", key: "home" }; go("story/" + id); }
+  const MONTH_SECS = 2.2, STITLE_SECS = 3; // × PACE() on a care TV
+  S.story = {
+    html() { return '<div class="scr player story" id="player"></div>'; },
+    mount(arg) {
+      const all = tlStories().map((s) => s.id);
+      if (arg === "all") { SP.mode = "all"; SP.list = all; SP.si = 0; }
+      else { if (!TLmap[arg] || !all.includes(arg)) return go("home", true); SP.mode = "one"; SP.list = [arg]; SP.si = 0; }
+      if (!SP.from) SP.from = { route: "home", key: "home" };
+      SP.paused = false;
+      this.load();
+      let last = performance.now();
+      this.tick = setInterval(() => { const now = performance.now(), dt = Math.min(1, (now - last) / 1000); last = now; if (!SP.paused && !document.hidden) this.advance(dt); }, 100);
+    },
+    unmount() { clearInterval(this.tick); clearTimeout(this.quietT); $$("video", stage).forEach((v) => v.pause()); },
+    story() { return TLmap[SP.list[SP.si]]; },
+    load() {
+      const s = this.story(), prev = SP.si > 0 ? TLmap[SP.list[SP.si - 1]] : null;
+      SP.pages = pagesOf(storyItems(s)); SP.shots = shotsOf(storyItems(s)); SP.pi = 0; SP.t = 0; SP.elapsed = 0; SP.capCi = -1;
+      SP.phase = SP.mode === "all" && (!prev || prev.m !== s.m) ? "month" : "title";
+      lstate(SP.from.key).focusId = "st:" + s.id; // Back lands on the story you got to
+      markWatched(s.id); // For you: a watched story leaves the list
+      this.build();
+    },
+    count() { return SP.shots.length; },
+    pageSecs() { // the first photo 7 s, a print 4.5 s (a portrait 5 s), the collage 3.5 s; a new caption stays long enough to type and read
+      const sh = SP.shots[SP.pi], base = { hero: 7, print: sh.it && sh.it.o === "p" ? 5 : 4.5, collage: 3.5, video: 8 }[sh.kind];
+      if (sh.kind === "collage" || !SP.newCap) return base * PACE();
+      const cap = tlParts(this.story())[sh.it.ci].cap; return Math.max(base, cap.length / 34 + readSecs(cap) * 0.6) * PACE();
+    },
+    advance(dt) {
+      SP.elapsed += dt;
+      if (SP.phase === "month") { if (SP.elapsed > MONTH_SECS * PACE()) { SP.phase = "title"; SP.elapsed = 0; this.build(); } return; }
+      if (SP.phase === "title") { if (SP.elapsed > STITLE_SECS * PACE()) this.startPlay(); return; }
+      if (SP.phase === "next") { if (SP.elapsed > NEXT_SECS) this.playNext(); return; }
+      const v = $("#plPhotos .is-front video", stage);
+      if (v) { const d = v.duration && isFinite(v.duration) ? v.duration : 10; SP.t = Math.min(1, v.currentTime / d); this.progress(); return; }
+      SP.t += dt / this.pageSecs();
+      if (SP.t >= 1) this.step(1, true); else this.progress();
+    },
+    startPlay() { SP.phase = "play"; SP.elapsed = 0; SP.pages = pagesOf(storyItems(this.story())); SP.shots = shotsOf(storyItems(this.story())); SP.pi = Math.min(SP.pi, this.count() - 1); this.build(); },
+    build() {
+      const p = $("#player", stage); if (!p) return;
+      const s = this.story(), from = storyFrom(s), care = s.fam === "community";
+      p.classList.remove("is-quiet");
+      p.classList.add("is-prints");
+      if (SP.phase === "month") {
+        const months = tlMonths(), mi = months.indexOf(s.m);
+        p.innerHTML = '<div class="pl-photo kb kb-a" style="background-image:url(' + storyCover(s) + ')"></div><div class="pl-title-dim tl-dimmer"></div>' +
+          '<div class="tl-monthcard"><p>' + tlTitle() + "</p><h1>" + MONTHS[+s.m.slice(5) - 1] + " <span>" + s.m.slice(0, 4) + "</span></h1>" +
+          '<div class="mc-line"><i class="mc-fill" style="--from:' + (Math.max(0, mi - 1) / (months.length - 1)) * 100 + "%;--to:" + (mi / (months.length - 1)) * 100 + '%"></i>' +
+          months.map((m, i) => '<b class="' + (i < mi ? "done" : i === mi ? "on" : "") + '" style="left:' + (i / (months.length - 1)) * 100 + '%"></b>').join("") + "</div></div>";
+        return;
+      }
+      if (SP.phase === "title") {
+        const pill = care ? '<span class="tl-pill is-care">From ' + TV.community + "</span>" : from.length > 1 ? '<span class="tl-pill">Shared story · ' + from.length + " of the family</span>" : "";
+        p.innerHTML = '<div class="pl-photo kb kb-a" style="background-image:url(' + storyCover(s) + ')"></div><div class="pl-title-dim"></div>' +
+          '<div class="pl-title tl-titlecard">' + pill + "<h1>" + storyTitle(s) + "</h1><p>" + [s.title ? storyDate(s, s.m.slice(0, 4) !== thisYear) : s.m.slice(0, 4) !== thisYear ? s.m.slice(0, 4) : "", s.tod, s.place].filter(Boolean).join(DOT) + "</p>" +
+          '<q class="tc-cap">' + esc(shortCap(tlParts(s)[0].cap, 90)) + "</q>" + // 29 Nov: when, where and who — and the sender's own words
+          '<div class="tc-from">' + (care ? '<div class="stack"><img src="' + A("avatar-community.svg") + '" alt=""></div>' : avStack(from)) + "<span>" + (care ? TV.community : "From " + names(from)) + DOT + countLabel({ items: storyItems(s) }) + "</span></div></div>";
+        return;
+      }
+      const ctrls = '<div class="ctrls"><div class="ring" data-f data-act="prev"><img src="' + A("icon-chev-left-39.svg") + '" alt="Previous"></div>' +
+        '<div class="ring" data-f data-act="pause" id="pp"><img src="' + A(SP.paused ? "icon-play-39.svg" : "icon-pause.svg") + '" alt=""></div>' +
+        '<div class="ring" data-f data-act="next"><img src="' + A("icon-chev-right-39.svg") + '" alt="Next"></div></div>';
+      p.innerHTML = '<div id="plPhotos"></div><div class="v-scrim-b"></div><div class="v-scrim-t"></div>' +
+        '<div class="story-chip" id="storyChip"></div><div class="segs" id="segs"></div>' +
+        '<div class="v-info"><div><div class="v-from" id="spFrom"></div><div class="v-caption t-body tw sp-cap" id="spCap"></div></div></div>' +
+        '<div class="v-pctrls">' + ctrls + '</div><div class="v-progress"><i id="bar"></i></div>';
+      focused = null; setFocus($("#pp", p));
+      this.wake();
+      this.show(true); // after wake(): a caption that needs longer to read sets its own (longer) time
+    },
+    show(first) {
+      const s = this.story(), wrap = $("#plPhotos", stage); if (!wrap) return;
+      const sh = SP.shots[SP.pi], collage = sh.kind === "collage";
+      const pg = { items: collage ? sh.items : [sh.it] };
+      this.showShot(first);
+      this.who(s, pg, collage);
+    },
+    // Prints on a table: one shot at a time (see shotsOf / drawShot)
+    showShot(first) { drawShot({ shots: SP.shots, pi: SP.pi, dir: SP.dir, paused: SP.paused }, first, () => this.step(1, true)); },
+  };
+  // Prints on a table, shared by a story and a memory: st = { shots, pi, dir, paused }; onVideoEnd moves on when a clip ends.
+  function drawShot(st, first, onVideoEnd) {
+      const SP = st; // (same names as the story player used)
+      const sh = SP.shots[SP.pi], wrap = $("#plPhotos", stage), back = !first && SP.dir < 0;
+      $$("video", wrap).forEach((v) => v.pause());
+      const old = $(".pl-page.is-front", wrap);
+      const slide = (layer) => { // a new full-screen layer slides in from the side we moved to; the old one drifts off and goes
+        $$(".pl-page", wrap).forEach((e) => e.classList.remove("is-front"));
+        layer.classList.add("is-front");
+        if (SP.paused) layer.classList.add("is-paused");
+        wrap.appendChild(layer);
+        if (first || !old) { $$(".pl-page", wrap).forEach((e) => e !== layer && e.remove()); return; }
+        layer.style.setProperty("--dir", SP.dir < 0 ? -1 : 1); old.style.setProperty("--dir", SP.dir < 0 ? -1 : 1);
+        layer.classList.add("pr-enter"); void layer.offsetWidth; layer.classList.add("pr-go"); old.classList.add("pr-leave");
+        setTimeout(() => { if (old.isConnected) old.remove(); layer.classList.remove("pr-enter", "pr-go"); }, 950);
+      };
+      if (sh.kind === "hero" || sh.kind === "video") {
+        const d = document.createElement("div");
+        d.className = "pl-page pr-table"; d.dataset.base = SP.pi;
+        d.innerHTML = pageHtml({ items: [sh.it] }, { alt: SP.pi % 2, centred: true }) + '<div class="pr-dim"></div>';
+        slide(d);
+        const v = $("video", d);
+        if (v) {
+          v.addEventListener("ended", () => { if (d.classList.contains("is-front") && d.isConnected) onVideoEnd(); });
+          if (!SP.paused) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
+        }
+        return;
+      }
+      if (sh.kind === "print") {
+        const baseIdx = SP.shots.indexOf(SP.shots.find((x) => x.kind === "hero" && x.it === sh.base));
+        let tbl = old && old.classList.contains("pr-table") && +old.dataset.base === baseIdx && !back ? old : null;
+        const k = SP.shots.slice(baseIdx + 1, SP.pi).length; // how many prints are already on the table
+        if (!tbl) { // going back, or jumping: lay the table again, with the prints before this one already in place
+          tbl = document.createElement("div");
+          tbl.className = "pl-page pr-table is-dim"; tbl.dataset.base = baseIdx;
+          tbl.innerHTML = pageHtml({ items: [sh.base] }, { centred: true }) + '<div class="pr-dim"></div>' +
+            SP.shots.slice(baseIdx + 1, SP.pi).slice(-2).map((x, j, arr) => printHtml(x.it, k - arr.length + j).replace('class="pr-print"', 'class="pr-print is-in"')).join("");
+          slide(tbl);
+        }
+        tbl.classList.add("is-dim");
+        tbl.insertAdjacentHTML("beforeend", printHtml(sh.it, k));
+        const pr = tbl.lastElementChild;
+        if (back) pr.classList.add("is-in"); else { void pr.offsetWidth; requestAnimationFrame(() => pr.classList.add("is-in")); }
+        const all = $$(".pr-print", tbl); if (all.length > 3) all[0].remove(); // three prints at most on the table
+        return;
+      }
+      // collage: every photo settles into one layout over the table, then the story fades
+      const n = sh.items.length, cols = n <= 4 ? 2 : 3, rows = Math.ceil(n / cols), gap = 12;
+      const cw = (1920 - gap * (cols - 1)) / cols, ch = (1080 - gap * (rows - 1)) / rows;
+      const d = document.createElement("div");
+      d.className = "pl-page pr-collage";
+      d.innerHTML = sh.items.map((x, i) => { const c = i % cols, rw = Math.floor(i / cols), last = i === n - 1 && n % cols, w = last ? 1920 - c * (cw + gap) : cw;
+        return '<i style="left:' + Math.round(c * (cw + gap)) + "px;top:" + Math.round(rw * (ch + gap)) + "px;width:" + Math.round(w) + "px;height:" + Math.round(ch) + "px;--i:" + i + ";background-image:url(" + stillOf(x) + ')"></i>'; }).join("");
+      $$(".pl-page", wrap).forEach((e) => e.classList.remove("is-front"));
+      d.classList.add("is-front"); wrap.appendChild(d);
+      if (old) setTimeout(() => old.isConnected && old.remove(), 1200);
+      void d.offsetWidth; requestAnimationFrame(() => d.classList.add("is-in"));
+  }
+  Object.assign(S.story, {
+    // Who sent this page, and their caption (typed out when it's a new person's part)
+    who(s, pg, collage) {
+      const by = [...new Set(pg.items.map((x) => x.by))], part = tlParts(s)[pg.items[0].ci], care = s.fam === "community";
+      $("#spFrom", stage).innerHTML = (care ? '<img src="' + A("avatar-community.svg") + '" alt="">' : by.length > 1 ? avStack(by) : '<img src="' + avatarOf(by[0]) + '" alt="">') +
+        '<div><div class="t-title">' + (care ? TV.community : names(by)) + '</div><div class="meta t-body">' + storyTitle(s) + DOT + (collage ? countLabel({ items: storyItems(s) }) : pg.items.length > 1 ? pg.items.length + " photos" : pg.items[0].type === "video" ? "Video" : "Photo") + "</div></div>";
+      SP.newCap = !collage && pg.items[0].ci !== SP.capCi;
+      if (SP.newCap) { SP.capCi = pg.items[0].ci; typeInto($("#spCap", stage), part.cap, 30 / PACE()); this.wake(Math.max(4000, (readSecs(part.cap) * 1000 + (part.cap.length / 30) * 1000) * PACE())); }
+      $("#storyChip", stage).innerHTML = "<b>" + (SP.mode === "all" ? "Family timeline" : storyFrom(s).length > 1 ? "Shared story" : "Story") + '</b><span class="sep">' +
+        (SP.mode === "all" ? storyTitle(s) + DOT + (SP.si + 1) + " of " + SP.list.length : storyTitle(s)) + "</span>";
+      const cnt = this.count(), n = Math.min(cnt, 12);
+      $("#segs", stage).innerHTML = cnt > 12 ? "" : Array.from({ length: n }, (_, i) => '<i class="' + (i < SP.pi ? "done" : i === SP.pi ? "on" : "") + '"><b></b></i>').join("");
+      this.progress();
+    },
+    progress() {
+      const bar = $("#bar", stage); if (bar) bar.style.width = ((SP.pi + SP.t) / this.count()) * 100 + "%";
+      const seg = $("#segs i.on b", stage); if (seg) seg.style.width = SP.t * 100 + "%";
+    },
+    step(d, auto) {
+      if (SP.phase !== "play") return;
+      SP.t = 0;
+      SP.dir = d > 0 ? 1 : -1; SP.manual = !auto; SP.lastPi = SP.pi;
+      if (d > 0) { if (SP.pi < this.count() - 1) SP.pi++; else return this.end(auto); }
+      else if (SP.pi > 0) SP.pi--;
+      if (!auto) { SP.paused = false; const pp = $("#pp img", stage); if (pp) pp.src = A("icon-pause.svg"); this.wake(); }
+      this.show();
+    },
+    end(auto) {
+      const rest = () => (auto ? go("ambient") : this.exit()); // the timeline or a story played to the end, nobody pressing: the family wall (care TV: the slideshow)
+      if (SP.mode === "all") { if (SP.si < SP.list.length - 1) { SP.si++; return this.load(); } return rest(); }
+      const order = tlStories().map((x) => x.id), next = order[order.indexOf(SP.list[0]) + 1];
+      if (!next) return rest();
+      SP.phase = "next"; SP.elapsed = 0; SP.nextId = next;
+      const n = TLmap[next], p = $("#player", stage), card = document.createElement("div");
+      $$("video", p).forEach((v) => v.pause());
+      card.className = "upnext";
+      card.innerHTML = '<p class="t-small muted">Up next on the timeline</p><div class="un-row"><div class="un-thumb" style="background-image:url(' + storyCover(n) + ')"></div><div>' +
+        (storyFrom(n).length > 1 ? '<span class="kind tl-shared">Shared</span>' : "") + "<b>" + storyTitle(n) + "</b><span>" + (n.title ? storyDate(n) + DOT : "") + "From " + names(storyFrom(n)) + "</span></div></div>" +
+        '<p class="t-small muted">Plays in 5 s' + DOT + "OK to play now" + DOT + 'Back to stop</p><div class="drain is-run"></div>';
+      p.classList.remove("is-quiet");
+      p.appendChild(card);
+    },
+    playNext() { SP.list = [SP.nextId]; SP.si = 0; history.replaceState(null, "", "#story/" + SP.nextId); currentRoute = "story/" + SP.nextId; this.load(); },
+    togglePause() {
+      SP.paused = !SP.paused;
+      const pp = $("#pp img", stage); if (pp) pp.src = A(SP.paused ? "icon-play-39.svg" : "icon-pause.svg");
+      const v = $("#plPhotos .is-front video", stage); if (v) { if (SP.paused) v.pause(); else { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } }
+      $$(".pl-page", stage).forEach((e) => e.classList.toggle("is-paused", SP.paused));
+      this.wake();
+    },
+    wake(ms) {
+      const p = $("#player", stage); if (!p) return;
+      p.classList.remove("is-quiet"); clearTimeout(this.quietT);
+      this.quietT = setTimeout(() => { if (!SP.paused && SP.phase === "play") p.classList.add("is-quiet"); }, Math.max(ms || 0, 4000));
+    },
+    exit() {
+      const f = SP.from || { route: "home", key: "home" };
+      SP.from = null;
+      if (f.key === "home") TLV.view = "months"; // so the focus can land on the story
+      go(f.route);
+    },
+    act(a) { if (a === "prev") this.step(-1); else if (a === "next") this.step(1); else if (a === "pause" && SP.phase === "play") this.togglePause(); },
+    key(k) {
+      if (k === "back") { this.exit(); return true; }
+      if (SP.phase === "month" || SP.phase === "title") { if (k === "ok") this.startPlay(); return true; }
+      if (SP.phase === "next") { if (k === "ok") this.playNext(); return true; }
+      const quiet = $("#player", stage).classList.contains("is-quiet");
+      if (k === "left" || k === "right") { press($('[data-act="' + (k === "left" ? "prev" : "next") + '"]', stage)); return true; }
+      if (k === "ok") { if (quiet) { this.wake(); return true; } if (focused && focused.dataset.act !== "pause") press(focused); else this.togglePause(); return true; }
+      if (k === "up" || k === "down") { this.wake(); return true; }
+    },
+  });
+
+  /* ================= Ambient (after 20 s idle on Home; after the timeline, a story, a memory or a moment plays to the end) ================= */
   S.ambient = {
-    html() {
-      return '<div class="scr"><div class="amb-photo" id="ambA"></div><div class="amb-photo" id="ambB" style="opacity:0"></div><div class="amb-dim"></div><div class="amb-scrim"></div>' +
+    html(arg) {
+      // #ambient → the family wall · #ambient/<memory> → that memory's wall · #ambient/slides-<moment> → the slideshow from that moment
+      const sl = arg && arg.startsWith("slides"), id = sl ? arg.slice(7) : arg;
+      this.src = id && (MEM[id] || MOMENTS[id]) ? id : null;
+      this.isWall = WALLS() && !sl;
+      if (this.isWall) return this.wallHtml();
+      return '<div class="scr amb"><div id="ambStage"></div><div class="amb-dim"></div><div class="amb-scrim"></div>' +
         topbar(true, false) + '<div class="amb-clock"><div class="t-display" id="ambTime"></div><div class="date t-body" id="ambDate"></div></div>' +
         '<div class="amb-chip" id="ambChip"></div><div class="amb-dots" id="ambDots"></div></div>';
     },
     mount() {
+      if (this.isWall) return this.wallMount();
       this.slides = [];
-      if (concept === "C") { // ambient becomes a memory channel
-        newestMems().forEach((id) => MEM[id].photos.forEach((p) => { this.slides.push({ src: phSrc(p), title: MEM[id].label + DOT + MEM[id].title, cap: PH[p].date + (PH[p].place ? " — " + PH[p].place : "") }); }));
-      } else {
-        momentRows().recent.items.forEach(({ id }) => { const m = MOMENTS[id]; if (m.bulk) return; m.items.forEach((it) => { if (it.type === "photo") this.slides.push({ src: it.src, title: PEOPLE[m.by].name + DOT + FAMILY_OF(m) + DOT + m.date, cap: m.caption }); }); });
-      }
-      this.i = 0; this.front = "ambA";
+      const add = (m, cap) => m.items.forEach((it) => { if (it.type === "photo") this.slides.push({ src: it.src, o: it.o, title: PEOPLE[m.by].name + DOT + FAMILY_OF(m) + DOT + (m.bulk ? m.range : m.date), cap: m.caption || "" }); });
+      const from = this.src && MOMENTS[this.src];
+      if (from) add(from); // after a moment: its own photos first (a big upload: all of them), then the family's recent moments
+      momentRows().recent.items.forEach(({ id }) => { const m = MOMENTS[id]; if (m.bulk || m === from) return; add(m); });
+      this.i = 0; this.lastTitle = null;
       this.show(true);
-      const next = () => { this.t = setTimeout(() => { this.i = (this.i + 1) % this.slides.length; this.show(); next(); }, Math.max(8, readSecs(this.slides[this.i].cap) + 3) * 1000); };
+      const next = () => { this.t = setTimeout(() => { this.i = (this.i + 1) % this.slides.length; this.show(); next(); }, Math.max(8, readSecs(this.slides[this.i].cap) + 3) * 1000 * PACE()); };
       next();
       this.clock(); this.c = setInterval(() => this.clock(), 5000);
     },
-    unmount() { clearTimeout(this.t); clearInterval(this.c); },
+    unmount() { clearTimeout(this.t); clearInterval(this.c); clearInterval(this.w); },
+    // Memory wall (29 Nov, from the client's deck: "a slow wall of their moments, with the time and what is new").
+    // Columns of photos (one tall, or two stacked) drift slowly left and loop; every few seconds one photo quietly changes;
+    // this month's photos carry a small New. Bottom left: the time, the day and what's new. Any key → Home.
+    // 30 Nov, where it shows: the family's wall (all their photos) when Home is left alone or the timeline plays to the end;
+    // a memory's own wall (its photos, its title) when it plays to the end; a big upload's own wall the same way.
+    wallPhotos() {
+      const s = this.src;
+      if (s && MEM[s]) return MEM[s].photos.map((id) => ({ src: phSrc(id), o: PH[id].o, isNew: false }));
+      if (s && MOMENTS[s]) return MOMENTS[s].items.filter((it) => it.type === "photo").map((it) => ({ src: it.src, o: it.o, isNew: false }));
+      return Object.keys(PH).map((id) => ({ src: phSrc(id), o: PH[id].o, isNew: PH[id].m === THIS_MONTH }));
+    },
+    wallHtml() {
+      const ph = this.wallPhotos(), cols = []; let i = 0;
+      const nextId = () => ph[i++ % ph.length];
+      for (let c = 0; c < 10; c++) { const p = nextId(); cols.push(p.o === "p" || c % 3 === 1 ? { w: 400, ids: [p] } : { w: 540, ids: [p, nextId()] }); }
+      const tile = (p) => '<i class="wall-tile' + (p.isNew ? " is-new" : "") + '" style="background-image:url(' + p.src + ')"></i>';
+      const track = cols.map((c) => '<div class="wall-col" style="width:' + c.w + 'px">' + c.ids.map(tile).join("") + "</div>").join("");
+      return '<div class="scr amb wall"><div class="wall-track" style="animation-duration:' + Math.round(170 * PACE()) + 's">' + track + track + '</div><div class="wall-scrim"></div>' +
+        topbar(true, false) + '<div class="wall-clock"><div class="wall-time" id="ambTime"></div><div class="wall-sub sep" id="ambDate"></div></div></div>';
+    },
+    wallMount() {
+      const fresh = {}; Object.values(MOMENTS).forEach((m) => { if (m.isNew && !m.hidden && m.by && (m.fam !== "community" || isCare())) fresh[m.by] = (fresh[m.by] || 0) + 1; });
+      const top = Object.entries(fresh).sort((x, y) => y[1] - x[1])[0];
+      this.newLine = top ? top[1] + " new from " + PEOPLE[top[0]].name : "All caught up";
+      const s = this.src, n = this.wallPhotos().length; // a memory's or a big upload's wall names itself instead
+      if (s && MEM[s]) this.newLine = MEM[s].title + DOT + n + " photos";
+      else if (s && MOMENTS[s]) this.newLine = "From " + PEOPLE[MOMENTS[s].by].name + DOT + n + " photos";
+      this.wallClock = () => { const d = new Date(), t = $("#ambTime", stage); if (!t) return; t.textContent = clock12(d); $("#ambDate", stage).textContent = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d.getDay()] + DOT + this.newLine; };
+      this.wallClock(); this.c = setInterval(() => this.wallClock(), 5000);
+      const srcs = this.wallPhotos().map((p) => p.src);
+      this.w = setInterval(() => { // one photo changes at a time, with a slow fade
+        const tiles = $$(".wall-tile", stage); if (!tiles.length) return;
+        const t = tiles[Math.floor(Math.random() * tiles.length)], b = document.createElement("b");
+        b.style.backgroundImage = "url(" + srcs[Math.floor(Math.random() * srcs.length)] + ")"; t.appendChild(b);
+        requestAnimationFrame(() => b.classList.add("is-in"));
+        setTimeout(() => { t.style.backgroundImage = b.style.backgroundImage; b.remove(); }, 1800);
+      }, 4500 * PACE());
+    },
     clock() { const d = new Date(); const t = $("#ambTime", stage); if (t) { t.textContent = clock12(d); $("#ambDate", stage).textContent = dateLabel(d); } },
+    // Each slide is a page (a portrait centred over a blurred copy of itself, the caption bottom right), and changes
+    // with a transition: the next photo of the same moment → Fade; a different moment → Push, Zoom through and Doors take turns.
     show(first) {
-      const s = this.slides[this.i];
-      const back = first ? this.front : this.front === "ambA" ? "ambB" : "ambA";
-      setWholePhoto($("#" + back, stage), s.src);
-      if (!first) { $("#" + back, stage).style.opacity = 1; $("#" + this.front, stage).style.opacity = 0; this.front = back; }
+      const s = this.slides[this.i], wrap = $("#ambStage", stage); if (!wrap) return;
+      const old = $(".pl-page.is-front", wrap); if (old) old.classList.remove("is-front");
+      const pg = { items: [{ type: "photo", src: s.src, o: s.o || "l" }] };
+      const d = document.createElement("div");
+      d.className = "pl-page is-front"; d.innerHTML = pageHtml(pg, { alt: this.i % 2, centred: true }); // ambient keeps its own layout: a portrait centred over a blurred copy, the caption bottom right
+      wrap.appendChild(d);
+      while (wrap.children.length > 2) wrap.firstChild.remove();
+      if (!first && old) txRun(d, old, 1, this.lastTitle === s.title ? "fade" : txForStory());
+      this.lastTitle = s.title;
       $("#ambChip", stage).innerHTML = '<b class="sep">' + s.title + "</b><p>" + s.cap + "</p>";
       const n = Math.min(8, this.slides.length);
       $("#ambDots", stage).innerHTML = Array.from({ length: n }, (_, i) => "<i" + (i === this.i % n ? ' class="on"' : "") + "></i>").join("");
@@ -1072,6 +2083,357 @@
     key() { go("home"); return true; },
     click() { go("home"); },
   };
+
+  /* ================= First run (29 Nov): Who's watching? → Welcome, moments arriving → First viewing → Home ================= */
+  // From the client's deck, in our style. Connecting (QR, or the code from family) leads here instead of straight to Home.
+  const FIRST = { by: "sarah", total: 128, t0: 0 }; // who connected the TV, how many moments their phone is sending
+  const phoneName = () => (isCare() ? TV.resident : "Lisa"); // the name the family gave this TV on the phone
+  const viewerName = () => store.get("viewer_" + TV.kind, "") || phoneName();
+  const applyViewer = () => Object.values(TVS).forEach((t) => { const v = store.get("viewer_" + t.kind, ""); t.name = (v || (t.kind === "care" ? t.resident : "Lisa")) + "’s TV"; });
+  applyViewer();
+  // Moments arrive event by event as the phone uploads them: about 40 s for 128 in the prototype, fast at first
+  const arrived = () => { if (!FIRST.t0) return FIRST.total; const k = Math.min(1, (performance.now() - FIRST.t0) / 40000); return Math.round(9 + (FIRST.total - 9) * (1 - Math.pow(1 - k, 1.6))); };
+  function finishFirstRun() {
+    store.set("firstrun", true); LSTATE.home = null;
+    const n = arrived();
+    pendingToast = n < FIRST.total ? ["Still arriving from " + PEOPLE[FIRST.by].name, n + " of " + FIRST.total + " moments · the rest will appear on your timeline", 3600] : [FIRST.total + " moments from " + PEOPLE[FIRST.by].name, "They’re all on your timeline", 3200];
+    go("home");
+  }
+
+  // Who's watching? The person in front of the TV types their first name with big keys (or a keyboard). It names the TV
+  // everywhere ("Lisa’s TV": on the phones, in notifications, in the greeting). Skip → the name the family gave it on the phone.
+  // 1 Dec: the keyboard, after looking at how TVs do it. Netflix, YouTube, Roku and Samsung's "ABC" keyboard are alphabetical
+  // grids (fewest presses with a remote; Samsung's own guidance: ABC for ordinary text, QWERTY for email and passwords);
+  // Google TV's Gboard and Samsung's QWERTY put a number row on top like a phone. 2 Dec (May): QWERTY it is (A–Z removed),
+  // 10 columns × 5 rows: numbers, Q–P, A–L and a hyphen, Shift · Z–M · apostrophe · Delete, then Space, Done and Skip, so
+  // everything shares one width. Shift works like a phone: a capital comes by itself at the start and after a space,
+  // hyphen or apostrophe (Mary-Anne, D'Arcy); pressing Shift locks capitals on (all capitals) until pressed again. The
+  // letters on the keys always show which you'll get. Above the keys, a suggestion (as Gboard and Samsung suggest words):
+  // the name the family gave this TV on the phone, one press to use it.
+  const KB_ROWS = ["1234567890", "QWERTYUIOP", "ASDFGHJKL-", "⇧ZXCVBNM'⌫"];
+  const KB_ICON = {
+    del: '<svg viewBox="0 0 32 24" aria-hidden="true"><path d="M10 2h18a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H10L2 12z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M15 8l8 8M23 8l-8 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    shift: '<svg viewBox="0 0 24 28" aria-hidden="true"><path class="kb-arrow" d="M12 3l9 9.5h-5V20H8v-7.5H3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path class="kb-lockbar" d="M7 25h10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    space: '<svg viewBox="0 0 40 16" aria-hidden="true"><path d="M3 4v8h34V4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  };
+  function kbHtml() {
+    const key = (k) => k === "⌫" ? '<span class="kb-key kb-icon" data-f data-act="del" aria-label="Delete" title="Delete">' + KB_ICON.del + "</span>"
+      : k === "⇧" ? '<span class="kb-key kb-icon kb-shift" data-f data-act="shift" id="kbShift" aria-label="Capitals" title="Capitals">' + KB_ICON.shift + "</span>"
+      : '<span class="kb-key" data-f data-act="k" data-k="' + k + '"' + (k === "Q" ? ' id="first"' : "") + ">" + k + "</span>";
+    return '<div class="kb kb-qwerty">' + KB_ROWS.map((row) => [...row].map(key).join("")).join("") +
+      '<span class="kb-key kb-icon kb-w4" data-f data-act="space" aria-label="Space" title="Space">' + KB_ICON.space + "</span>" +
+      '<span class="kb-key kb-done kb-w4" data-f data-act="done">Done</span><span class="kb-key kb-skip kb-w2" data-f data-act="skip">Skip</span></div>';
+  }
+  // 2 Dec: the right side of Who's watching? is the phone of whoever connected the TV, showing where the name goes: their
+  // notification ("Lisa’s TV is ready"), the TV chip on their TeaTime Home, and "Seen on Lisa’s TV" under a moment. Dark, like
+  // the mobile app. Every "Lisa’s TV" on it follows what is typed (empty: the name the family gave it).
+  function namePhoneHtml() {
+    const by = FIRST.by, fam = (isCare() ? CARE_FAMILIES() : FAMILIES)[0], ss = tlStories().slice(-4).reverse();
+    const tv = '<b class="js-tv"></b>';
+    return '<div class="np" aria-hidden="true"><div class="np-phone"><div class="np-screen">' +
+      '<div class="np-status"><span>9:41</span><i></i></div>' +
+      '<div class="np-push"><img src="' + A("logo-emblem.svg") + '" alt=""><div><p><span>TeaTime</span><span>now</span></p><div>' + tv + " is ready. Your " + FIRST.total + " moments are on it.</div></div></div>" +
+      '<div class="np-app"><div class="np-title">' + esc(famName(fam)) + '</div><div class="np-row"><span class="np-chip"><i></i>' + tv + "</span><span>" + fam.members.length + " members</span></div>" +
+      '<div class="np-post"><div class="np-who"><img src="' + avatarOf(by) + '" alt=""><span><b>' + PEOPLE[by].name + "</b> · just now<em>Seen on " + tv + "</em></span></div>" +
+      '<div class="np-grid">' + ss.map((s) => '<i style="background-image:url(' + storyCover(s) + ')"></i>').join("") + "</div>" +
+      "</div></div></div></div>" +
+      '<p class="np-cap"><img src="' + avatarOf(by) + '" alt="">On ' + PEOPLE[by].name + "’s phone</p></div>";
+  }
+  S.name = {
+    html() {
+      return '<div class="scr first-run">' + glows +
+        namePhoneHtml() + topbarCompact +
+        // three groups with room between them (2 Dec, May): who and why · the name · the keys
+        '<div class="fr-copy"><div class="fr-g"><p class="fr-eye">Connected by ' + PEOPLE[FIRST.by].name + '</p><div class="t-hero">Who’s watching?</div>' +
+        '<p class="fr-sub">Type your first name, so your family knows whose TV this is.</p></div>' +
+        '<div class="fr-g"><div class="fr-field"><span id="frName"></span><i class="tw-caret"></i><span class="fr-suf" id="frSuf">’s TV</span><span class="fr-ph" id="frPh">Your first name</span></div>' +
+        '<div class="fr-sugg" id="frSugg"><span>Is this you?</span><span class="fr-chip" data-f data-act="sugg">' + esc(phoneName()) + "</span></div></div>" +
+        '<div class="fr-g">' + kbHtml() + '<p class="fr-hint">Skip, and your family can name this TV from their phone.</p></div></div></div>';
+    },
+    mount() { this.v = ""; this.caps = false; this.paint(); },
+    upper() { return this.caps || !this.v || /[ '-]$/.test(this.v); }, // Caps on, or the start of a name / word
+    paint() { $("#frName", stage).textContent = this.v; $("#frPh", stage).style.display = this.v ? "none" : ""; $("#frSuf", stage).style.display = this.v ? "" : "none"; // "Mia" + a faint "’s TV": what the family will see
+      const tvName = (this.v.trim() || phoneName()) + "’s TV"; // the phone on the right follows along
+      $$(".js-tv", stage).forEach((e) => { if (e.textContent !== tvName) { e.textContent = tvName; e.classList.remove("is-new"); void e.offsetWidth; e.classList.add("is-new"); } });
+      const pn = phoneName(), sg = $("#frSugg", stage); // the suggestion stays while what's typed could still be it
+      sg.classList.toggle("is-off", this.v.toLowerCase() === pn.toLowerCase() || !pn.toLowerCase().startsWith(this.v.toLowerCase()));
+      const up = this.upper(); // the letters on the keys show what you'll get; Shift lights up when it's on (locked) or coming by itself
+      $$(".kb-key[data-k]", stage).forEach((e) => { if (/[A-Z]/.test(e.dataset.k)) e.textContent = up ? e.dataset.k : e.dataset.k.toLowerCase(); });
+      const sh = $("#kbShift", stage); sh.classList.toggle("is-on", this.caps); sh.classList.toggle("is-auto", !this.caps && up);
+      sh.setAttribute("aria-label", "Capitals " + (this.caps ? "on" : "off")); sh.title = this.caps ? "Capitals on: press to turn off" : "Capitals: press for all capitals";
+    },
+    typeChar(c, real) { // on-screen keys follow Shift; a real keyboard's own Shift counts too. Never two spaces.
+      if (this.v.length >= 16 || (c === " " && (!this.v || this.v.endsWith(" ")))) return;
+      this.v += (real && c !== c.toLowerCase()) || this.upper() ? c.toUpperCase() : c.toLowerCase(); this.paint();
+    },
+    act(a, el) {
+      if (a === "k") this.typeChar(el.dataset.k);
+      if (a === "del") { this.v = this.v.slice(0, -1); this.paint(); }
+      if (a === "space") this.typeChar(" ");
+      if (a === "shift") { this.caps = !this.caps; this.paint(); }
+      if (a === "sugg") { this.v = phoneName(); this.paint(); setFocus($(".kb-done", stage)); } // one press, then Done is right there
+      if (a === "done") this.finish(this.v);
+      if (a === "skip") this.finish("");
+    },
+    finish(v) { store.set("viewer_" + TV.kind, v.trim()); applyViewer(); go("welcome"); },
+    key(k) {
+      if (k === "delete") { this.act("del"); return true; }
+      if (k === "back") { if (this.v) this.act("del"); else this.finish(""); return true; } // Back takes a letter off; with nothing typed it skips
+    },
+  };
+
+  // Welcome, and the moments arriving: the greeting from whoever connected the TV, the count going up as each event finishes
+  // uploading (its card appears, oldest first), and the first viewing starts by itself after 8 s (OK starts it now).
+  S.welcome = {
+    html() {
+      const by = PEOPLE[FIRST.by].name, ss = tlStories();
+      return '<div class="scr welcome"><div class="wl-photo kb-a" style="background-image:url(' + storyCover(ss[ss.length - 1]) + ')"></div><div class="wl-fade"></div>' + topbar(true, false) +
+        '<div class="wl-copy"><p class="fr-eye">From ' + by + '</p><div class="wl-title">Welcome, ' + esc(viewerName()) + ".</div>" +
+        '<p class="wl-sub">' + by + " has sent you " + FIRST.total + " moments from the last 12 months." + (isCare() ? " " + TV.community + "’s posts will show here too." : "") + "</p>" +
+        '<div class="arr"><div class="arr-head"><span>Arriving</span><b id="arrN"></b></div><div class="arr-bar"><i id="arrBar"></i></div>' +
+        '<div class="arr-tiles">' + ss.map((s) => '<i style="background-image:url(' + storyCover(s) + ')"></i>').join("") + "</div></div>" +
+        '<div class="btn-row wl-btns"><span class="btn primary" data-f data-act="watch" id="first">' + playIc + 'Watch the year</span><span class="btn" data-f data-act="home">Go to Home</span></div>' +
+        '<p class="wl-hint" id="wlHint"></p></div></div>';
+    },
+    mount() { if (!FIRST.t0) FIRST.t0 = performance.now(); this.t0 = performance.now(); this.tick(); this.iv = setInterval(() => this.tick(), 200); },
+    unmount() { clearInterval(this.iv); },
+    tick() {
+      const n = arrived(), tiles = $$(".arr-tiles i", stage), left = Math.ceil(8 * PACE() - (performance.now() - this.t0) / 1000);
+      if (!tiles.length) return;
+      $("#arrN", stage).textContent = n + " of " + FIRST.total + " moments";
+      $("#arrBar", stage).style.width = (n / FIRST.total) * 100 + "%";
+      tiles.forEach((t, i) => t.classList.toggle("is-in", n >= ((i + 1) / tiles.length) * FIRST.total * 0.92));
+      $("#wlHint", stage).textContent = "The year starts playing in " + Math.max(0, left) + " s" + DOT + "OK to start now";
+      if (left <= 0 && focused && focused.dataset.act === "watch") go("premiere"); // not if they moved to Go to Home
+      else if (left <= 0) $("#wlHint", stage).textContent = "";
+    },
+    act(a) { if (a === "watch") go("premiere"); if (a === "home") finishFirstRun(); },
+    key(k) { if (k === "back") { finishFirstRun(); return true; } },
+  };
+
+  // First viewing: the last 12 months, month by month, one photo per story (about 90 s; slower on a care TV). Top right: the
+  // moments still arriving. Then Home. 1 Dec (May): our transitions — each next story Push / Zoom through / Doors in turn, a new
+  // month's card opens with Iris (a new chapter), the end fades; pressing Left/Right pushes from that side. (The deck only says
+  // "month by month, one photo per story"; prints need several photos per story, so they don't fit here.)
+  S.premiere = {
+    html() { return '<div class="scr premiere"><div id="pmStage"></div><div class="pm-scrim"></div><div class="pm-arr" id="pmArr"></div><div class="pm-line" id="pmLine"></div><div class="pm-paused" id="pmPaused">Paused</div><p class="pm-keys">Left / Right to skip' + DOT + "OK to pause" + DOT + "Back for Home</p></div>"; },
+    mount() {
+      const ss = tlStories(); this.shots = []; let m = null;
+      ss.forEach((s) => { if (s.m !== m) { m = s.m; this.shots.push({ kind: "month", m, n: ss.filter((x) => x.m === m).length, s }); } this.shots.push({ kind: "story", s }); });
+      this.shots.push({ kind: "end" });
+      this.months = [...new Set(ss.map((s) => s.m))];
+      this.i = 0; this.paused = false; this.show(true);
+      this.arr(); this.iv = setInterval(() => this.arr(), 300);
+    },
+    unmount() { clearTimeout(this.t); clearInterval(this.iv); },
+    secs(sh) { return { month: 2.6, story: 4.6, end: 4 }[sh.kind] * PACE(); },
+    show(first) {
+      clearTimeout(this.t);
+      const sh = this.shots[this.i], prev = this.shots[this.i - 1], wrap = $("#pmStage", stage), old = $(".pm-shot.is-front", wrap);
+      const d = document.createElement("div"); d.className = "pm-shot is-front";
+      if (sh.kind === "month") {
+        const [y, mo] = sh.m.split("-");
+        d.innerHTML = '<div class="pm-photo kb-a" style="background-image:url(' + storyCover(sh.s) + ')"></div><div class="pm-dim"></div>' +
+          '<div class="pm-month"><p class="fr-eye">' + (isCare() ? TV.resident + "’s" : "Your family’s") + " last 12 months</p><h1>" + MONTHS[+mo - 1] + " <span>" + y + "</span></h1><p>" + sh.n + (sh.n === 1 ? " story" : " stories") + "</p></div>";
+      } else if (sh.kind === "story") {
+        const s = sh.s, from = storyFrom(s);
+        d.innerHTML = '<div class="pm-photo kb-' + (this.i % 2 ? "b" : "a") + '" style="background-image:url(' + storyCover(s) + ')"></div>' +
+          '<div class="pm-cap"><h2>' + storyTitle(s) + '</h2><div class="tc-from">' + (s.fam === "community" ? '<div class="stack"><img src="' + A("avatar-community.svg") + '" alt=""></div>' : avStack(from)) + '<span class="sep">' + [s.title ? storyDate(s) : "", s.place, s.fam === "community" ? TV.community : "From " + names(from)].filter(Boolean).join(DOT) + "</span></div></div>";
+      } else {
+        d.innerHTML = '<div class="pm-end"><img src="' + A("logo-emblem.svg") + '" alt=""><h1>That’s the year so far.</h1><p>Everything is on your timeline. New moments will appear as your family sends them.</p></div>';
+      }
+      $$(".pm-shot", wrap).forEach((e) => e.classList.remove("is-front"));
+      wrap.appendChild(d);
+      if (old) {
+        const name = this.manual ? "push" : sh.kind === "month" ? "iris" : sh.kind === "end" ? "fade" : txForStory();
+        txRun(d, old, this.dir || 1, name);
+        setTimeout(() => old.isConnected && old.remove(), txMs(name) + 150);
+      }
+      const mi = this.months.indexOf((sh.s || {}).m);
+      $("#pmLine", stage).innerHTML = this.months.map((m, j) => '<b class="' + (j < mi || sh.kind === "end" ? "done" : j === mi ? "on" : "") + '"></b>').join("");
+      if (!this.paused) this.t = setTimeout(() => this.next(), this.secs(sh) * 1000);
+    },
+    next(manual) { if (this.i < this.shots.length - 1) { this.i++; this.dir = 1; this.manual = !!manual; this.show(); } else finishFirstRun(); },
+    key(k) {
+      if (k === "back") { finishFirstRun(); return true; }
+      if (k === "right") { this.next(true); return true; }
+      if (k === "left") { if (this.i > 0) { this.i--; this.dir = -1; this.manual = true; this.show(); } return true; }
+      if (k === "ok") { this.paused = !this.paused; $("#pmPaused", stage).classList.toggle("is-on", this.paused); if (this.paused) clearTimeout(this.t); else this.t = setTimeout(() => this.next(), 1500); return true; }
+      return true;
+    },
+    arr() { const n = arrived(), el = $("#pmArr", stage); if (!el) return; el.innerHTML = n < FIRST.total ? "<span>Arriving from " + PEOPLE[FIRST.by].name + "</span><b>" + n + " of " + FIRST.total + '</b><i><i style="width:' + (n / FIRST.total) * 100 + '%"></i></i>' : "<span>All " + FIRST.total + " moments are here</span>"; },
+  };
+
+  /* ================= Watch together / Live (1 Dec: May's idea, chosen; replaces Memory channels) ================= */
+  // "Live" is not a channel you open. The TV is live when the person in front of it CHOSE to watch: pressed Play the timeline,
+  // opened a story, a memory or a moment. Never when it plays by itself (Cinematic, the memory wall, the slideshow), so nobody
+  // is told "Mum is watching" when the TV is only on in an empty room. Then the people whose photos are on screen get one
+  // notification on the phone ("Lisa is watching Christmas at Mum's — say hi"), and what they send slides in from the right,
+  // as a family chat (2 Dec). The person watching can't type; Up on the remote reacts. A small "Live" pill tells them
+  // their family can say hi (no surprise), and This TV → Manage has a switch to turn Live off (then nobody is told).
+  // In this prototype the phone side is simulated from the review panel ("Live: a message from the family").
+  const LIVE_LINES = {
+    sarah: ["That was such a good day, Mum.", "Look at Lily's face!", "Wish you'd been there with us."],
+    ed: ["Best day of the year, that one.", "Hi Lisa! Glad you're watching."],
+    tom: ["Hi Nan! That's me!", "Nan, did you see my trophy?"],
+    may: ["Miss you, Mum. Watching with you from Sydney."],
+  };
+  let liveTurn = 0, LIVE_ON = store.get("live", true);
+  const LIVE_SCREENS = ["story", "play", "viewer", "premiere"]; // where someone chose to watch (and the first viewing: the person who set it up hears about it)
+  function liveSenders() { // the people whose photos are on screen, else the family
+    let ids = [];
+    if (current === "story" && SP.list.length && TLmap[SP.list[SP.si]]) ids = storyFrom(TLmap[SP.list[SP.si]]);
+    else if (current === "play" && MEM[PL.id]) ids = MEM[PL.id].from || [];
+    else if (current === "viewer" && V.list.length && MOMENTS[V.list[V.mi]]) ids = [MOMENTS[V.list[V.mi]].by];
+    else if (current === "premiere") ids = [FIRST.by];
+    ids = ids.filter((p) => LIVE_LINES[p]);
+    return ids.length ? ids : ["sarah", "ed"];
+  }
+  // 2 Dec (May): the messages are a family chat, docked on the right — names, faces, times, bubbles grouped by sender,
+  // newest at the bottom, like reading a chat on the phone. The person watching can't type, but can react:
+  //   Up            → reactions on the newest message (❤️ 😂 😮 👏), Left/Right to pick, OK to send, Back to cancel
+  //   Back          → hide the chat (the story keeps playing; the pill then says "▲ Chat" and counts what's new)
+  //   Up, when hidden → open it again
+  // A new message opens it again by itself. Left alone for 30 s (45 s on a care TV) it tucks away. While an "Up next"
+  // card is showing, the chat steps aside so it never covers the card, and comes back after.
+  const LV = { msgs: [], open: false, unread: 0, pick: -1, tuckT: 0, timeT: 0 };
+  const REACTS = ["❤️", "😂", "😮", "👏"];
+  const liveChat = () => $("#lchat", stage);
+  const liveBlocked = () => !!$(".upnext", stage); // the chat steps aside for an Up next card
+  function liveBegin() { // the pill, once per watch: "● LIVE  Sarah and Ed can say hi", then it shrinks to "● LIVE"
+    if ($(".live-pill", stage)) return;
+    Object.assign(LV, { msgs: [], open: false, unread: 0, waiting: 0, pick: -1 });
+    const who = liveSenders();
+    stage.insertAdjacentHTML("beforeend", '<div class="live-pill"><i></i><span>Live</span><b>' + names(who) + ' can say hi</b><em id="lpNew"></em></div>' +
+      '<div class="lchat" id="lchat"><div class="lc-head"><div class="lc-stack">' + who.map((p) => '<img src="' + avatarOf(p) + '" alt="" data-by="' + p + '">').join("") + "</div>" +
+      "<div><b>Family chat</b><span>They know you’re watching</span></div></div>" +
+      '<div class="lc-list" id="lcList"></div><div class="lc-foot" id="lcFoot"></div></div>');
+    liveFoot();
+    const pill = $(".live-pill", stage); setTimeout(() => pill.isConnected && pill.classList.add("is-small"), 6000 * PACE());
+    clearInterval(LV.timeT); LV.timeT = setInterval(() => { if (!liveChat()) return clearInterval(LV.timeT); liveTimes(); }, 20000);
+  }
+  const ago = (t) => { const m = Math.floor((Date.now() - t) / 60000); return m < 1 ? "now" : m + " min"; };
+  function liveTimes() { $$(".lc-time", stage).forEach((e) => (e.textContent = ago(+e.dataset.t))); }
+  function liveFoot(note) { // the remote keys, or for a moment "Ed will see your ❤️"
+    const f = $("#lcFoot", stage); if (!f) return;
+    f.classList.toggle("is-note", !!note);
+    f.innerHTML = note || (LV.pick >= 0 ? '<span><i class="kc">▲ ▼</i>Message</span><span><i class="kc">◀ ▶</i>Reaction</span><span><i class="kc">OK</i>Send</span><span><i class="kc">Back</i></span>'
+      : '<span><i class="kc">▲</i>React</span><span><i class="kc">Back</i>Hide chat</span>');
+  }
+  function livePill() { // closed with something to read: "● LIVE  💬 2  ▲ Chat"
+    const e = $("#lpNew", stage); if (!e) return;
+    const show = !LV.open && LV.msgs.length;
+    // messages that came while an Up next card was up: "2 new" on the pill until the card goes (CSS hides it after)
+    const wait = LV.waiting ? '<span class="lp-n lp-wait">' + LV.waiting + " new</span>" : "";
+    e.innerHTML = wait + (show ? (LV.unread ? '<span class="lp-n">' + LV.unread + " new</span>" : "") + '<span class="kc">▲</span>Chat' : "");
+    $(".live-pill", stage).classList.toggle("has-chat", !!(show || wait));
+  }
+  function liveShow(on) {
+    const c = liveChat(); if (!c) return;
+    LV.open = on; if (on) { LV.unread = 0; LV.waiting = 0; } else livePickClose(true);
+    c.classList.toggle("is-open", on); livePill();
+    clearTimeout(LV.tuckT);
+    if (on) LV.tuckT = setTimeout(() => { if (LV.pick < 0) liveShow(false); }, (isCare() ? 45000 : 30000) * PACE()); // left alone, it tucks away
+  }
+  function liveSay(by, text, at) { // at: when it was sent (the busy-chat demo backdates a few)
+    if (!LIVE_ON || !LIVE_SCREENS.includes(current)) return false;
+    liveBegin();
+    const list = $("#lcList", stage), last = LV.msgs[LV.msgs.length - 1], t = at || Date.now();
+    LV.msgs.push({ by, text, t, react: null });
+    const stack = $(".lc-stack", stage); // someone new joins in: their face joins the chat's header
+    if (stack && !$('img[data-by="' + by + '"]', stack)) stack.insertAdjacentHTML("beforeend", '<img src="' + avatarOf(by) + '" alt="" data-by="' + by + '">');
+    const m = document.createElement("div");
+    m.className = "lc-msg" + (last && last.by === by ? " is-more" : ""); // a second message from the same person: just the bubble
+    m.innerHTML = '<img class="lc-av" src="' + avatarOf(by) + '" alt=""><div class="lc-body"><p class="lc-name"><b>' + PEOPLE[by].name + '</b><span class="lc-time" data-t="' + t + '">now</span></p>' +
+      '<div class="lc-bubble">' + esc(text) + '<span class="lc-react"></span></div></div>';
+    list.appendChild(m);
+    if (LV.pick < 0) list.scrollTo({ top: list.scrollHeight, behavior: "smooth" }); // the newest in view (not while choosing an older one)
+    requestAnimationFrame(() => requestAnimationFrame(() => m.classList.add("is-in")));
+    liveTimes();
+    if (liveBlocked()) { LV.waiting = (LV.waiting || 0) + 1; LV.open = true; liveChat().classList.add("is-open"); livePill(); return true; } // shows once the Up next card has gone
+    liveShow(true); // a new message opens the chat again, even if it was hidden
+    return true;
+  }
+  // Reacting (2 Dec): Up opens the reactions on the newest message; Up again moves them to the message above (and further
+  // up, the list scrolls), Down moves back down (below the newest: cancel). The chosen message gets a white ring. If it
+  // already has a reaction, that one is picked to start with, so OK keeps it and Left/Right changes it.
+  function livePickOpen(i) {
+    const els = $$(".lc-msg", stage); if (!els.length) return;
+    if (i == null) i = els.length - 1;
+    const old = $("#lcPick", stage); if (old) old.remove();
+    $$(".lc-msg.is-target", stage).forEach((e) => e.classList.remove("is-target"));
+    const m = els[i], had = REACTS.indexOf(LV.msgs[i].react);
+    LV.target = i; if (LV.pick < 0) LV.pick = had >= 0 ? had : 0; else if (had >= 0) LV.pick = had;
+    clearTimeout(LV.tuckT);
+    m.classList.add("is-target");
+    $(".lc-body", m).insertAdjacentHTML("beforeend", '<div class="lc-pick" id="lcPick">' + REACTS.map((e, n) => '<span data-r="' + n + '">' + e + "</span>").join("") + "</div>");
+    liveScrollTo(m); livePickDraw(); liveFoot();
+  }
+  function liveScrollTo(m) { // keep the chosen message (and its reactions) in view inside the chat
+    const list = $("#lcList", stage); if (!list) return;
+    const top = m.offsetTop - 50, bottom = m.offsetTop + m.offsetHeight + 16;
+    if (top < list.scrollTop) list.scrollTo({ top, behavior: "smooth" });
+    else if (bottom > list.scrollTop + list.clientHeight) list.scrollTo({ top: bottom - list.clientHeight, behavior: "smooth" });
+  }
+  function livePickMove(d) {
+    const n = LV.target + d;
+    if (n < 0) return; // already the oldest
+    if (n >= LV.msgs.length) return livePickClose(); // Down past the newest: done
+    livePickOpen(n);
+  }
+  function livePickDraw() { $$("#lcPick span", stage).forEach((s, i) => s.classList.toggle("is-on", i === LV.pick)); }
+  function livePickClose(quiet) {
+    const p = $("#lcPick", stage); if (p) p.remove(); LV.pick = -1;
+    $$(".lc-msg.is-target", stage).forEach((e) => e.classList.remove("is-target"));
+    const list = $("#lcList", stage); if (list) list.scrollTo({ top: list.scrollHeight, behavior: "smooth" }); // back to the newest
+    if (!quiet) { liveFoot(); liveShow(true); }
+  }
+  function livePickSend() { // the sender's phone shows "Lisa reacted ❤️ to your message"
+    const e = REACTS[LV.pick], msg = LV.msgs[LV.target], el = $$(".lc-msg", stage)[LV.target];
+    msg.react = e; const rb = $(".lc-react", el); rb.textContent = e; rb.classList.remove("is-new"); void rb.offsetWidth; rb.classList.add("is-new");
+    livePickClose(true); liveShow(true);
+    liveFoot(PEOPLE[msg.by].name + " will see your " + e);
+    setTimeout(() => { if (LV.pick < 0) liveFoot(); }, 3000);
+  }
+  function liveKey(k) { // the remote, while Live is on screen (before the player gets the key)
+    if (!liveChat()) return false;
+    if (LV.pick >= 0) {
+      if (k === "left" || k === "right") { LV.pick = (LV.pick + (k === "right" ? 1 : REACTS.length - 1)) % REACTS.length; livePickDraw(); }
+      else if (k === "ok") livePickSend();
+      else if (k === "up" || k === "down") livePickMove(k === "up" ? -1 : 1);
+      else if (k === "back") livePickClose();
+      return true;
+    }
+    if (liveBlocked() || !LV.msgs.length) return false; // Up next has the keys
+    if (LV.open && k === "up") { livePickOpen(); return true; }
+    if (LV.open && k === "back") { liveShow(false); return true; }
+    if (!LV.open && k === "up") { liveShow(true); return true; }
+    return false;
+  }
+  // Review panel: "Live: a busy family chat" — ten messages from four people over the last few minutes, to see how a long
+  // conversation reads (it scrolls; the newest stays at the bottom).
+  const LIVE_BUSY = [
+    ["sarah", "Mum, you're watching Christmas!", 7], ["sarah", "That was such a good day.", 7], ["ed", "Hi Lisa! Glad you're watching.", 6],
+    ["tom", "Hi Nan! That's me with the star on the tree!", 5], ["tom", "I put it up all by myself", 5], ["may", "Miss you, Mum. Watching with you from Sydney.", 4],
+    ["sarah", "Look at Lily's face when she opened the presents", 3], ["ed", "Best day of the year, that one.", 2],
+    ["may", "We'll be there next Christmas, promise.", 1], ["sarah", "Love you, Mum ❤️", 0],
+  ];
+  function liveBusy() {
+    if (!LIVE_ON) { simpleToast("Live is off on this TV", "Turn it on in This TV → Manage", 3200); return; }
+    const fill = () => LIVE_BUSY.forEach(([by, text, min], i) => setTimeout(() => liveSay(by, text, Date.now() - min * 60000), i * 260));
+    if (LIVE_SCREENS.includes(current)) { liveBegin(); fill(); return; }
+    playStory("all", { route: "home", key: "home" });
+    setTimeout(() => { liveBegin(); setTimeout(fill, 1200); }, 1200);
+  }
+  function liveDemo() { // review panel: a message from someone whose photos are on screen (starts Play the timeline if nothing is playing)
+    if (!LIVE_ON) { simpleToast("Live is off on this TV", "Turn it on in This TV → Manage", 3200); return; }
+    const send = () => { const who = liveSenders(), by = who[liveTurn % who.length], lines = LIVE_LINES[by]; liveSay(by, lines[Math.floor(liveTurn / who.length) % lines.length]); liveTurn++; };
+    if (LIVE_SCREENS.includes(current)) { const fresh = !$(".live-pill", stage); liveBegin(); setTimeout(send, fresh ? 1200 : 0); return; }
+    playStory("all", { route: "home", key: "home" });
+    setTimeout(() => { liveBegin(); setTimeout(send, 1500); }, 1200);
+  }
+
+  const liveRow = () => '<span class="ic"><i class="live-ic' + (LIVE_ON ? " is-on" : "") + '"></i></span><span class="row-txt">Live: family can say hi<small>When you choose to watch, they can send a message</small></span><b class="row-state">' + (LIVE_ON ? "On" : "Off") + "</b>";
 
   /* ================= This TV / family ================= */
   S.thistv = {
@@ -1088,12 +2450,16 @@
         '<div><p class="section-label">Families on this TV</p><div class="fam-cards">' + fams.map((f, i) =>
           '<div class="fam" data-f data-act="family" data-fam="' + f.id + '"' + (i === 0 ? ' id="first"' : "") + '><div class="stack">' + f.members.map((m) => '<img src="' + PEOPLE[m[0]].avatar + '" alt="">').join("") + "</div>" +
           '<div><div class="t-headline">' + famName(f) + '</div><div class="meta">' + f.members.length + " members" + DOT + f.moments + " moments</div></div></div>").join("") + "</div></div>" + careCard +
-        '<div><p class="section-label">Manage</p><div class="row-btn" data-f data-act="signout"><span class="ic"><img src="' + A("icon-log-out.svg") + '" alt=""></span>Sign out of this TV</div></div></div></div>';
+        '<div><p class="section-label">Manage</p><div class="manage"><div class="row-btn is-switch" data-f data-act="live" id="liveRow">' + liveRow() + '</div><div class="row-btn" data-f data-act="signout"><span class="ic"><img src="' + A("icon-log-out.svg") + '" alt=""></span>Sign out of this TV</div></div></div></div></div>';
     },
     mount() { if (this.lastFam) { const el = $('[data-fam="' + this.lastFam + '"]', stage); if (el) setFocus(el); } },
     act(a, el) {
       if (a === "family") { this.lastFam = el.dataset.fam; go("family/" + el.dataset.fam); }
       if (a === "signout") confirmSignOut();
+      if (a === "live") { // Live on/off: off means nobody is told when this TV is watched, and no messages come in
+        LIVE_ON = !LIVE_ON; store.set("live", LIVE_ON); el.innerHTML = liveRow();
+        simpleToast(LIVE_ON ? "Live is on" : "Live is off", LIVE_ON ? "When you choose to watch, your family can say hi" : "Nobody is told when you’re watching", 3200);
+      }
       if (a === "community") simpleToast(TV.community + " looks after this", "Ask the staff if something needs changing", 3200);
       if (a === "cancel") closeDialog();
       if (a === "dosignout") { closeDialog(); paired = false; store.set("paired", false); go("connect"); }
@@ -1134,8 +2500,8 @@
   function connect(msg) {
     paired = true; store.set("paired", true);
     LSTATE.home = null;
-    pendingToast = isCare() ? ["Connected to Margaret’s family", TV.community + "’s posts will show here too", 3600] : [msg, "Moments will start arriving here", 3200];
-    go("home");
+    FIRST.t0 = performance.now(); // the phone starts sending its welcome pack now
+    go("name"); // 29 Nov: Who's watching? → Welcome → First viewing → Home (the connected message lives on the name screen)
   }
   function go(route, replace) {
     const h = "#" + route;
@@ -1145,7 +2511,7 @@
   }
   function render() {
     let [name, arg] = location.hash.replace(/^#/, "").split("/");
-    name = { welcome: "connect", pair: "connect", qr: "connect", pin: "code", community: "connect" }[name] || name; // screens replaced on 19 Nov
+    name = { pair: "connect", qr: "connect", pin: "code", community: "connect", channel: "home" }[name] || name; // screens replaced on 19 Nov (#welcome is the greeting again since 30 Nov)
     if (!S[name]) name = "splash";
     if (screen && screen.unmount) screen.unmount();
     clearToast(); toastState.countdown = false;
@@ -1167,7 +2533,9 @@
   // Every way of moving (remote, keyboard, mouse wheel, trackpad, swipe) goes through input(), so they all behave the same.
   function input(k) {
     resetIdle();
-    if (k === "delete" && current !== "pin") k = "back";
+    if (noteInput()) return; // the timeline was playing itself full screen: the first key only brings everything back
+    if (k === "delete" && current !== "pin" && current !== "name") k = "back";
+    if (liveKey(k)) return; // Live: Up reacts / opens the chat, Back hides it
     if (screen && screen.key && screen.key(k)) return;
     if (k === "delete") k = "back";
     if (["up", "down", "left", "right"].includes(k)) moveFocus(k);
@@ -1175,6 +2543,7 @@
   }
   document.addEventListener("keydown", (e) => {
     if (e.target.closest && e.target.closest("select")) return; // the review panel's dropdown keeps its own keys
+    if (screen && screen.typeChar && /^[a-z0-9 '-]$/i.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); resetIdle(); screen.typeChar(e.key, true); return; } // Who's watching?: type on a keyboard too
     const k = KEYMAP[e.key] || (/^\d$/.test(e.key) ? e.key : null);
     if (!k || e.metaKey || e.ctrlKey || e.altKey) return;
     e.preventDefault();
@@ -1214,7 +2583,7 @@
     for (let i = 0; i < n; i++) input(across ? (dx < 0 ? "right" : "left") : dy < 0 ? "down" : "up");
   });
   // Hover focuses only when the mouse really moves (rows sliding under a still pointer must not steal focus).
-  stage.addEventListener("mousemove", (e) => { const el = e.target.closest("[data-f]"); if (el && current !== "ambient" && !el.closest(".is-away")) setFocus(el); });
+  stage.addEventListener("mousemove", (e) => { const el = e.target.closest("[data-f]"); if (el && current !== "ambient" && !el.closest(".is-away")) { if (el !== focused) noteInput(); setFocus(el); } });
   stage.addEventListener("click", (e) => {
     resetIdle();
     if (current === "ambient") return screen.click();
@@ -1228,7 +2597,8 @@
   let idleT = null;
   function resetIdle() {
     clearTimeout(idleT);
-    idleT = setTimeout(() => { if (current === "home" && !toastState.countdown && !document.hidden) go("ambient"); }, 20000);
+    // Left on the timeline, Home plays itself (Cinematic) instead; left anywhere else on Home (the rails, chips, buttons), ambient as before
+    idleT = setTimeout(() => { const st = lstate("home"); if (current === "home" && !toastState.countdown && !document.hidden && (st.row !== tlRowOf(screen) || st.onChip || st.onTabs)) go("ambient"); }, 20000);
   }
   document.addEventListener("mousemove", () => { if (current !== "ambient") resetIdle(); }, { passive: true });
   // Browsers pause a video while the page is hidden; carry on when it's back (unless the viewer paused it on purpose).
@@ -1239,31 +2609,61 @@
   setInterval(() => $$("[data-clock]", stage).forEach((el) => (el.textContent = timeLabel(new Date()) + DOT + TV.name)), 10000);
 
   /* ================= Review panel ================= */
-  const sel = $("#concept"), chk = $("#launch");
-  const syncUrl = () => history.replaceState(null, "", "?concept=" + concept + (launch ? "&launch=1" : "") + (isCare() ? "&tv=care" : "") + location.hash); // a copied link opens the same options
-  const tvSel = $("#tvkind");
-  if (tvSel) {
-    tvSel.value = TV.kind;
-    tvSel.addEventListener("change", () => {
-      TV = TVS[tvSel.value]; store.set("tv", TV.kind);
+  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.look !== "playhead" ? "look=" + TLV.look : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
+  // This TV: two side-by-side buttons, Home (Lisa's TV) and Care Home (Margaret's TV)
+  const tvSeg = $("#tvkind");
+  const showTv = () => $$("#tvkind [data-tv]").forEach((b) => { const on = b.dataset.tv === TV.kind; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); });
+  if (tvSeg) {
+    showTv();
+    tvSeg.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-tv]"); if (!b || b.dataset.tv === TV.kind) return;
+      TV = TVS[b.dataset.tv]; store.set("tv", TV.kind); showTv();
       Object.keys(LSTATE).forEach((k) => (LSTATE[k] = null));
       syncUrl();
       if (screen && screen.rows) rerender(); else render(); // stay on the same screen, redrawn for the other TV
     });
   }
-  if (sel) { sel.value = concept; sel.addEventListener("change", () => { concept = sel.value; store.set("concept", concept); LSTATE.home = null; syncUrl(); describe(); go("home"); }); }
-  if (chk) { chk.checked = launch; chk.addEventListener("change", () => { launch = chk.checked; store.set("launch", launch); LSTATE.home = null; LSTATE.memories = null; syncUrl(); describe(); if (screen && screen.rows) rerender(); else go("home"); }); }
-  function describe() {
-    const d = $("#conceptNote"); if (!d) return;
-    d.textContent = {
-      A: "Every memory type gets its own rail on Home: New memories, People, Events, Places, Looking back, Memory channels.",
-      B: "Home stays as it was, plus one Memories card. It opens a Memories screen with all the rails.",
-      C: "Home leads with one featured memory, then one Memories rail ending in See all. Idle → memory channel.",
-    }[concept] + (launch ? " Launch version: no People or Events yet." : "");
+  // Design options (29 Nov): a pill at the bottom right, under the TV (like the colour options on the mobile prototype).
+  // It opens a panel above it; picking one shows it on Home straight away and the panel stays open, so you can flip through them.
+  // 30 Nov: each group is a row of small buttons (short names); the picked one's description sits under them.
+  // Items: [value, full name (for the pill), description, short button name].
+  const OPTS = [
+    { key: "look", store: "tllook", title: "Timeline look", items: [
+      ["playhead", "Playhead carousel", "The focused story stays in the middle · For you: stamps", "Playhead"],
+      ["string", "Photo string", "Prints hanging from a string · For you: orbit", "Photo string"], ["scrap", "Scrapbook", "Prints on a table; plays itself as a photo diary · For you: orbit", "Scrapbook"],
+      ["depth", "Depth corridor", "Older stories recede into the dark · For you: stamps", "Depth"]] },
+  ];
+  const optsEl = $("#opts"), optsPanel = $("#optsPanel");
+  // 30 Nov: the pill shows one small button per group (what's picked now). A button opens just that group above it;
+  // Pressing the same one again closes it (the "Design options" button that opened every group was removed 30 Nov).
+  let optsOnly = null;
+  function drawOpts() {
+    if (!optsEl) return;
+    optsPanel.innerHTML = OPTS.filter((g) => !optsOnly || g.key === optsOnly).map((g) => { const on = g.items.find(([v]) => v === TLV[g.key]) || g.items[0];
+      return '<p class="opts-title">' + g.title + '</p><div class="opts-group" role="radiogroup" aria-label="' + g.title + '">' +
+        g.items.map(([v, name, sub, short]) => '<button type="button" class="opts-chip" role="radio" title="' + esc(name + ": " + sub) + '" aria-checked="' + (TLV[g.key] === v) + '" data-opt="' + g.key + '" data-v="' + v + '">' + (short || name) + "</button>").join("") +
+        '</div><p class="opts-desc">' + on[2] + "</p>"; }).join("");
+    $("#optsNow").innerHTML = OPTS.map((g) => { const on = g.items.find(([v]) => v === TLV[g.key]) || g.items[0];
+      const label = g.key === "look" ? "Timeline look" : on[3] || on[1]; // the first button names its group (the looks are less obvious than the rest)
+      return '<button type="button" class="opts-pick" data-group="' + g.key + '" aria-pressed="' + (!optsPanel.hidden && optsOnly === g.key) + '" title="' + esc(g.title + ": " + on[1]) + '">' + label + "</button>"; }).join("");
   }
-  describe();
+  const showOpts = (on, only = null) => { if (!optsEl) return; optsOnly = on ? only : null; optsPanel.hidden = !on; optsEl.classList.toggle("is-open", on); drawOpts(); };
+  if (optsEl) {
+    drawOpts(); // starts closed; each button in the pill opens its own group
+    $("#optsNow").addEventListener("click", (e) => { const b = e.target.closest("[data-group]"); if (!b) return; const k = b.dataset.group; showOpts(optsPanel.hidden || optsOnly !== k, k); });
+    optsPanel.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-opt]"); if (!b) return;
+      const g = OPTS.find((o) => o.key === b.dataset.opt);
+      const to = g.to || "home"; // a story option opens a story, the idle option opens it, the rest show Home
+      if (TLV[g.key] !== b.dataset.v) { TLV[g.key] = b.dataset.v; store.set(g.store, b.dataset.v); LSTATE.home = null; syncUrl(); if (to.startsWith("story/")) playStory(to.slice(6), { route: "home", key: "home" }); else go(to); }
+      else if (currentRoute !== to) { if (to.startsWith("story/")) playStory(to.slice(6), { route: "home", key: "home" }); else go(to); }
+      drawOpts();
+    });
+    document.addEventListener("click", (e) => { if (!optsPanel.hidden && !e.composedPath().includes(optsEl)) showOpts(false); }); // a click anywhere else closes it (the path, as the row clicked was just redrawn)
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !optsPanel.hidden) { e.stopImmediatePropagation(); showOpts(false); } }, true); // Esc closes it (not Back on the TV)
+  }
   document.addEventListener("click", (e) => {
-    if (e.target.closest(".review") && !e.target.closest("select,input,label") && document.activeElement && document.activeElement.blur) setTimeout(() => document.activeElement.blur(), 0);
+    if (e.target.closest(".review, .opts") && !e.target.closest("select,input,label") && document.activeElement && document.activeElement.blur) setTimeout(() => document.activeElement.blur(), 0);
     const b = e.target.closest("[data-sim]");
     if (b) {
       const s = b.dataset.sim;
@@ -1271,12 +2671,22 @@
       if (s === "newmoment") {
         if (!newMoment()) { const label = b.textContent; b.textContent = "Added to Recent (no toast off Home)"; setTimeout(() => (b.textContent = label), 2500); }
       }
+      if (s === "live") liveDemo();
+      if (s === "livebusy") liveBusy();
       if (s === "newmemory") { // a new memory arrives quietly: New memories rail / featured, no pop-up
         MEM["ev-tom"].hidden = false; MEM["ev-tom"].isNew = true; MEM["ev-tom"].madeAt = Date.now();
         if (screen && screen.rows) rerender();
         const label = b.textContent; b.textContent = launch ? "Made, but hidden (launch version has no AI events)" : "Added quietly to memories"; setTimeout(() => (b.textContent = label), 2500);
       }
-      if (s === "reset") { paired = false; store.set("paired", false); MOMENTS["m-tom-new"].hidden = true; MEM["ev-tom"].hidden = true; Object.keys(LSTATE).forEach((k) => (LSTATE[k] = null)); go("splash"); }
+      if (s === "kate") { // the timeline grows: a new member joins and her photos join the family's stories
+        if (KATE.in) { const label = b.textContent; b.textContent = "Kate is already in"; setTimeout(() => (b.textContent = label), 2000); }
+        else {
+          KATE.in = true;
+          if (screen && screen.rows) rerender();
+          if (current === "home") simpleToast("Kate joined The Johnsons", "Her photos are now on the family timeline", 4200);
+        }
+      }
+      if (s === "reset") { watched.clear(); store.set("watched", []); KATE.in = false; paired = false; store.set("paired", false); store.set("viewer_" + TV.kind, ""); applyViewer(); MOMENTS["m-tom-new"].hidden = true; MEM["ev-tom"].hidden = true; Object.keys(LSTATE).forEach((k) => (LSTATE[k] = null)); go("splash"); }
     }
     if (e.target.closest(".review-toggle")) { document.body.classList.add("panel-hidden"); document.body.classList.remove("panel-shown"); fit(); }
     if (e.target.closest(".review-show")) { document.body.classList.remove("panel-hidden"); document.body.classList.add("panel-shown"); fit(); }
@@ -1286,9 +2696,15 @@
   function fit() {
     const vp = $(".viewport");
     requestAnimationFrame(() => {
-      const r = vp.getBoundingClientRect(), m = 24;
-      const s = Math.min((r.width - m * 2) / 1920, (r.height - m * 2) / 1080);
-      stage.style.transform = "scale(" + s + ") translate(-50%, -50%)";
+      const r = vp.getBoundingClientRect(), m = 24, mb = 72; // room under the TV for the options pill
+      // Whole pixels: the screen's width and its top-left corner land exactly on pixels, so its edge is crisp and no
+      // photo can bleed through a half-covered edge pixel as a thin flickering line (25 Nov).
+      // Counted in the screen's real pixels (devicePixelRatio, e.g. 125% Windows scaling); width a multiple of 16 so the 16:9 height is whole too.
+      const d = window.devicePixelRatio || 1, fitS = Math.min((r.width - m * 2) / 1920, (r.height - m - mb) / 1080);
+      const s = (Math.floor((fitS * 1920 * d) / 16) * 16) / (1920 * d);
+      stage.style.left = Math.round(((r.width - 1920 * s) / 2) * d) / d + "px";
+      stage.style.top = Math.round(Math.max(m, (r.height - mb + m - 1080 * s) / 2) * d) / d + "px";
+      stage.style.transform = "scale(" + s + ")";
     });
   }
   window.addEventListener("resize", fit);

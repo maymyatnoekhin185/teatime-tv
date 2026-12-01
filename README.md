@@ -12,14 +12,21 @@ The mobile app lives in a sister repo, [teatime-onboarding](https://github.com/m
 
 Open the live link. The **review panel** on the left is a design aid, not part of the TV. It has:
 
-- **This TV:** Lisa's TV at home, or Margaret's TV at a care home.
-- **Memories design:** three ways to show Memories on Home, to compare:
-  - **A · Rails on Home:** every kind of memory gets its own row on Home.
-  - **B · Memories space:** Home stays simple; one Memories card opens a Memories screen.
-  - **C · Featured + one rail** (recommended): Home leads with one featured memory and a single Memories row.
-- **Launch version:** hides the memories that need AI (People and Events).
+- **Home / Care Home** (the two buttons at the top): Lisa’s TV at home, or Margaret’s TV at a care home.
+- **First run** (30 Nov): after connecting, **Who's watching?** (they type their first name, which names the TV), **Welcome, Lisa** with the moments arriving, then a **first viewing** of the last 12 months, month by month (review panel → Set up 4–6).
+- **Opening:** every time the TV opens, butterflies burst from the centre of the screen, and Home appears behind them (review panel → 1 · Opening).
+- Left alone on the timeline, Home plays itself in **Cinematic** mode: everything but the photo, the story text and a thin line fades away, and it moves on a story every 8 seconds.
+- **Memories** on Home: every kind of memory gets its own rail under the timeline (Show → All). Design A was chosen on 29 Nov, so the B and C options are gone.
 - **Links** jump to any screen: set-up, Home, the viewer for every photo and video shape, Memories, ambient mode, This TV.
 - **Simulate** what would come from a phone: the QR being scanned, a new moment arriving, a new memory being made.
+
+**The options pill** (bottom right, under the TV) switches the sketches to compare. Each small button opens just that option above it:
+
+- **Timeline look:** Playhead carousel (default), Photo string, Scrapbook, Depth corridor. Scrapbook plays itself as a photo diary on paper. For you follows the look: Playhead and Depth show stamps, Photo string and Scrapbook show the orbit.
+- **How things play** (not an option any more): Play the timeline, a story or a memory plays as "prints on a table" (first photo, prints sliding in, a collage, a fade to the next). The hero playing by itself, the slideshow at rest and moments use our transitions (Push, Zoom, Doors, Iris, Blinds, Fade).
+- **When left alone** (a rule, not an option): after the timeline or a story, the family’s memory wall; after a memory, that memory’s own wall; after a moment someone uploaded, the slideshow (that moment first). The care TV always uses the slideshow.
+
+Margaret's care TV plays everything 1.5× slower.
 
 Use the keyboard like a remote:
 
@@ -34,20 +41,20 @@ A link can open a particular set-up straight away:
 
 | Add to the link | Opens |
 |---|---|
-| `?concept=A`, `?concept=B` or `?concept=C` | That Memories design |
-| `&launch=1` | The launch version (no People or Events) |
-| `&tv=care` | Margaret's care home TV |
+| `?tv=care` | Margaret’s care home TV |
+| `?look=string`, `scrap` or `depth` | That timeline look (Playhead carousel is the default) |
+| (join several with `&`) | e.g. `?tv=care&look=depth` |
 | `#viewer/m-mix` (any screen's link from the panel) | That screen |
 
-For example: https://maymyatnoekhin185.github.io/teatime-tv/?concept=C&tv=care#home
+For example: https://maymyatnoekhin185.github.io/teatime-tv/?tv=care&look=depth#home
 
 ## What's in it
 
 - **Connecting a TV:** QR first ("Scan to send photos to this TV"), or **Got a code from family?** with a 4-digit code sent from the phone.
-- **Home:** an immersive list of rails. The focused card fills the background, a row map on the right shows where you are, and the profile chip opens This TV.
+- **Home = the family timeline:** one line through the family’s year with a story per event, and shared stories in pink. The focused story plays itself behind the text, its caption typed out. Watch a story, or Play the timeline from the start; photos that aren't landscapes pair up in twos and threes (Ed's p13). Photos change with a mix of transitions, each where it fits: Push, Zoom through and Doors take turns as the story changes; Iris when the next person's photos start; Blinds for photos side by side; Fade between one person's photos. Below it, Show chips (People, Years, Events, Places, This time last year, Favourites) and the rails. The profile chip opens This TV.
 - **Viewer:** photos and **real videos** in every shape (16:9, 4:3, 3:2, square, 3:4, 9:16, panorama), each shown whole, never cropped. Captions up to 250 characters are shown in full, with time to read them.
-- **Memories:** People, Events, Places and "Looking back" (A year ago, Story, Month), plus memory channels that play non-stop.
-- **Ambient mode:** after 20 seconds idle on Home.
+- **Memories:** People, Events, Places and "Looking back" (A year ago, Story, Month). Memory channels were removed on 1 Dec; Live replaces them (while you choose to watch, the family can send messages that show as a family chat on the right; Up reacts (❤️ 😂 😮 👏), Back hides it; This TV → Manage turns it off).
+- **Ambient mode:** after 20 seconds idle on Home away from the timeline (on the timeline itself, Home plays itself in Cinematic mode instead).
 - **Care community TV:** the family's moments plus posts from the care home.
 
 The full behaviour, every scenario and the decisions behind them are in **[UX.md](UX.md)**.
@@ -76,7 +83,7 @@ Then open http://localhost:5174. (Port 5173 is used by the mobile prototype.)
 
 Everything is drawn on a 1920 × 1080 stage (the Figma TV frame) and scaled to fit the window.
 
-Sample photos, people and families are placeholders. The video clips in `assets/clip-*.webm` are 10-second placeholders made from the sample photos; replace them with real videos under the same names.
+Sample photos, people and families are placeholders. The video clips in `assets/clip-*.mp4` are real short videos from [Pexels](https://www.pexels.com) (free under the Pexels licence), each with a cover still in `assets/poster-*.jpg`; stock people stand in for the family. Replace them with the family's own videos under the same names.
 
 ## Design source
 

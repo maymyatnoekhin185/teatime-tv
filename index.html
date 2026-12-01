@@ -8,7 +8,7 @@
   <link rel="icon" href="assets/logo-emblem.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Rubik:wght@400;500&family=Caveat:wght@600&family=DM+Serif+Display&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
 </head>
@@ -21,34 +21,29 @@
       <button class="review-toggle" type="button" aria-label="Hide panel" title="Hide panel">‹</button>
     </div>
     <div class="review-body">
-      <div class="review-option">
-        <label for="tvkind">This TV</label>
-        <select id="tvkind">
-          <option value="home">Lisa’s TV, at home</option>
-          <option value="care">Margaret’s TV, at a care home</option>
-        </select>
+      <div class="review-seg review-tv" id="tvkind" role="group" aria-label="This TV">
+        <button type="button" data-tv="home" title="Lisa’s TV, at home">Home</button>
+        <button type="button" data-tv="care" title="Margaret’s TV, at a care home">Care Home</button>
       </div>
-      <div class="review-option">
-        <label for="concept">Memories design</label>
-        <select id="concept">
-          <option value="A">A · Rails on Home</option>
-          <option value="B">B · Memories space</option>
-          <option value="C">C · Featured + one rail</option>
-        </select>
-        <p class="review-note" id="conceptNote"></p>
-        <label class="review-check"><input type="checkbox" id="launch"> Launch version (no AI yet: no People or Events)</label>
-      </div>
+      <p class="review-group">Family timeline (new)</p>
+      <a href="#story/tl-lily">Watch a shared story (3 people)</a>
+      <a href="#story/tl-drawing">Three portraits, then a video</a>
+      <a href="#story/tl-xmas">Christmas: every layout</a>
+      <a href="#story/tl-anglesea">Longest caption, typed out</a>
+      <a href="#story/all">Play the timeline</a>
       <p class="review-group">Memories</p>
-      <a href="#home">Home (with the chosen design)</a>
+      <a href="#home">Home (a rail for each kind)</a>
       <a href="#memories">All memories</a>
       <a href="#moment/m-bulk">Sarah’s 100 photos, opened</a>
       <a href="#play/tl-six">Play a story memory</a>
       <a href="#play/ev-xmas">Play an event memory</a>
-      <a href="#channel/all">Memory channel</a>
       <p class="review-group">Set up</p>
-      <a href="#splash">1 · Splash</a>
+      <a href="#splash">1 · Opening (butterflies)</a>
       <a href="#connect">2 · Scan to send photos (QR)</a>
       <a href="#code">3 · Got a code from family?</a>
+      <a href="#name">4 · Who’s watching? (their name)</a>
+      <a href="#welcome">5 · Welcome, moments arriving</a>
+      <a href="#premiere">6 · First viewing: the year so far</a>
       <p class="review-group">Watching</p>
       <a href="#viewer/m-cake">6 · Landscape photo</a>
       <a href="#viewer/m-drawing">6p · Portrait photo</a>
@@ -58,13 +53,18 @@
       <a href="#viewer/m-shapes">6s · Every photo shape (16:9 → panorama)</a>
       <a href="#viewer/m-long-l">6L · Longest caption, landscape</a>
       <a href="#viewer/m-long-p">6Lp · Longest caption, portrait</a>
-      <a href="#ambient">8 · Ambient</a>
+      <a href="#ambient">8 · At rest: the family’s wall</a>
+      <a href="#ambient/ev-xmas">8b · At rest: a memory’s own wall</a>
+      <a href="#ambient/slides-m-bulk">8c · At rest after a moment: the slideshow</a>
       <a href="#thistv">9 · This TV</a>
       <a href="#family/johnsons">9a · The Johnsons</a>
       <p class="review-group">Simulate</p>
       <button type="button" data-sim="paired">Phone scanned the QR</button>
       <button type="button" data-sim="newmoment">New moment from Tom</button>
       <button type="button" data-sim="newmemory">AI made a new memory</button>
+      <button type="button" data-sim="live">Live: a message from the family</button>
+      <button type="button" data-sim="livebusy">Live: a busy family chat (10 messages)</button>
+      <button type="button" data-sim="kate">Kate joins and adds her photos</button>
       <button type="button" data-sim="reset">Reset (TV not connected)</button>
       <p class="review-group">Remote</p>
       <dl class="review-keys">
@@ -81,6 +81,14 @@
   <main class="viewport">
     <div class="stage" id="stage" role="application" aria-label="TeaTime TV, 1920 × 1080"></div>
   </main>
+
+  <!-- Design options (review only, not part of the TV UI): bottom-right, under the TV, like the colour options on the mobile prototype -->
+  <div class="opts" id="opts">
+    <div class="opts-panel" id="optsPanel" role="dialog" aria-label="Design options" hidden></div>
+    <div class="opts-bar">
+      <div class="opts-now" id="optsNow" role="group" aria-label="Open one option"></div>
+    </div>
+  </div>
 
 </body>
 </html>
