@@ -1200,3 +1200,8 @@ body.panel-hidden .viewport { left: 0; }
 .scr.premiere ~ .lchat { max-height: calc(1080px - 256px - 96px); }
 .lc-head, .lc-foot { flex: none; }
 .lc-list { flex: 1 1 auto; min-height: 0; max-height: none; gap: 18px; }
+
+/* 2 Dec: the opening's logo spins (a loader) beside the name and tagline; it fades out before the next screen */
+.splash-brand img { animation: logo-draw 1s var(--ease) both, logo-spin 1.8s .6s cubic-bezier(.55,.1,.45,.9) infinite; }
+@keyframes logo-spin { to { rotate: 360deg; } }
+.splash-brand.is-out { opacity: 0; transition: opacity .45s ease; }

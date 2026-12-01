@@ -10,11 +10,11 @@ The mobile app lives in a sister repo, [teatime-onboarding](https://github.com/m
 
 ## Try it
 
-Open the live link: the opening plays, then Home (a first visit starts as a connected TV, so you can see the timeline without a phone or code). The **review panel** on the left is a design aid, not part of the TV. It has:
+Open the live link: the TeaTime logo, the butterflies, then Home (the prototype skips the set-up, so you can see the timeline without a phone or code; the set-up screens are in the review panel). The **review panel** on the left is a design aid, not part of the TV. It has:
 
 - **Home / Care Home** (the two buttons at the top): Lisa’s TV at home, or Margaret’s TV at a care home.
 - **First run** (30 Nov): after connecting, **Who's watching?** (they type their first name, which names the TV), **Welcome, Lisa** with the moments arriving, then a **first viewing** of the last 12 months, month by month (review panel → Set up 4–6).
-- **Opening:** every time the TV opens, butterflies burst from the centre of the screen, and Home appears behind them (review panel → 1 · Opening).
+- **Opening:** opening the app shows the spinning TeaTime logo, then the QR screen (or Home once connected). The butterflies burst only right after the phone and TV connect, before Who's watching? (review panel → 1 · Opening, 1b · Connected).
 - Left alone on the timeline, Home plays itself in **Cinematic** mode: everything but the photo, the story text and a thin line fades away, and it moves on a story every 8 seconds.
 - **Memories** on Home: every kind of memory gets its own rail under the timeline (Show → All). Design A was chosen on 29 Nov, so the B and C options are gone.
 - **Links** jump to any screen: set-up, Home, the viewer for every photo and video shape, Memories, ambient mode, This TV.
