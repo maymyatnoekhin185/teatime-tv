@@ -10,7 +10,7 @@ The mobile app lives in a sister repo, [teatime-onboarding](https://github.com/m
 
 ## Try it
 
-Open the live link. The **review panel** on the left is a design aid, not part of the TV. It has:
+Open the live link: the opening plays, then Home (a first visit starts as a connected TV, so you can see the timeline without a phone or code). The **review panel** on the left is a design aid, not part of the TV. It has:
 
 - **Home / Care Home** (the two buttons at the top): Lisa’s TV at home, or Margaret’s TV at a care home.
 - **First run** (30 Nov): after connecting, **Who's watching?** (they type their first name, which names the TV), **Welcome, Lisa** with the moments arriving, then a **first viewing** of the last 12 months, month by month (review panel → Set up 4–6).
