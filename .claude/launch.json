@@ -6,6 +6,12 @@
       "runtimeExecutable": "node",
       "runtimeArgs": ["dev-server.mjs", "5174"],
       "port": 5174
+    },
+    {
+      "name": "teatime-tv-5175",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["dev-server.mjs", "5175"],
+      "port": 5175
     }
   ]
 }
