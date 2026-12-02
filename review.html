@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1a1226">
+  <title>TeaTime TV · Ed’s feedback, 2 Dec</title>
+  <link rel="icon" href="assets/logo-emblem.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Every picture on this page is the live prototype in a frame (?bare), held still at one moment (?frame, ?arrive, ?still). -->
+  <style>
+    :root { --bg: #120c1c; --card: #1d1529; --line: rgba(255,255,255,.12); --text: #f3eef8; --muted: rgba(243,238,248,.66); --pink: #f63a90; --gold: #f2b53b; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.55 Rubik, system-ui, sans-serif; }
+    main { max-width: 1240px; margin: 0 auto; padding: 48px 24px 96px; }
+    h1, h2, h3 { font-family: Outfit, system-ui, sans-serif; margin: 0; }
+    h1 { font-size: 40px; line-height: 1.1; }
+    h2 { font-size: 28px; margin-bottom: 6px; }
+    h3 { font-size: 17px; margin-bottom: 4px; }
+    a { color: #ff8cc0; }
+    .lede { color: var(--muted); margin: 10px 0 0; max-width: 760px; }
+    .top { display: flex; gap: 18px; align-items: center; }
+    .top img { width: 56px; height: 56px; }
+    nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 0; }
+    nav.toc a { padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); text-decoration: none; font: 500 14px Outfit, sans-serif; }
+    nav.toc a:hover { border-color: rgba(255,255,255,.4); }
+    section { margin-top: 64px; scroll-margin-top: 24px; }
+    .sub { color: var(--muted); margin: 0 0 22px; max-width: 820px; }
+    .tag { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: rgba(242,181,59,.16); color: var(--gold); font: 500 12px/18px Outfit, sans-serif; vertical-align: middle; }
+    .grid { display: grid; gap: 18px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .frame { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+    .frame .tv { position: relative; aspect-ratio: 16 / 9; background: #000; }
+    .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+    .frame figcaption { padding: 12px 14px 14px; color: var(--muted); font-size: 14px; }
+    .frame figcaption b { display: block; color: var(--text); font: 600 15px/1.35 Outfit, sans-serif; margin-bottom: 2px; }
+    .t { display: inline-block; min-width: 46px; margin-right: 6px; padding: 1px 8px; border-radius: 6px; background: rgba(246,58,144,.18); color: #ff8cc0; font: 600 13px/20px Outfit, sans-serif; text-align: center; }
+    .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 4px; }
+    .flow span { padding: 9px 14px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); font: 500 14px/1.3 Outfit, sans-serif; }
+    .flow i { color: var(--muted); font-style: normal; }
+    .flow .gone { text-decoration: line-through; color: var(--muted); border-style: dashed; }
+    .flow .new { border-color: var(--pink); background: rgba(246,58,144,.12); }
+    .label { font: 600 12px/1 Outfit, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-top: 18px; }
+    ul.points { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; max-width: 860px; }
+    ul.points li { padding: 12px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+    ul.points li b { font-family: Outfit, sans-serif; }
+    .words { margin: 10px 14px 14px; padding: 12px 14px; border-radius: 10px; background: rgba(255,255,255,.04); font-size: 14px; }
+    .words p { margin: 0 0 6px; } .words p:last-child { margin: 0; }
+    .words em { font-style: normal; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; display: block; }
+    .mix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .mix div { padding: 14px 16px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+    .mix div h3 { color: var(--text); }
+    .mix ul { margin: 6px 0 0; padding-left: 18px; }
+    .open li { list-style: disc; margin-left: 18px; }
+    .btnlink { display: inline-block; margin-top: 14px; padding: 9px 16px; border-radius: 999px; background: #fff; color: #120c1c; font: 600 14px Outfit, sans-serif; text-decoration: none; }
+    @media (max-width: 900px) { .grid, .grid.two, .mix { grid-template-columns: 1fr; } h1 { font-size: 30px; } main { padding: 32px 16px 72px; } }
+  </style>
+</head>
+<body>
+<main>
+  <div class="top"><img src="assets/logo-emblem.svg" alt=""><div><h1>Ed’s feedback, 2 Dec</h1>
+    <p class="lede">What changed in the TV prototype after the standup. Every picture here is the live prototype, held at one moment. All of it is a direction to explore, not final.</p></div></div>
+  <nav class="toc" aria-label="On this page"><a href="#opening">1 · Opening</a><a href="#flow">2 · First-use flow</a><a href="#arriving">3 · Home while moments arrive</a><a href="#words">4 · The words</a><a href="#timeline">5 · Timeline</a><a href="#open">Still open</a><a href="index.html">Open the prototype</a></nav>
+
+  <section id="opening">
+    <h2>1 · The opening <span class="tag">Ed’s direction to explore</span></h2>
+    <p class="sub">The same spinning TeaTime logo every time the app opens, then the name and the line, then the logo bursts into small TeaTime logos that fly out like butterflies, and Home appears behind them. One journey from launch to Home, about 4 seconds; any button skips it.</p>
+    <div class="grid">
+      <figure class="frame"><div class="tv"><iframe loading="lazy" title="Opening at 0.3 seconds" src="index.html?bare&frame=0.3#splash"></iframe></div><figcaption><b><span class="t">0.3 s</span>The logo spins in</b>It spins quickly, then slows to rest, upright.</figcaption></figure>
+      <figure class="frame"><div class="tv"><iframe loading="lazy" title="Opening at 1.6 seconds" src="index.html?bare&frame=1.6#splash"></iframe></div><figcaption><b><span class="t">1.6 s</span>TeaTime · Your family is waiting</b>The name and the line fade up beside the logo.</figcaption></figure>
+      <figure class="frame"><div class="tv"><iframe loading="lazy" title="Opening at 2.45 seconds" src="index.html?bare&frame=2.45#splash"></iframe></div><figcaption><b><span class="t">2.4 s</span>The logo gathers itself</b>A small swell, so the burst doesn’t come from nowhere.</figcaption></figure>
+      <figure class="frame"><div class="tv"><iframe loading="lazy" title="Opening at 2.75 seconds" src="index.html?bare&frame=2.75#splash"></iframe></div><figcaption><b><span class="t">2.7 s</span>It bursts</b>A soft flash, and the logo becomes many small TeaTime logos. The name fades.</figcaption></figure>
+      <figure class="frame"><div class="tv"><iframe loading="lazy" title="Opening at 3.2 seconds" src="index.html?bare&frame=3.2#splash"></iframe></div><figcaption><b><span class="t">3.2 s</span>They fly out; Home appears behind</b>Wings beating, they grow as they come towards you, with gold sparkles after them.</figcaption></figure>
+      <figure class="frame"><div class="tv"><iframe loading="lazy" title="Opening at 3.7 seconds" src="index.html?bare&frame=3.7#splash"></iframe></div><figcaption><b><span class="t">3.7 s</span>The last ones leave</b>Home is there. By about 4.2 s the screen is clear.</figcaption></figure>
+    </div>
+    <a class="btnlink" href="index.html#splash">Play the opening</a>
+  </section>
+
+  <section id="flow">
+    <h2>2 · The first-use flow</h2>
+    <p class="sub">Ed and Peter: the Welcome and First viewing screens felt like two Home screens. Now there is one place, Home, from the first open onwards.</p>
+    <p class="label">Before</p>
+    <div class="flow"><span>Opening</span><i>→</i><span>Scan the QR (or a code)</span><i>→</i><span>Who’s watching?</span><i>→</i><span class="gone">Welcome, moments arriving</span><i>→</i><span class="gone">First viewing</span><i>→</i><span>Home</span></div>
+    <p class="label">Now</p>
+    <div class="flow"><span>Opening</span><i>→</i><span>Scan the QR (or a code)</span><i>→</i><span>Who’s watching?</span><i>→</i><span class="new">Home, greeting you while the moments arrive</span></div>
+    <ul class="points">
+      <li><b>Greets them by name.</b> “Welcome, Lisa.” with a neutral line, never “Sarah sent Ed 128 moments”: whoever uploaded may be the one watching, testing their own TV first.</li>
+      <li><b>One obvious thing to press.</b> Focus starts on the button. OK plays what has arrived so far, and they never have to wait for everything.</li>
+      <li><b>Newest first.</b> The latest moments are there straight away; older ones join the line on the left as they arrive, and the story you’re on never moves.</li>
+      <li><b>A small arriving bar</b> beside Months · Years: “Still arriving 54 of 128”. When everything is here it says “All 128 moments are here” for a few seconds, then goes. No pop-up.</li>
+      <li><b>Moving on.</b> Moving to another story puts that story in the text, as every day. The bar stays until everything is here.</li>
+      <li><b>Left alone</b> for 20 seconds, the greeting steps aside and the timeline plays itself (Cinematic), as it does every day.</li>
+      <li><b>Every day after,</b> Home opens as usual, with no greeting.</li>
+    </ul>
+  </section>
+
+  <section id="arriving">
+    <h2>3 · Home while the moments arrive</h2>
+    <p class="sub">The same Home and timeline, with the greeting and the arriving bar. Shown with words option A.</p>
+    <div class="grid">
+      <figure class="frame"><div class="tv"><iframe loading="lazy" title="Home, just connected" src="index.html?bare&arrive=0.04&copy=a#arriving"></iframe></div><figcaption><b>Just connected</b>The newest few are here; the button plays them.</figcaption></figure>
+      <figure class="frame"><div class="tv"><iframe loading="lazy" title="Home, half arrived" src="index.html?bare&arrive=0.5&copy=a#arriving"></iframe></div><figcaption><b>Half-way</b>More stories have joined the line on the left; the count keeps going.</figcaption></figure>
+      <figure class="frame"><div class="tv"><iframe loading="lazy" title="Home, all arrived" src="index.html?bare&arrive=1&copy=a#arriving"></iframe></div><figcaption><b>All here</b>The bar says so for a few seconds, then goes. The button is Play the timeline again.</figcaption></figure>
+    </div>
+    <a class="btnlink" href="index.html#arriving">Try it from the start</a>
+  </section>
+
+  <section id="words">
+    <h2>4 · The words: three options <span class="tag">Options, not final</span></h2>
+    <p class="sub">The name and the count are filled in for each TV (here Lisa and 128). The arriving bar reads the same in all three. Switch between them in the prototype with the “Words” button under the TV.</p>
+    <div class="grid">
+      <figure class="frame"><div class="tv"><iframe loading="lazy" title="Words option A" src="index.html?bare&arrive=0.35&copy=a#arriving"></iframe></div>
+        <div class="words"><p><em>A · Ed’s line</em>Welcome, {name}.</p><p>You’ve got {count} family moments from the last 12 months.</p><p><em>Button</em>Watch while you wait</p></div></figure>
+      <figure class="frame"><div class="tv"><iframe loading="lazy" title="Words option B" src="index.html?bare&arrive=0.35&copy=b#arriving"></iframe></div>
+        <div class="words"><p><em>B · On their way</em>Welcome, {name}.</p><p>{count} family moments are on their way. The first ones are here, so you can start watching now.</p><p><em>Button</em>Watch now</p></div></figure>
+      <figure class="frame"><div class="tv"><iframe loading="lazy" title="Words option C" src="index.html?bare&arrive=0.35&copy=c#arriving"></iframe></div>
+        <div class="words"><p><em>C · Big screen (from Bac)</em>Welcome, {name}.</p><p>Ready to see your family on the big screen? {count} moments from the last 12 months are arriving now.</p><p><em>Button</em>Watch what’s here</p></div></figure>
+    </div>
+  </section>
+
+  <section id="timeline">
+    <h2>5 · The timeline: Playhead + Depth <span class="tag">A direction, not the final pick</span></h2>
+    <p class="sub">One timeline for now, not four to choose from. It keeps Playhead’s structure and borrows Depth’s fade. The For you stamps in the top corner are gone.</p>
+    <div class="mix">
+      <div><h3>From Playhead</h3><ul><li>One straight line, a dot for each story</li><li>Month names under the line</li><li>The story you’re on sits on a fixed pink playhead in the middle; the year slides under it</li></ul></div>
+      <div><h3>From Depth</h3><ul><li>The further a story is from the playhead, the more it turns away, shrinks and fades</li><li>The whole strip fades into the dark at both edges of the screen</li></ul></div>
+      <div><h3>Removed</h3><ul><li>The sticky For you stamps in the top corner (Ed: cluttered, less premium)</li><li>Choosing between four looks</li></ul></div>
+    </div>
+    <figure class="frame"><div class="tv"><iframe loading="lazy" title="Playhead + Depth timeline" src="index.html?bare&still#home"></iframe></div><figcaption><b>Playhead + Depth</b>With the remote: Left / Right moves one story; the playhead stays still and the line slides under it. Hold Right to skim. Up: Play the timeline and Months · Years. Down: the rails.</figcaption></figure>
+    <p class="label" style="margin-top:26px">The two it comes from, to compare</p>
+    <div class="grid two" style="margin-top:12px">
+      <figure class="frame"><div class="tv"><iframe loading="lazy" title="Playhead (earlier)" src="index.html?bare&still&look=playhead#home"></iframe></div><figcaption><b>Playhead (earlier)</b>The line and the playhead; the stamps in the corner.</figcaption></figure>
+      <figure class="frame"><div class="tv"><iframe loading="lazy" title="Depth (earlier)" src="index.html?bare&still&look=depth#home"></iframe></div><figcaption><b>Depth (earlier)</b>The corridor that fades into the dark; no line.</figcaption></figure>
+    </div>
+    <p class="sub" style="margin-top:14px">Scrapbook (Bac’s pick) is still in the prototype’s Timeline look options, so the group can compare at the follow-up.</p>
+  </section>
+
+  <section id="open">
+    <h2>Still open</h2>
+    <ul class="points open">
+      <li><b>Nam’s spinning logo.</b> Built here as a spin that slows to rest. If Nam shares the real animation, it can go in as it is, so it matches the app exactly.</li>
+      <li><b>The line under the name.</b> The meeting notes say “Their families are waiting”; the prototype keeps “Your family is waiting” (it sounds like the transcript misheard). Worth a quick check.</li>
+      <li><b>The first person testing alone</b> (Bac). Someone who just bought TeaTime and connects their own TV may need a variant that guides them, e.g. “Start sharing”. Not designed yet.</li>
+      <li><b>Which timeline.</b> Playhead + Depth or Scrapbook, at Peter’s follow-up session. The timeline ships after 15 Dec.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

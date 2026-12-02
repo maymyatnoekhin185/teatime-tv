@@ -153,12 +153,15 @@ body.panel-hidden .viewport { left: 0; }
 
 /* Splash */
 .splash-brand { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 48px; }
-.splash-brand img { width: 240px; height: 240px; animation: logo-draw 1s var(--ease) both; }
-.splash-brand .name { font: 700 112px/120px Outfit, sans-serif; animation: fade-up-full .7s .5s var(--ease) both; }
+/* 2 Dec (Ed): the logo spins in and slows to rest, upright, every time the app opens; the name and the line follow */
+.splash-brand img { width: 240px; height: 240px; animation: logo-in .5s var(--ease) both, logo-spin 2.1s cubic-bezier(.25,.1,.2,1) both; }
+@keyframes logo-in { from { opacity: 0; scale: .55; } to { opacity: 1; scale: 1; } }
+@keyframes logo-spin { from { rotate: -1080deg; } to { rotate: 0deg; } }
+.splash-brand.is-charge img { scale: 1.1; transition: scale .25s cubic-bezier(.3,0,.4,1); } /* it gathers itself before the burst */
+.splash-brand .name { font: 700 112px/120px Outfit, sans-serif; animation: fade-up-full .7s .7s var(--ease) both; }
 @keyframes fade-up-full { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-.splash-brand .tag { font: 400 40px/48px Rubik, sans-serif; opacity: .85; animation: fade-up .7s .75s var(--ease) both; }
+.splash-brand .tag { font: 400 40px/48px Rubik, sans-serif; opacity: .85; animation: fade-up .7s .95s var(--ease) both; }
 .splash-brand .tag { opacity: 0; }
-@keyframes logo-draw { from { opacity: 0; transform: scale(.6) rotate(-25deg); } to { opacity: 1; transform: none; } }
 @keyframes fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: .85; transform: none; } }
 .splash-brand .name { opacity: 1; }
 
@@ -778,29 +781,28 @@ body.panel-hidden .viewport { left: 0; }
 
 /* Home filters as buttons at the top (compare with the chips under the timeline) */
 
-/* Opening: the logo bursts into butterflies, Home appears behind them */
-.splash-brand.is-burst img { animation: logo-burst .45s ease-in forwards; }
-.splash-brand.is-burst .name, .splash-brand.is-burst .tag { animation: brand-out .35s ease-in forwards; }
-@keyframes logo-burst { to { transform: scale(1.5) rotate(20deg); opacity: 0; } }
+/* Opening (2 Dec): the logo bursts into TeaTime logos that fly out like butterflies; Home appears behind them */
+.splash-brand.is-burst img { animation: logo-burst .3s ease-in forwards; }
+.splash-brand.is-burst .name, .splash-brand.is-burst .tag { animation: brand-out .4s ease-in forwards; }
+@keyframes logo-burst { from { scale: 1.1; opacity: 1; } to { scale: 1.6; opacity: 0; } }
 @keyframes brand-out { from { opacity: 1; } to { opacity: 0; transform: translateX(30px); } }
 .bfly { position: absolute; inset: 0; z-index: 49; pointer-events: none; overflow: hidden; }
 .bfly-veil { position: absolute; inset: 0; background: var(--bg); transition: opacity .9s ease; }
 .bfly.is-open .bfly-veil { opacity: 0; }
-.bf-defs { position: absolute; width: 0; height: 0; }
-.bf { position: absolute; left: -100px; top: -65px; width: 200px; height: 130px; opacity: 0; will-change: transform, opacity; perspective: 420px; filter: drop-shadow(0 0 14px rgba(246,58,144,.5)); }
-.bf-w { position: absolute; top: 4px; width: 100px; height: 120px; }
-.bf-w svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.bf-w.l { left: 0; transform-origin: 100% 50%; animation: wing-l var(--beat, .15s) ease-in-out infinite alternate; }
-.bf-w.r { right: 0; transform-origin: 0 50%; animation: wing-r var(--beat, .15s) ease-in-out infinite alternate; }
-.bf-w.r svg { transform: scaleX(-1); } /* the right wing is the left one mirrored, hinged at the body */
-@keyframes wing-l { from { transform: rotateY(-6deg); } to { transform: rotateY(70deg) scaleY(.94); } }
-@keyframes wing-r { from { transform: rotateY(6deg); } to { transform: rotateY(-70deg) scaleY(.94); } }
-.bf-body { position: absolute; left: 85px; top: 0; width: 30px; height: 130px; }
+/* one logo-butterfly: positioned by the script; its wings beat by squeezing the logo across (transform only, cheap on a TV) */
+.lb { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; opacity: 0; will-change: transform, opacity; }
+.lb-flap { width: 100%; height: 100%; animation: lb-beat var(--beat, .16s) ease-in-out infinite alternate; }
+.lb-flap img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 10px rgba(246,58,144,.55)); }
+@keyframes lb-beat { from { transform: scaleX(1); } to { transform: scaleX(.3); } }
 .bf-spark { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; opacity: 0; will-change: transform, opacity;
   background: radial-gradient(circle, #fff 0 18%, rgba(255,226,160,.95) 30%, rgba(242,181,59,.5) 50%, rgba(242,181,59,0) 72%); }
 .bfly-bloom { position: absolute; width: 560px; height: 560px; margin: -280px 0 0 -280px; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, rgba(255,255,255,.95) 0 8%, rgba(246,58,144,.55) 30%, rgba(97,0,165,.25) 52%, rgba(97,0,165,0) 70%); animation: bf-bloom .9s ease-out both; }
 @keyframes bf-bloom { from { transform: scale(.2); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
+
+/* ?bare: just the TV, filling the window (the review page shows frames of the prototype this way) */
+body.bare .review, body.bare .review-show, body.bare .opts { display: none !important; }
+body.bare .viewport { left: 0 !important; }
 
 /* ================= 29 Nov: Design options, bottom right under the TV (review only, like the mobile colour options) ================= */
 .opts { position: fixed; right: 20px; bottom: 16px; z-index: 20; font-family: Rubik, sans-serif; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
@@ -897,51 +899,16 @@ body.panel-hidden .viewport { left: 0; }
 .kb-key.is-focus { background: #fff; color: var(--bg); transform: scale(1.08); }
 .fr-hint { margin: 22px 0 0; font: 400 26px/32px Rubik, sans-serif; color: rgba(255,255,255,.6); }
 
-/* Welcome, moments arriving */
-.wl-photo { position: absolute; inset: 0; background: center/cover no-repeat; animation-duration: 14s; }
-.wl-fade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(18,12,28,.95) 0%, rgba(18,12,28,.85) 38%, rgba(18,12,28,.35) 64%, rgba(18,12,28,.1) 100%), linear-gradient(rgba(18,12,28,0) 60%, rgba(18,12,28,.7)); }
-.wl-copy { position: absolute; left: 96px; top: 200px; width: 1100px; }
-.wl-title { font: 700 112px/120px Outfit, sans-serif; animation: fade-up-full .8s .1s var(--ease) both; }
-.wl-sub { margin: 18px 0 0; font: 400 38px/48px Rubik, sans-serif; color: rgba(255,255,255,.9); animation: fade-up-full .8s .3s var(--ease) both; }
-.arr { margin-top: 56px; width: 1000px; }
-.arr-head { display: flex; justify-content: space-between; font: 500 28px/34px Outfit, sans-serif; color: rgba(255,255,255,.8); }
-.arr-head span { color: #ff7ab8; }
-.arr-bar { position: relative; height: 8px; margin: 14px 0 22px; border-radius: 4px; background: rgba(255,255,255,.14); overflow: hidden; }
-.arr-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 4px; background: linear-gradient(90deg, var(--pink-deep), var(--pink)); transition: width .4s ease; }
-.arr-tiles { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; }
-.arr-tiles i { height: 84px; border-radius: 12px; background: center/cover no-repeat; opacity: .12; transform: scale(.9); transition: opacity .6s ease, transform .6s var(--ease); }
-.arr-tiles i.is-in { opacity: 1; transform: none; }
-.wl-btns { margin-top: 48px; }
-.wl-hint { margin: 20px 0 0; font: 400 26px/32px Rubik, sans-serif; color: rgba(255,255,255,.65); }
-
-/* First viewing: the year so far */
-.premiere { background: #0e0916; }
-.pm-shot { position: absolute; inset: 0; overflow: hidden; }
-.pm-shot.pm-fade { animation: pl-fade 1s ease both; }
-.pm-photo { position: absolute; inset: 0; background: center/cover no-repeat; animation-duration: 6s; }
-.pm-dim { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(14,9,22,.88), rgba(14,9,22,.45) 60%, rgba(14,9,22,.3)); }
-.pm-month { position: absolute; left: 120px; top: 50%; transform: translateY(-50%); animation: fade-up-full .8s .15s var(--ease) both; }
-.pm-month h1 { margin: 0; font: 700 200px/200px Outfit, sans-serif; letter-spacing: -.02em; }
-.pm-month h1 span { font-size: 64px; color: #ff7ab8; letter-spacing: 0; }
-.pm-month p:last-child { margin: 18px 0 0; font: 500 40px/48px Outfit, sans-serif; color: rgba(255,255,255,.88); }
-.pm-scrim { position: absolute; left: 0; right: 0; bottom: 0; height: 480px; background: linear-gradient(rgba(14,9,22,0), rgba(14,9,22,.85)); pointer-events: none; }
-.pm-cap { position: absolute; left: 96px; bottom: 120px; z-index: 1; animation: fade-up-full .8s .3s var(--ease) both; }
-.pm-cap h2 { margin: 0 0 18px; font: 700 76px/84px Outfit, sans-serif; text-shadow: 0 2px 16px rgba(0,0,0,.5); }
-.pm-cap .tc-from { margin-top: 0; }
-.pm-arr { position: absolute; right: 96px; top: 64px; z-index: 2; min-width: 360px; padding: 16px 24px; border-radius: 22px; background: rgba(14,9,22,.6); border: 2px solid rgba(255,255,255,.14); font: 400 24px/30px Rubik, sans-serif; color: rgba(255,255,255,.8); }
-.pm-arr b { display: block; font: 600 32px/38px Outfit, sans-serif; color: #fff; }
-.pm-arr > i { display: block; height: 6px; margin-top: 10px; border-radius: 3px; background: rgba(255,255,255,.15); overflow: hidden; }
-.pm-arr > i i { display: block; height: 100%; background: linear-gradient(90deg, var(--pink-deep), var(--pink)); transition: width .3s; }
-.pm-line { position: absolute; left: 96px; right: 96px; bottom: 64px; z-index: 2; display: flex; gap: 10px; }
-.pm-line b { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.2); }
-.pm-line b.done { background: rgba(255,255,255,.7); } .pm-line b.on { background: var(--pink); }
-.pm-keys { position: absolute; right: 96px; bottom: 84px; z-index: 2; margin: 0; font: 400 22px/28px Rubik, sans-serif; color: rgba(255,255,255,.5); }
-.pm-paused { position: absolute; left: 50%; top: 64px; z-index: 2; transform: translateX(-50%); padding: 10px 28px; border-radius: 999px; background: rgba(14,9,22,.7); font: 500 28px/34px Outfit, sans-serif; opacity: 0; transition: opacity .3s; }
-.pm-paused.is-on { opacity: 1; }
-.pm-end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: radial-gradient(ellipse at center, #2a1638, #0e0916 70%); }
-.pm-end img { width: 160px; height: 160px; }
-.pm-end h1 { margin: 36px 0 0; font: 700 96px/104px Outfit, sans-serif; }
-.pm-end p { margin: 20px 0 0; width: 1100px; font: 400 36px/46px Rubik, sans-serif; color: rgba(255,255,255,.8); }
+/* First use on Home (2 Dec): the arriving bar beside Months · Years, and stories joining the line as they arrive */
+.tl-arr { display: flex; align-items: center; gap: 10px; margin-left: 20px; font: 500 24px/30px Outfit, sans-serif; color: rgba(255,255,255,.72); white-space: nowrap; transition: opacity .6s ease; }
+.tl-arr b { font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
+.tl-arr-bar { position: relative; display: block; width: 96px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.16); overflow: hidden; }
+.tl-arr-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, var(--pink-deep), var(--pink)); transition: width .4s ease; }
+.tl-arr-done { display: inline-flex; align-items: center; gap: 12px; color: #fff; animation: fade-up-full .5s var(--ease) both; }
+.tl-arr-tick { width: 26px; height: 26px; border-radius: 50%; background: var(--pink) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M6 12.5l4 4 8-9%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center/18px no-repeat; }
+.tl-arr.is-empty { opacity: 0; }
+.tl-story.is-arriving { animation: tl-arrive .8s var(--ease) both; }
+@keyframes tl-arrive { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
 
 /* ================= 30 Nov: For you — always on, four designs (Design options → For you) ================= */
 .fy-set { position: absolute; inset: 0; z-index: 3; pointer-events: none; transition: opacity .5s var(--ease); }
@@ -1009,6 +976,15 @@ body.panel-hidden .viewport { left: 0; }
 .tlhome .row-timeline .tl-thumb { transition: transform .2s var(--ease), box-shadow .2s, border-width .2s, opacity .3s ease; }
 .tlhome .row-timeline .tl-thumb:not(.is-cur):not(.is-focus) { opacity: .5; }
 
+/* 2 Dec: Playhead + Depth (Ed). Playhead's straight line, dots, month names and fixed playhead; the cards turn away, shrink
+   and fade with their distance from the playhead (set by the script as --ry, --sc, --op), and the strip fades into the dark at
+   both edges. Transforms and opacity only, so it stays smooth on a TV box. */
+.look-playdepth .tl-stories { gap: 64px; }
+.tlhome .row-timeline.look-playdepth .tl-thumb { transform: perspective(1000px) rotateY(var(--ry, 0deg)) scale(var(--sc, 1)); transition: transform .5s var(--ease), opacity .5s var(--ease), box-shadow .2s, border-width .2s; }
+.tlhome:not(.is-cinema) .row-timeline.look-playdepth .tl-thumb:not(.is-focus) { opacity: var(--op, 1); }
+.tlhome .row-timeline.look-playdepth .tl-thumb.is-focus { transform: scale(1.32) translateY(-8px); opacity: 1; }
+.look-playdepth .tl-tilt { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 24%, #000 76%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 24%, #000 76%, transparent 100%); }
+
 /* ================= 1 Dec: looks tidied (May) ================= */
 /* Months · Years beside Play the timeline: a small, quiet two-way switch, so Play stays the obvious one */
 .tlhome .tlbar .tl-seg { margin-left: 8px; padding: 4px; background: rgba(18,12,28,.55); }
@@ -1062,7 +1038,6 @@ body.panel-hidden .viewport { left: 0; }
 .live-pill b { font-weight: 400; color: rgba(255,255,255,.85); max-width: 640px; white-space: nowrap; overflow: hidden; transition: max-width .6s var(--ease), opacity .4s; }
 .live-pill.is-small b { max-width: 0; opacity: 0; margin-left: -12px; }
 /* First viewing: the "moments arriving" chip owns the top right, so Live sits under it */
-.scr.premiere ~ .live-pill { top: 176px; }
 
 /* ================= 1 Dec: Live chosen — This TV → Manage has its on/off switch ================= */
 .manage { display: flex; flex-direction: column; gap: 24px; }
@@ -1147,7 +1122,6 @@ body.panel-hidden .viewport { left: 0; }
   opacity: 0; translate: 80px 0; pointer-events: none; transition: opacity .4s ease, translate .6s var(--ease); }
 .lchat.is-open { opacity: 1; translate: 0 0; }
 #stage:has(.upnext) .lchat { opacity: 0; translate: 80px 0; } /* steps aside for an Up next card */
-.scr.premiere ~ .lchat { top: 256px; }
 .lc-head { display: flex; align-items: center; gap: 16px; padding: 22px 26px 18px; border-bottom: 2px solid rgba(255,255,255,.08); }
 .lc-head b { display: block; font: 600 28px/32px Outfit, sans-serif; }
 .lc-head span { display: block; margin-top: 2px; font: 400 21px/26px Rubik, sans-serif; color: rgba(255,255,255,.6); }
@@ -1190,7 +1164,6 @@ body.panel-hidden .viewport { left: 0; }
 /* 2 Dec (May): a taller chat that's easier to read — it grows with the conversation down to the bottom safe area (96 px
    above the edge, clear of the progress bar), then scrolls; a little wider so lines wrap less */
 .lchat { width: 640px; display: flex; flex-direction: column; max-height: calc(1080px - 132px - 96px); }
-.scr.premiere ~ .lchat { max-height: calc(1080px - 256px - 96px); }
 .lc-head, .lc-foot { flex: none; }
 .lc-list { flex: 1 1 auto; min-height: 0; max-height: none; gap: 18px; }
 
