@@ -1193,3 +1193,23 @@ body.panel-hidden .viewport { left: 0; }
 .scr.premiere ~ .lchat { max-height: calc(1080px - 256px - 96px); }
 .lc-head, .lc-foot { flex: none; }
 .lc-list { flex: 1 1 auto; min-height: 0; max-height: none; gap: 18px; }
+
+/* 2 Dec (May): the family chat's type was too big. One step smaller everywhere, still readable from the sofa
+   (messages 24 px, the smallest text 17 px), and a narrower panel so it covers less of the photo. */
+.lchat { width: 560px; border-radius: 30px; }
+.lc-head { gap: 14px; padding: 18px 22px 14px; }
+.lc-head b { font-size: 24px; line-height: 28px; }
+.lc-head span { font-size: 18px; line-height: 22px; }
+.lc-stack img { width: 40px; height: 40px; }
+.lc-stack img + img { margin-left: -12px; }
+.lc-list { gap: 14px; padding: 16px 22px 6px; }
+.lc-msg { gap: 12px; }
+.lc-av { width: 42px; height: 42px; }
+.lc-name { gap: 8px; margin-bottom: 4px; }
+.lc-name b { font-size: 19px; line-height: 24px; }
+.lc-time { font-size: 17px; line-height: 22px; }
+.lc-bubble { padding: 10px 16px; border-radius: 6px 20px 20px 20px; font-size: 24px; line-height: 32px; }
+.lc-msg.is-more .lc-bubble { border-radius: 20px; }
+.lc-react { min-width: 38px; height: 34px; font-size: 20px; line-height: 30px; bottom: -14px; }
+.lc-pick span { width: 56px; height: 56px; font-size: 30px; }
+.lc-foot { gap: 16px; padding: 12px 22px 14px; font-size: 18px; line-height: 22px; }
