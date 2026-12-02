@@ -2113,8 +2113,8 @@
   // 10 columns × 5 rows: numbers, Q–P, A–L and a hyphen, Shift · Z–M · apostrophe · Delete, then Space, Done and Skip, so
   // everything shares one width. Shift works like a phone: a capital comes by itself at the start and after a space,
   // hyphen or apostrophe (Mary-Anne, D'Arcy); pressing Shift locks capitals on (all capitals) until pressed again. The
-  // letters on the keys always show which you'll get. Above the keys, a suggestion (as Gboard and Samsung suggest words):
-  // the name the family gave this TV on the phone, one press to use it.
+  // letters on the keys always show which you'll get. 2 Dec (May): no name suggestion above the keys ("Is this you?"): the
+  // phone often doesn't know the person's name, so the person in front of the TV always types it.
   const KB_ROWS = ["1234567890", "QWERTYUIOP", "ASDFGHJKL-", "⇧ZXCVBNM'⌫"];
   const KB_ICON = {
     del: '<svg viewBox="0 0 32 24" aria-hidden="true"><path d="M10 2h18a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H10L2 12z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M15 8l8 8M23 8l-8 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
@@ -2151,8 +2151,7 @@
         // three groups with room between them (2 Dec, May): who and why · the name · the keys
         '<div class="fr-copy"><div class="fr-g"><p class="fr-eye">Connected by ' + PEOPLE[FIRST.by].name + '</p><div class="t-hero">Who’s watching?</div>' +
         '<p class="fr-sub">Type your first name, so your family knows whose TV this is.</p></div>' +
-        '<div class="fr-g"><div class="fr-field"><span id="frName"></span><i class="tw-caret"></i><span class="fr-suf" id="frSuf">’s TV</span><span class="fr-ph" id="frPh">Your first name</span></div>' +
-        '<div class="fr-sugg" id="frSugg"><span>Is this you?</span><span class="fr-chip" data-f data-act="sugg">' + esc(phoneName()) + "</span></div></div>" +
+        '<div class="fr-g"><div class="fr-field"><span id="frName"></span><i class="tw-caret"></i><span class="fr-suf" id="frSuf">’s TV</span><span class="fr-ph" id="frPh">Your first name</span></div></div>' +
         '<div class="fr-g">' + kbHtml() + '<p class="fr-hint">Skip, and your family can name this TV from their phone.</p></div></div></div>';
     },
     mount() { this.v = ""; this.caps = false; this.paint(); },
@@ -2160,8 +2159,6 @@
     paint() { $("#frName", stage).textContent = this.v; $("#frPh", stage).style.display = this.v ? "none" : ""; $("#frSuf", stage).style.display = this.v ? "" : "none"; // "Mia" + a faint "’s TV": what the family will see
       const tvName = (this.v.trim() || phoneName()) + "’s TV"; // the phone on the right follows along
       $$(".js-tv", stage).forEach((e) => { if (e.textContent !== tvName) { e.textContent = tvName; e.classList.remove("is-new"); void e.offsetWidth; e.classList.add("is-new"); } });
-      const pn = phoneName(), sg = $("#frSugg", stage); // the suggestion stays while what's typed could still be it
-      sg.classList.toggle("is-off", this.v.toLowerCase() === pn.toLowerCase() || !pn.toLowerCase().startsWith(this.v.toLowerCase()));
       const up = this.upper(); // the letters on the keys show what you'll get; Shift lights up when it's on (locked) or coming by itself
       $$(".kb-key[data-k]", stage).forEach((e) => { if (/[A-Z]/.test(e.dataset.k)) e.textContent = up ? e.dataset.k : e.dataset.k.toLowerCase(); });
       const sh = $("#kbShift", stage); sh.classList.toggle("is-on", this.caps); sh.classList.toggle("is-auto", !this.caps && up);
@@ -2176,7 +2173,6 @@
       if (a === "del") { this.v = this.v.slice(0, -1); this.paint(); }
       if (a === "space") this.typeChar(" ");
       if (a === "shift") { this.caps = !this.caps; this.paint(); }
-      if (a === "sugg") { this.v = phoneName(); this.paint(); setFocus($(".kb-done", stage)); } // one press, then Done is right there
       if (a === "done") this.finish(this.v);
       if (a === "skip") this.finish("");
     },

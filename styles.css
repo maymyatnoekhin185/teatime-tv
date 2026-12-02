@@ -1074,7 +1074,7 @@ body.panel-hidden .viewport { left: 0; }
 .live-ic.is-on { background: #ff3b5c; animation: live-dot 1.8s ease-out infinite; }
 .row-btn.is-switch:has(.is-on) .row-state { background: #fff; color: #1a1226; }
 
-/* ================= 1 Dec: Who's watching? keyboard (A–Z / QWERTY), icon keys, Done / Skip in the keyboard, a suggestion ================= */
+/* ================= 1 Dec: Who's watching? keyboard (A–Z / QWERTY), icon keys, Done / Skip in the keyboard, (2 Dec: the name suggestion removed) ================= */
 .kb-key { font-size: 34px; }
 .kb-icon svg { width: 40px; height: 28px; display: block; }
 .kb-done { background: var(--pink); border-color: transparent; font-size: 30px; box-shadow: 0 6px 12px rgba(246,58,144,.35); }
@@ -1084,11 +1084,6 @@ body.panel-hidden .viewport { left: 0; }
 .kb-qwerty .kb-key:nth-child(-n+10) { color: rgba(255,255,255,.78); } /* the number row a little quieter, as on a phone */
 .kb-key.is-focus { color: var(--bg) !important; }
 .kb-done.is-focus { color: var(--pink-deep) !important; }
-.fr-sugg { display: flex; align-items: center; gap: 16px; height: 56px; margin-bottom: 18px; font: 400 26px/30px Rubik, sans-serif; color: rgba(255,255,255,.7); transition: opacity .25s; }
-.fr-sugg.is-off { opacity: 0; visibility: hidden; pointer-events: none; }
-.fr-sugg.is-off .fr-chip { display: none; } /* out of reach for the remote too */
-.fr-chip { display: inline-flex; align-items: center; height: 56px; padding: 0 28px; border-radius: 28px; background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.22); font: 600 30px/34px Outfit, sans-serif; color: #fff; transition: transform .15s var(--ease), background .15s; }
-.fr-chip.is-focus { background: #fff; color: var(--bg); transform: scale(1.06); }
 
 /* ================= 2 Dec: Who's watching? — Sarah's phone instead of a photo ================= */
 /* A big phone, cropped by the bottom edge (only its top matters), so the name on it reads from the sofa */
@@ -1125,7 +1120,7 @@ body.panel-hidden .viewport { left: 0; }
 @keyframes np-name { 0% { color: #ff7ab8; text-shadow: 0 0 14px rgba(246,58,144,.9); } 100% { text-shadow: none; } }
 
 /* ================= 2 Dec: Who's watching? — three groups with room between them; Shift / Caps ================= */
-/* Group 1 who and why · group 2 the name (field + suggestion) · group 3 the keys (+ the Skip hint). A clear gap under the
+/* Group 1 who and why · group 2 the name field · group 3 the keys (+ the Skip hint). A clear gap under the
    TeaTime logo and between the groups; things inside a group sit close. Slightly smaller type and keys make the room. */
 .fr-copy { top: 172px; display: flex; flex-direction: column; gap: 52px; }
 .fr-copy .fr-eye { margin: 0 0 8px; font-size: 28px; line-height: 34px; }
@@ -1133,8 +1128,6 @@ body.panel-hidden .viewport { left: 0; }
 .fr-copy .fr-sub { margin: 12px 0 0; font-size: 30px; line-height: 38px; }
 .fr-copy .fr-field { height: 88px; margin: 0; font-size: 48px; }
 .fr-copy .fr-field .tw-caret { height: 50px; }
-.fr-copy .fr-sugg { height: 48px; margin: 14px 0 0; font-size: 24px; }
-.fr-copy .fr-chip { height: 48px; padding: 0 24px; font-size: 26px; }
 .fr-copy .kb-key { height: 60px; font-size: 30px; }
 .fr-copy .fr-hint { margin: 18px 0 0; font-size: 24px; line-height: 30px; }
 .kb-shift .kb-lockbar { opacity: 0; }
