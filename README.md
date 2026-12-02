@@ -23,7 +23,7 @@ Open the live link: the opening plays, then Home (a first visit starts as a conn
 
 **The options pill** (bottom right, under the TV) switches the sketches to compare. Each small button opens just that option above it:
 
-- **Timeline look:** Playhead + Depth (default since 2 Dec), Scrapbook, and the earlier Playhead carousel and Depth corridor to compare. Scrapbook plays itself as a photo diary on paper. For you: none on Playhead + Depth, stamps on Playhead and Depth, the orbit on Scrapbook.
+- **Timeline look:** Playhead + Depth (default since 2 Dec), Scrapbook, and the earlier Playhead carousel and Depth corridor to compare. Scrapbook plays itself as a photo diary on paper. For you is hidden on every look for now (2 Dec), to come back to later.
 - **Words** (first use): three wordings for the greeting and its button.
 - **How things play** (not an option any more): Play the timeline, a story or a memory plays as "prints on a table" (first photo, prints sliding in, a collage, a fade to the next). The hero playing by itself, the slideshow at rest and moments use our transitions (Push, Zoom, Doors, Iris, Blinds, Fade).
 - **When left alone** (a rule, not an option): after the timeline or a story, the family’s memory wall; after a memory, that memory’s own wall; after a moment someone uploaded, the slideshow (that moment first). The care TV always uses the slideshow.

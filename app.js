@@ -276,6 +276,7 @@
   // For you is always on (top right of the Home hero). 1 Dec: its design follows the timeline look (May's pairs) —
   // Playhead and Depth corridor → Stamps; Photo string and Scrapbook → Orbit.
   Object.defineProperty(TLV, "foryou", { enumerable: true, get: () => (TLV.look === "playdepth" ? "none" : TLV.look === "string" || TLV.look === "scrap" ? "orbit" : "stamps") }); // 2 Dec: none on Playhead + Depth (Ed: the corner stamps clutter it)
+  const FORYOU_ON = false; // 2 Dec (May): For you is hidden on every look for now, to come back to later. Its code stays; true brings it back as before.
   const PACE = () => (isCare() ? 1.5 : 1); // care TV (memory loss): everything plays 1.5× slower and captions type slower
   const AUTO = { last: 0, wait: 5000, lastStep: 0, cinema: false, timer: null }; // the timeline playing itself (Cinematic)
   const visibleMem = (id) => MEM[id] && !MEM[id].hidden && (!launch || !MEM[id].ai);
@@ -1008,7 +1009,7 @@
   const FY_STAMPS = [[1150, 200, -6], [1400, 250, 4], [1650, 186, -3]]; // left, top, tilt
   const FY_ORBIT = { cx: 1760, cy: 840, r: 600, ang: [145, 122, 99] }; // a circle mostly off-screen; the picks sit on its upper-left arc
   function forYouHtml() {
-    const picks = forYouPicks(); if (!picks.length || TLV.foryou === "none") return "";
+    const picks = forYouPicks(); if (!FORYOU_ON || !picks.length || TLV.foryou === "none") return "";
     const d = TLV.foryou;
     if (d === "stamps") return '<div class="fy-set fy-d-stamps">' + picks.map((p, i) => { const [l, t, ang] = FY_STAMPS[i], x = p.s;
         const label = p.kind === "new" ? "New" + (fyWho(p) ? DOT + fyWho(p) : "") : p.kind === "fav" ? HEART + " Favourite" : fyWord(p);
@@ -2648,9 +2649,9 @@
   const OPTS = [
     { key: "look", store: "tllook2", title: "Timeline look", items: [
       ["playdepth", "Playhead + Depth", "2 Dec, Ed's direction: Playhead's line and dots, with Depth's fade. The other stories turn away and fade towards the edges. No stamps in the corner.", "Playhead + Depth"],
-      ["scrap", "Scrapbook", "Bac's pick: prints on a table; plays itself as a photo diary · For you: orbit", "Scrapbook"],
-      ["playhead", "Playhead carousel (earlier)", "Earlier, to compare: the focused story stays in the middle · For you: stamps", "Playhead"],
-      ["depth", "Depth corridor (earlier)", "Earlier, to compare: older stories recede into the dark · For you: stamps", "Depth"]] },
+      ["scrap", "Scrapbook", "Bac's pick: prints on a table; plays itself as a photo diary", "Scrapbook"],
+      ["playhead", "Playhead carousel (earlier)", "Earlier, to compare: the focused story stays in the middle", "Playhead"],
+      ["depth", "Depth corridor (earlier)", "Earlier, to compare: older stories recede into the dark", "Depth"]] },
     { key: "fcopy", store: "fcopy", title: "First use: the words", to: "arriving", items: Object.entries(FCOPY).map(([k, v]) => [k, v.name, "“" + v.quote("128") + "” · button: " + v.cta, k.toUpperCase() + " · " + v.name]) },
   ];
   const optsEl = $("#opts"), optsPanel = $("#optsPanel");
