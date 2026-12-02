@@ -273,6 +273,7 @@
     c: { name: "Big screen", cta: "Watch what’s here", quote: (n, done) => "Ready to see your family on the big screen? " + n + " moments from the last 12 months " + (done ? "are here." : "are arriving now.") },
   };
   TLV.fcopy = pick("copy", "fcopy", "a", Object.keys(FCOPY));
+  TLV.arrpos = pick("arr", "arrpos", "top", ["top", "title"]); // where the arriving status sits (top bar, or above the title)
   // For you is always on (top right of the Home hero). 1 Dec: its design follows the timeline look (May's pairs) —
   // Playhead and Depth corridor → Stamps; Photo string and Scrapbook → Orbit.
   Object.defineProperty(TLV, "foryou", { enumerable: true, get: () => (TLV.look === "playdepth" ? "none" : TLV.look === "string" || TLV.look === "scrap" ? "orbit" : "stamps") }); // 2 Dec: none on Playhead + Depth (Ed: the corner stamps clutter it)
@@ -840,7 +841,7 @@
         const copy = $("#heroCopy", stage);
         const fill = () => {
           copy.classList.add("tl-copy");
-          copy.innerHTML = (!yr && cfg.greetCopy && cfg.greetCopy(it)) || (yr ? yearCopy(it.y, list) : storyCopy(s));
+          copy.innerHTML = (cfg.copyTop ? cfg.copyTop() : "") + ((!yr && cfg.greetCopy && cfg.greetCopy(it)) || (yr ? yearCopy(it.y, list) : storyCopy(s)));
           copy.classList.remove("is-swapping");
           const cap = $(".tw", copy);
           if (cap) this.twT = setTimeout(() => typeInto(cap, cap.dataset.text, 34), 750); // after the title and the quiet line have come in
@@ -1105,7 +1106,7 @@
       const play = r.items[0], seg = r.items.slice(1);
       return '<section class="row row-tlbar" data-row="' + ri + '"><div class="tlbar"><div class="tlbar-btns"><span' + at(play, 0, "btn is-play") + ">" + playIc + play.label + "</span>" +
         '<div class="seg tl-seg">' + seg.map((it, c) => "<span" + at(it, c + 1, "btn seg-btn" + (TLV.view === it.act ? " is-on" : "")) + ">" + it.label + "</span>").join("") + "</div>" +
-        (FIRST.t0 ? '<div class="tl-arr' + (arrHtml() ? "" : " is-empty") + '" id="tlArr">' + arrHtml() + "</div>" : "") + "</div></div></section>";
+        "</div></div></section>";
     }
     if (r.type === "chips") {
       return '<section class="row row-chips" data-row="' + ri + '"><div class="show-chips"><span class="show-lbl">Show</span>' +
@@ -1312,6 +1313,7 @@
   const TL_HOME = railScreen("home", { chip: true, home: true, tl: true, pin: (scr) => tlRowOf(scr), base: 554, rows: tlHomeRows, rowHtml: tlRowHtml, afterLayout: tlAfterLayout,
     land(scr, st) { const tr = tlRowOf(scr); if (tr < 0) return; st.row = tr; st.cols[tr] = scr.rows[tr].items.length - 1; // land on the newest story, at the right end of the line
       if (FIRST.greet) { st.row = 0; st.cols[0] = 0; } }, // first use: on the one button ("Watch while you wait"), so OK plays straight away
+    copyTop: () => (FIRST.t0 && TLV.arrpos === "title" && arrHtml() ? arrBox() : ""), // option: the arriving status above the title
     // First use: the newest story plays behind "Welcome, Lisa." until you move to another story (or leave Home)
     greetCopy(it) { if (!FIRST.greet) return null; if (FIRST.greetId == null) FIRST.greetId = it.id; if (it.id !== FIRST.greetId) { FIRST.greet = false; return null; } return greetHtml(); },
     idleHero: (scr) => { const tr = tlRowOf(scr); return tr < 0 ? null : scr.item(tr, Math.min(lstate("home").cols[tr] || 0, scr.rows[tr].items.length - 1)); },
@@ -1332,6 +1334,7 @@
       home.classList.add("tlk-" + TLV.look); // "tlk-" so it never clashes with the timeline parts (tl-line…)
       if (tlRowOf(scr) >= 0) home.insertAdjacentHTML("beforeend", forYouHtml()); // For you: on the Timeline page only
       if (TLV.look === "scrap") home.insertAdjacentHTML("beforeend", '<div class="scrapbook" id="scrapbook"></div>');
+      const chipEl = $("#chip", stage); if (FIRST.t0 && TLV.arrpos === "top" && chipEl) chipEl.insertAdjacentHTML("beforebegin", arrBox()); // first use: the arriving status in the top bar
       AUTO.last = performance.now(); AUTO.wait = 5000; AUTO.lastStep = performance.now(); setCinema(false); clearInterval(AUTO.timer); AUTO.timer = setInterval(() => autoTick(scr), 50);
       scr.arrCount = tlStories().length; scr.arrDone = !arriving(); clearInterval(scr.arrIv);
       if (FIRST.t0 && (!scr.arrDone || (FIRST.doneAt && performance.now() - FIRST.doneAt < 6000))) scr.arrIv = setInterval(() => arrivalTick(scr), 400);
@@ -2266,12 +2269,17 @@
       '<div class="tl-meta">' + avStack(who) + '<span class="sep">' + famName(fam) + (isCare() ? DOT + "and " + TV.community : "") + "</span></div>" +
       '<div class="hero-quote is-caption tw" data-text="' + esc(c.quote(FIRST.total, !arriving())) + '"></div>';
   }
-  // The arriving bar, beside Months · Years: "Still arriving  54 of 128 ▬▬▬", then "All 128 moments are here" for a few seconds, then gone
+  // The arriving status (2 Dec, May: not beside Months · Years; it goes away when done, so it belongs with the TV's own status).
+  // Default: a small pill in the top bar, beside "Lisa's TV", where a TV shows what the device itself is doing. It stays put on
+  // every story, never covers the photos, and is gone when everything is here. Option to compare: above the title, where the
+  // eye starts (review panel → Arriving). The pill: a ring filling up · "Still arriving" · "54 of 128"; then a tick and
+  // "All 128 moments are here" for 5 s, then it fades away. No toast: the progress lasts minutes, a toast would cover the photos.
+  const arrBox = () => '<div class="arr-st arr-' + TLV.arrpos + (arrHtml() ? "" : " is-empty") + '" id="tlArr">' + arrHtml() + "</div>";
   function arrHtml() {
     if (!FIRST.t0) return "";
     const n = arrived();
-    if (n >= FIRST.total) return FIRST.doneAt && (ARRIVE_AT != null || performance.now() - FIRST.doneAt < 5000) ? '<span class="tl-arr-done"><i class="tl-arr-tick"></i>All ' + FIRST.total + " moments are here</span>" : "";
-    return '<span>Still arriving</span><b>' + n + " of " + FIRST.total + '</b><i class="tl-arr-bar"><i style="width:' + ((n / FIRST.total) * 100).toFixed(1) + '%"></i></i>';
+    if (n >= FIRST.total) return FIRST.doneAt && (ARRIVE_AT != null || performance.now() - FIRST.doneAt < 5000) ? '<i class="arr-ring is-done"></i><span>All ' + FIRST.total + " moments are here</span>" : "";
+    return '<i class="arr-ring" style="--p:' + ((n / FIRST.total) * 100).toFixed(1) + '%"></i><span>Still arriving</span><b>' + n + " of " + FIRST.total + "</b>";
   }
   function arrivalTick(scr) {
     if (!FIRST.t0 || current !== "home" || screen !== scr) return;
@@ -2636,7 +2644,7 @@
   setInterval(() => $$("[data-clock]", stage).forEach((el) => (el.textContent = timeLabel(new Date()) + DOT + TV.name)), 10000);
 
   /* ================= Review panel ================= */
-  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.look !== "playdepth" ? "look=" + TLV.look : "", TLV.fcopy !== "a" ? "copy=" + TLV.fcopy : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
+  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.look !== "playdepth" ? "look=" + TLV.look : "", TLV.fcopy !== "a" ? "copy=" + TLV.fcopy : "", TLV.arrpos !== "top" ? "arr=" + TLV.arrpos : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
   // This TV: two side-by-side buttons, Home (Lisa's TV) and Care Home (Margaret's TV)
   const tvSeg = $("#tvkind");
   const showTv = () => $$("#tvkind [data-tv]").forEach((b) => { const on = b.dataset.tv === TV.kind; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); });
@@ -2660,6 +2668,9 @@
       ["scrap", "Scrapbook", "Bac's pick: prints on a table; plays itself as a photo diary", "Scrapbook"],
       ["playhead", "Playhead carousel (earlier)", "Earlier, to compare: the focused story stays in the middle", "Playhead"],
       ["depth", "Depth corridor (earlier)", "Earlier, to compare: older stories recede into the dark", "Depth"]] },
+    { key: "arrpos", store: "arrpos", title: "First use: where “Still arriving” sits", to: "arriving", items: [
+      ["top", "Top bar", "Recommended: a small pill beside Lisa’s TV, like a TV’s own status. Stays put on every story, never covers the photos; a tick when done, then it fades away.", "Top bar"],
+      ["title", "Above the title", "Where the eye starts on the greeting; it then sits above each story’s title until everything is here.", "Above title"]] },
     { key: "fcopy", store: "fcopy", title: "First use: the words", to: "arriving", items: Object.entries(FCOPY).map(([k, v]) => [k, v.name, "“" + v.quote("128") + "” · button: " + v.cta, k.toUpperCase() + " · " + v.name]) },
   ];
   const optsEl = $("#opts"), optsPanel = $("#optsPanel");
@@ -2673,7 +2684,7 @@
         g.items.map(([v, name, sub, short]) => '<button type="button" class="opts-chip" role="radio" title="' + esc(name + ": " + sub) + '" aria-checked="' + (TLV[g.key] === v) + '" data-opt="' + g.key + '" data-v="' + v + '">' + (short || name) + "</button>").join("") +
         '</div><p class="opts-desc">' + on[2] + "</p>"; }).join("");
     $("#optsNow").innerHTML = OPTS.map((g) => { const on = g.items.find(([v]) => v === TLV[g.key]) || g.items[0];
-      const label = g.key === "look" ? "Timeline look" : g.key === "fcopy" ? "Words: " + on[3] : on[3] || on[1]; // the first button names its group (the looks are less obvious than the rest)
+      const label = g.key === "look" ? "Timeline look" : g.key === "fcopy" ? "Words: " + on[3] : g.key === "arrpos" ? "Arriving: " + on[3] : on[3] || on[1]; // the first button names its group (the looks are less obvious than the rest)
       return '<button type="button" class="opts-pick" data-group="' + g.key + '" aria-pressed="' + (!optsPanel.hidden && optsOnly === g.key) + '" title="' + esc(g.title + ": " + on[1]) + '">' + label + "</button>"; }).join("");
   }
   const showOpts = (on, only = null) => { if (!optsEl) return; optsOnly = on ? only : null; optsPanel.hidden = !on; optsEl.classList.toggle("is-open", on); drawOpts(); };

@@ -900,13 +900,18 @@ body.bare .viewport { left: 0 !important; }
 .fr-hint { margin: 22px 0 0; font: 400 26px/32px Rubik, sans-serif; color: rgba(255,255,255,.6); }
 
 /* First use on Home (2 Dec): the arriving bar beside Months · Years, and stories joining the line as they arrive */
-.tl-arr { display: flex; align-items: center; gap: 10px; margin-left: 20px; font: 500 24px/30px Outfit, sans-serif; color: rgba(255,255,255,.72); white-space: nowrap; transition: opacity .6s ease; }
-.tl-arr b { font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
-.tl-arr-bar { position: relative; display: block; width: 96px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.16); overflow: hidden; }
-.tl-arr-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, var(--pink-deep), var(--pink)); transition: width .4s ease; }
-.tl-arr-done { display: inline-flex; align-items: center; gap: 12px; color: #fff; animation: fade-up-full .5s var(--ease) both; }
-.tl-arr-tick { width: 26px; height: 26px; border-radius: 50%; background: var(--pink) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M6 12.5l4 4 8-9%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center/18px no-repeat; }
-.tl-arr.is-empty { opacity: 0; }
+/* the arriving status: a ring that fills · "Still arriving" · "54 of 128"; done: a tick, then it fades away */
+.arr-st { display: flex; align-items: center; gap: 12px; white-space: nowrap; font: 500 26px/32px Outfit, sans-serif; color: rgba(255,255,255,.8); transition: opacity .6s ease; }
+.arr-st b { font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
+.arr-st.is-empty { opacity: 0; }
+.arr-ring { flex: none; width: 28px; height: 28px; border-radius: 50%; background: conic-gradient(var(--pink) var(--p, 0%), rgba(255,255,255,.2) 0);
+  -webkit-mask: radial-gradient(circle, transparent 8px, #000 9px); mask: radial-gradient(circle, transparent 8px, #000 9px); transition: background .4s; }
+.arr-ring.is-done { background: var(--pink) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M6 12.5l4 4 8-9%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center/16px no-repeat; -webkit-mask: none; mask: none; animation: fade-up-full .5s var(--ease) both; }
+/* Top bar (default): a glass pill snug against the profile chip */
+.topbar .arr-top { margin-left: auto; margin-right: 16px; height: 64px; padding: 0 26px 0 18px; border-radius: 32px; background: rgba(18,12,28,.55); border: 2px solid rgba(255,255,255,.12); backdrop-filter: blur(12px); }
+/* Above the title (to compare): a quiet line over the greeting or the story's title */
+.arr-title { margin-bottom: 18px; font-size: 26px; }
+.tlhome.is-cinema .arr-title { opacity: 0; }
 .tl-story.is-arriving { animation: tl-arrive .8s var(--ease) both; }
 @keyframes tl-arrive { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
 
