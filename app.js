@@ -1159,7 +1159,7 @@
     $$(".tl-month", stage).forEach((m) => m.classList.toggle("is-cur", m === month));
     if (TLV.look === "playhead" || TLV.look === "playdepth") { // cards shrink and fade the further they are from the playhead; the month's name sits huge behind
       if (TLV.look === "playhead") $$(".tl-thumb", tiles).forEach((t) => { const d = Math.min(3, Math.abs(+t.dataset.c - fc)); t.className = t.className.replace(/ ?pd\d/g, "") + " pd" + d; });
-      else playDepth(tiles, fc);
+      else playDepth(tiles, fc, el);
       const g = $("#tlGhost", stage), m = month && month.dataset.m;
       if (g && m && g.dataset.m !== m) { g.dataset.m = m; g.classList.remove("is-in"); void g.offsetWidth; g.textContent = /^\d{4}$/.test(m) ? m : MONTHS[+m.slice(5) - 1]; g.classList.add("is-in"); }
     }
@@ -1170,18 +1170,26 @@
     $$(".tl-thumb.is-cur", tiles).forEach((t) => t !== el && t.classList.remove("is-cur")); el.classList.add("is-cur"); // the others dim
     if (AUTO.cinema && TLV.look === "scrap") scrapShow(el.dataset.key.slice(3));
   }
-  // Playhead + Depth (2 Dec): the line stays straight and every story keeps its dot (so the line still tells the time); only the
-  // cards change. The further a card is from the playhead, the more it turns away towards the edge, shrinks and fades, like
-  // Depth's corridor, and the whole strip fades into the dark at both sides of the screen (a mask, in the CSS).
-  function playDepth(tiles, fc) {
+  // Playhead + Depth (2 Dec): Playhead's line, dots, month names and fixed playhead; Depth's corridor of cards above it.
+  // 2 Dec (May, after seeing it): the cards gather around the playhead the way Depth stacks them (close, overlapping as they
+  // recede) instead of each standing over its own dot, which left wide gaps; Depth's turn (64°), depth and fade; Depth's
+  // borders. The line underneath keeps every story's dot and the month names, so it still tells the time. The strip and the
+  // cards move on one timing, so nothing wobbles (Depth's lesson, 1 Dec).
+  function playDepth(tiles, fc, el) {
+    const fs = el.closest(".tl-story"), fx = fs.offsetLeft + fs.offsetWidth / 2; // where the focused card sits: on the playhead
+    const first = !tiles.dataset.pd; tiles.dataset.pd = "1";
     $$(".tl-thumb", tiles).forEach((t) => {
-      // 2 Dec (May: "see the depth effect obviously"): Depth corridor strength. The first neighbour already stands at 40°, then
-      // they turn further (to 64°, as in Depth) and sink back into the screen; the fade is steeper. Positions on the line stay.
-      const d = +t.dataset.c - fc, a = Math.min(4, Math.abs(d));
-      t.style.setProperty("--ry", (a ? -Math.sign(d) * [0, 40, 52, 60, 64][a] : 0) + "deg"); // left of the playhead: turned to face the middle; right: mirrored
-      t.style.setProperty("--tz", -[0, 120, 220, 300, 370][a] + "px");
-      t.style.setProperty("--op", String([1, 0.78, 0.5, 0.3, 0.16][a] * (Math.abs(d) > 4 ? 0.6 : 1)));
+      const st = t.closest(".tl-story"), home = st.offsetLeft + st.offsetWidth / 2; // where it would sit, over its dot
+      const d = +t.dataset.c - fc, a = Math.abs(d), s = Math.sign(d);
+      const x = a ? s * (210 + (a - 1) * 74) : 0; // Depth's spacing (235, then 82 a step), for this card size
+      t.style.setProperty("--dx", Math.round(fx + x - home) + "px");
+      t.style.setProperty("--tz", (a ? -200 - a * 170 : 0) + "px");
+      t.style.setProperty("--ry", (a ? -s * 64 : 0) + "deg"); // left of the playhead: turned to face the middle; right: mirrored
+      t.style.setProperty("--op", String(a > 9 ? 0 : Math.max(0.18, 1 - a * 0.09)));
+      t.style.zIndex = 50 - Math.min(a, 49); // nearer cards in front
+      if (first) t.style.transition = "none"; // the first layout lands without flying in
     });
+    if (first) requestAnimationFrame(() => requestAnimationFrame(() => $$(".tl-thumb", tiles).forEach((t) => (t.style.transition = ""))));
   }
   // Depth corridor: the focused story faces you, right of centre; older stories recede into the dark on the left, newer ones on the right.
   // 1 Dec (May: "not smooth"): the strip itself no longer scrolls — before, the strip slid one way while every card slid back
