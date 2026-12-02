@@ -273,7 +273,8 @@
     c: { name: "Big screen", cta: "Watch what’s here", quote: (n, done) => "Ready to see your family on the big screen? " + n + " moments from the last 12 months " + (done ? "are here." : "are arriving now.") },
   };
   TLV.fcopy = pick("copy", "fcopy", "a", Object.keys(FCOPY));
-  TLV.arrpos = pick("arr", "arrpos", "top", ["top", "title"]); // where the arriving status sits (top bar, or above the title)
+  // 3 Dec (May): the arriving status sits above the title (chosen over the top-bar pill; ?arr=top still shows the pill)
+  TLV.arrpos = q.get("arr") === "top" ? "top" : "title";
   // For you is always on (top right of the Home hero). 1 Dec: its design follows the timeline look (May's pairs) —
   // Playhead and Depth corridor → Stamps; Photo string and Scrapbook → Orbit.
   Object.defineProperty(TLV, "foryou", { enumerable: true, get: () => (TLV.look === "playdepth" ? "none" : TLV.look === "string" || TLV.look === "scrap" ? "orbit" : "stamps") }); // 2 Dec: none on Playhead + Depth (Ed: the corner stamps clutter it)
@@ -1182,7 +1183,7 @@
     $$(".tl-thumb", tiles).forEach((t) => {
       const st = t.closest(".tl-story"), home = st.offsetLeft + st.offsetWidth / 2; // where it would sit, over its dot
       const d = +t.dataset.c - fc, a = Math.abs(d), s = Math.sign(d);
-      const x = a ? s * (210 + (a - 1) * 74) : 0; // Depth's spacing (235, then 82 a step), for this card size
+      const x = a ? s * (250 + (a - 1) * 96) : 0; // Depth's spacing, opened up a little (3 Dec, May): 250 to the first neighbour, then 96 a step
       t.style.setProperty("--dx", Math.round(fx + x - home) + "px");
       t.style.setProperty("--tz", (a ? -200 - a * 170 : 0) + "px");
       t.style.setProperty("--ry", (a ? -s * 64 : 0) + "deg"); // left of the playhead: turned to face the middle; right: mirrored
@@ -2644,7 +2645,7 @@
   setInterval(() => $$("[data-clock]", stage).forEach((el) => (el.textContent = timeLabel(new Date()) + DOT + TV.name)), 10000);
 
   /* ================= Review panel ================= */
-  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.look !== "playdepth" ? "look=" + TLV.look : "", TLV.fcopy !== "a" ? "copy=" + TLV.fcopy : "", TLV.arrpos !== "top" ? "arr=" + TLV.arrpos : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
+  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.look !== "playdepth" ? "look=" + TLV.look : "", TLV.fcopy !== "a" ? "copy=" + TLV.fcopy : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
   // This TV: two side-by-side buttons, Home (Lisa's TV) and Care Home (Margaret's TV)
   const tvSeg = $("#tvkind");
   const showTv = () => $$("#tvkind [data-tv]").forEach((b) => { const on = b.dataset.tv === TV.kind; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); });
@@ -2668,9 +2669,6 @@
       ["scrap", "Scrapbook", "Bac's pick: prints on a table; plays itself as a photo diary", "Scrapbook"],
       ["playhead", "Playhead carousel (earlier)", "Earlier, to compare: the focused story stays in the middle", "Playhead"],
       ["depth", "Depth corridor (earlier)", "Earlier, to compare: older stories recede into the dark", "Depth"]] },
-    { key: "arrpos", store: "arrpos", title: "First use: where “Still arriving” sits", to: "arriving", items: [
-      ["top", "Top bar", "Recommended: a small pill beside Lisa’s TV, like a TV’s own status. Stays put on every story, never covers the photos; a tick when done, then it fades away.", "Top bar"],
-      ["title", "Above the title", "Where the eye starts on the greeting; it then sits above each story’s title until everything is here.", "Above title"]] },
     { key: "fcopy", store: "fcopy", title: "First use: the words", to: "arriving", items: Object.entries(FCOPY).map(([k, v]) => [k, v.name, "“" + v.quote("128") + "” · button: " + v.cta, k.toUpperCase() + " · " + v.name]) },
   ];
   const optsEl = $("#opts"), optsPanel = $("#optsPanel");
