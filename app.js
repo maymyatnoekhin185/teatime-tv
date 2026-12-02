@@ -1174,10 +1174,12 @@
   // Depth's corridor, and the whole strip fades into the dark at both sides of the screen (a mask, in the CSS).
   function playDepth(tiles, fc) {
     $$(".tl-thumb", tiles).forEach((t) => {
+      // 2 Dec (May: "see the depth effect obviously"): Depth corridor strength. The first neighbour already stands at 40°, then
+      // they turn further (to 64°, as in Depth) and sink back into the screen; the fade is steeper. Positions on the line stay.
       const d = +t.dataset.c - fc, a = Math.min(4, Math.abs(d));
-      t.style.setProperty("--ry", (-Math.sign(d) * a * 12) + "deg"); // left of the playhead: turned to face the middle; right: the same, mirrored
-      t.style.setProperty("--sc", (1 - a * 0.07).toFixed(2));
-      t.style.setProperty("--op", Math.max(0.14, 1 - Math.abs(d) * 0.2).toFixed(2));
+      t.style.setProperty("--ry", (a ? -Math.sign(d) * [0, 40, 52, 60, 64][a] : 0) + "deg"); // left of the playhead: turned to face the middle; right: mirrored
+      t.style.setProperty("--tz", -[0, 120, 220, 300, 370][a] + "px");
+      t.style.setProperty("--op", String([1, 0.78, 0.5, 0.3, 0.16][a] * (Math.abs(d) > 4 ? 0.6 : 1)));
     });
   }
   // Depth corridor: the focused story faces you, right of centre; older stories recede into the dark on the left, newer ones on the right.
