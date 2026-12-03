@@ -62,7 +62,7 @@
 <main>
   <div class="top"><img src="assets/logo-emblem.svg" alt=""><div><h1>Ed’s feedback, 2 Dec</h1>
     <p class="lede">What changed in the TV prototype after the standup. Every picture here is the live prototype, held at one moment. All of it is a direction to explore, not final.</p></div></div>
-  <nav class="toc" aria-label="On this page"><a href="#opening">1 · Opening</a><a href="#flow">2 · First-use flow</a><a href="#arriving">3 · Home while moments arrive</a><a href="#words">4 · The words</a><a href="#timeline">5 · Timeline</a><a href="#open">Still open</a><a href="index.html">Open the prototype</a></nav>
+  <nav class="toc" aria-label="On this page"><a href="#opening">1 · Opening</a><a href="#flow">2 · First-use flow</a><a href="#arriving">3 · Home while moments arrive</a><a href="#words">4 · The words</a><a href="#timeline">5 · Timeline</a><a href="#play">6 · How a story plays</a><a href="#below">7 · More below</a><a href="#open">Still open</a><a href="index.html">Open the prototype</a></nav>
 
   <section id="opening">
     <h2>1 · The opening <span class="tag">Ed’s direction to explore</span></h2>
@@ -134,6 +134,46 @@
       <figure class="frame"><div class="tv"><iframe loading="lazy" title="Depth (earlier)" src="index.html?bare&still&look=depth#home"></iframe></div><figcaption><b>Depth (earlier)</b>The corridor that fades into the dark; no line.</figcaption></figure>
     </div>
     <p class="sub" style="margin-top:14px">Scrapbook (Bac’s pick) is still in the prototype’s Timeline look options, so the group can compare at the follow-up.</p>
+  </section>
+
+  <section id="play">
+    <h2>6 · How a story plays <span class="tag">3 Dec, to show Ed</span></h2>
+    <p class="sub">Ed: keep things big, always premium; prints on a table left the photos small with wasted space. Peter: each photo comes in big, then zooms out into the collage, and every story is a script the AI writes from a set of scenes we design. The deck’s slide 8 adds: portraits pair up; a slide means the same story, a fade a new one.</p>
+    <div class="flow"><span>Title · 3 s</span><i>→</i><span class="new">Photo full screen · 6 s</span><i>→</i><span class="new">Into its place in the collage · 1 s</span><i>→</i><span>Next photo (portraits in twos and threes)</span><i>→</i><span>…</span><i>→</i><span class="new">The whole collage holds · 4.5 s</span><i>→</i><span>Fade to the next story</span></div>
+    <div class="grid two" style="margin-top:22px">
+      <figure class="frame"><div class="tv"><iframe loading="lazy" title="A story playing: full screen, then into the collage" src="index.html?bare#story/tl-xmas"></iframe></div><figcaption><b>Full screen, then into the collage (new default)</b>Christmas at Mum’s, playing live. Under the sender’s name: when the photo was taken, in that place’s local time; nothing if the photo doesn’t say.</figcaption></figure>
+      <figure class="frame"><div class="tv"><iframe loading="lazy" title="A story playing as prints on a table" src="index.html?bare&play=prints#story/tl-xmas"></iframe></div><figcaption><b>Prints on a table (earlier, to compare)</b>Kept as one more style the script can use. Switch in the prototype with the “Story” button under the TV.</figcaption></figure>
+    </div>
+    <p class="label" style="margin-top:26px">The scenes the AI can choose from (our part of Peter’s script)</p>
+    <ul class="points">
+      <li><b>Title</b>: when, where and who, over the first photo.</li>
+      <li><b>Full</b>: one photo or video full screen with a slow drift; or two or three portraits side by side, still full screen.</li>
+      <li><b>Into the collage</b>: when a full scene ends, its photos shrink into their own places in the collage. Places are fixed from the start, so nothing reshuffles.</li>
+      <li><b>Collage hold</b>: every photo in one layout that fills the screen (like the memory wall), with the story’s title. Nine photos at most.</li>
+      <li><b>Prints</b>: the earlier style, for a playful story. <b>Month card</b>: between months in Play the timeline.</li>
+    </ul>
+    <p class="label" style="margin-top:26px">What a script looks like (in the deck’s format, slide 9)</p>
+    <div class="words" style="margin:12px 0 0;font-family:ui-monospace,Consolas,monospace;font-size:13px;white-space:pre;overflow:auto">"title": "Christmas at Mum’s",
+"scenes": [
+  { "title": "25 December", "at": 0, "secs": 3 },
+  { "full": [1], "at": 3, "secs": 6, "move": "push-in", "into": [0] },
+  { "full": [2, 3], "at": 10, "secs": 7, "into": [1, 2] },
+  { "full": [4], "at": 18, "secs": 6, "into": [3] },
+  { "video": 7, "at": 25, "trim": [12, 20], "into": [4] },
+  { "collage": [1, 2, 3, 4, 7, 5], "layout": "wall-6", "at": 34, "secs": 4.5 }
+],
+"end": "fade"</div>
+    <p class="label" style="margin-top:26px">Suggested changes to the Stories deck</p>
+    <ul class="points">
+      <li><b>Slide 8</b>, the third card: “Related photos · land like prints” → “Each photo · full screen, then into its place in the collage”. The collage card: “All in one layout that fills the screen · holds 4–5 s”. Keep “portraits pair up” and “a slide is the same story, a fade a new one”.</li>
+      <li><b>Slide 9</b>, the script: the <code>"prints"</code> scene becomes <code>"full"</code> with <code>"into"</code> (as above), and the collage names its layout. Add: “The scenes the AI chooses from are designed by us: full, pair or trio, into the collage, video, collage hold, prints.”</li>
+    </ul>
+  </section>
+
+  <section id="below">
+    <h2>7 · A sign there is more below the timeline <span class="tag">Ed, 3 Dec</span></h2>
+    <p class="sub">When you land on the timeline it wasn’t obvious anything was underneath. Now the Show chips peek up at the bottom edge: what Down goes to is already in view, dimmed until you move to it, led by a small down arrow that bobs twice when Home opens.</p>
+    <figure class="frame"><div class="tv"><iframe loading="lazy" title="Timeline Home with the chips peeking at the bottom" src="index.html?bare&still#home"></iframe></div><figcaption><b>The chips at the bottom edge, with the arrow</b>Down lights them up and the rails slide in; the arrow goes.</figcaption></figure>
   </section>
 
   <section id="open">

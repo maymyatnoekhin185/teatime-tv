@@ -273,6 +273,9 @@
   const FIRST_WORDS = { cta: "Watch while you wait", quote: (n) => "You’ve got " + n + " family moments from the last 12 months." };
   // 3 Dec (May): the arriving status sits above the title (chosen over the top-bar pill; ?arr=top still shows the pill)
   TLV.arrpos = q.get("arr") === "top" ? "top" : "title";
+  // 3 Dec (Ed, Peter): how a story plays. "into": each photo comes in full screen, then zooms out into its place in a collage
+  // that fills the screen; the whole collage holds at the end. "prints": the earlier prints on a table, kept to compare.
+  TLV.play = pick("play", "tlplay", "into", ["into", "prints"]);
   // For you is always on (top right of the Home hero). 1 Dec: its design follows the timeline look (May's pairs) —
   // Playhead and Depth corridor → Stamps; Photo string and Scrapbook → Orbit.
   Object.defineProperty(TLV, "foryou", { enumerable: true, get: () => (TLV.look === "playdepth" ? "none" : TLV.look === "string" || TLV.look === "scrap" ? "orbit" : "stamps") }); // 2 Dec: none on Playhead + Depth (Ed: the corner stamps clutter it)
@@ -1111,7 +1114,9 @@
         "</div></div></section>";
     }
     if (r.type === "chips") {
-      return '<section class="row row-chips" data-row="' + ri + '"><div class="show-chips"><span class="show-lbl">Show</span>' +
+      // 3 Dec (Ed): make it obvious there is more below the timeline. The chips peek up from the bottom edge (what Down goes to),
+      // led by a small arrow that bobs twice when Home opens; it goes once you are on the rails.
+      return '<section class="row row-chips" data-row="' + ri + '"><div class="show-chips"><span class="show-more" aria-hidden="true"></span><span class="show-lbl">Show</span>' +
         r.items.map((it, c) => "<span" + at(it, c, "show-chip" + (TLV.filter === it.f ? " is-on" : "")) + ">" + it.label + "</span>").join("") + "</div></section>";
     }
     if (r.type !== "timeline") return null;
@@ -1731,7 +1736,7 @@
     mount(arg) {
       if (!MEM[arg]) return go("home"); PL.id = arg; if (!PL.queue.includes(arg)) { PL.queue = newestMems(); PL.from = { route: "home", key: "home" }; } PL.phase = "title";
       PL.i = 0; PL.t = 0; PL.paused = false; PL.elapsed = 0;
-      PL.shots = memShots(this.photos());
+      PL.shots = TLV.play === "prints" ? memShots(this.photos()) : intoShots(this.photos().map((id, p) => ({ type: "photo", src: phSrc(id), o: PH[id].o || "l", p })));
       this.build();
       let last = performance.now();
       this.tick = setInterval(() => { // real elapsed time, so slow TV hardware keeps the same pace
@@ -1749,7 +1754,7 @@
       if (PL.t >= 1) this.step(1, true); else this.progress();
     },
     count() { return PL.shots.length; },
-    shotSecs() { const k = PL.shots[PL.i].kind; return ({ hero: 5, print: 3.8, collage: 3.5 }[k] || SECS) * PACE(); },
+    shotSecs() { const sh = PL.shots[PL.i], k = sh.kind; return ({ hero: 5, print: 3.8, collage: 3.5, full: sh.items && sh.items.length > 1 ? 6 : 5, board: 4.5 }[k] || SECS) * PACE(); },
     photoAt() { return PL.shots[PL.i].p; }, // which photo the chip and caption talk about
     // Whole player redraw (on start, after the title card, on the next memory).
     build() {
@@ -1776,12 +1781,12 @@
     show(first) {
       const photos = this.photos(), at = this.photoAt();
       if (!$("#plPhotos", stage)) return;
-      drawShot({ shots: PL.shots, pi: PL.i, dir: PL.dir, paused: PL.paused }, first, () => this.step(1, true));
+      drawShot({ shots: PL.shots, pi: PL.i, dir: PL.dir, paused: PL.paused, title: MEM[PL.id].title }, first, () => this.step(1, true));
       this.chrome(photos, at, PH[photos[at]]);
     },
     // The chip, the segments and the caption for the photo on screen
     chrome(photos, at, ph) {
-      const m = MEM[PL.id], ch = chapterOf(m, at), collage = PL.shots[PL.i].kind === "collage";
+      const m = MEM[PL.id], ch = chapterOf(m, at), collage = PL.shots[PL.i].kind === "collage" || PL.shots[PL.i].kind === "board";
       $("#storyChip", stage).innerHTML = '<b>' + m.label + '</b><span class="sep">' +
         (collage ? photos.length + " photos" : ch ? ch.label + DOT + ch.pos + " of " + ch.n + " this month" : "Photo " + (at + 1) + " of " + photos.length) + "</span>";
       const segN = ch ? ch.months.length : Math.min(photos.length, 12);
@@ -1866,6 +1871,94 @@
     if (items.length > 1) shots.push({ kind: "collage", items: items.slice(0, 6) });
     return shots;
   }
+  // 3 Dec: how a story plays is a SCRIPT (Peter, and the Stories deck, slides 8–9): a list of scenes the TV draws in order. In
+  // the real app the AI writes each story's script from what is in the photos (the order, which scenes, the pace); the TV only
+  // follows it. The scenes it can choose from:
+  //   title  · when, where and who, over the first photo (3 s)
+  //   full   · one photo or video full screen with a slow drift; or two or three PORTRAITS side by side, still full screen
+  //            (slide 8: portraits pair up). When it ends, its photos zoom out into their places in the collage (Ed, 3 Dec).
+  //   board  · the collage: every photo in a layout that fills the screen (mixed sizes, like the memory wall), each in a place
+  //            fixed from the start, so nothing reshuffles; it holds at the end with the story's title. Nine photos at most.
+  //   hero / print / collage · the earlier prints on a table (the "Prints" option), one more style the script can use.
+  // A slide means the same story; a fade means a new one.
+  const isPortrait = (x) => x.type === "photo" && ratioOf(x) < 0.95;
+  function intoShots(items) {
+    const shots = [], slotted = items.slice(0, 9); let run = [];
+    const scene = (its) => shots.push({ kind: "full", items: its, slots: its.map((x) => slotted.indexOf(x)), p: its[0].p });
+    const flush = () => { while (run.length) { const k = run.length === 4 ? 2 : Math.min(3, run.length); scene(run.splice(0, k)); } };
+    items.forEach((x) => { if (isPortrait(x)) run.push(x); else { flush(); scene([x]); } });
+    flush();
+    if (items.length > 1) shots.push({ kind: "board", items: slotted, p: items.length - 1 });
+    return shots;
+  }
+  const storyScript = (items) => (TLV.play === "prints" ? shotsOf(items) : intoShots(items));
+  // The collage's places, in a 12 × 6 grid (the first, biggest place gets the story's first photo)
+  const BOARD = {
+    1: [[0, 0, 12, 6]], 2: [[0, 0, 6, 6], [6, 0, 6, 6]], 3: [[0, 0, 7, 6], [7, 0, 5, 3], [7, 3, 5, 3]],
+    4: [[0, 0, 6, 6], [6, 0, 6, 3], [6, 3, 3, 3], [9, 3, 3, 3]], 5: [[0, 0, 6, 6], [6, 0, 3, 3], [9, 0, 3, 3], [6, 3, 3, 3], [9, 3, 3, 3]],
+    6: [[0, 0, 6, 4], [6, 0, 3, 4], [9, 0, 3, 4], [0, 4, 4, 2], [4, 4, 4, 2], [8, 4, 4, 2]],
+    7: [[0, 0, 5, 4], [5, 0, 4, 4], [9, 0, 3, 2], [9, 2, 3, 2], [0, 4, 4, 2], [4, 4, 4, 2], [8, 4, 4, 2]],
+    8: [[0, 0, 6, 3], [6, 0, 3, 3], [9, 0, 3, 3], [0, 3, 3, 3], [3, 3, 3, 3], [6, 3, 2, 3], [8, 3, 2, 3], [10, 3, 2, 3]],
+    9: [[0, 0, 4, 2], [4, 0, 4, 2], [8, 0, 4, 2], [0, 2, 4, 2], [4, 2, 4, 2], [8, 2, 4, 2], [0, 4, 4, 2], [4, 4, 4, 2], [8, 4, 4, 2]],
+  };
+  function boardRects(n) {
+    const gap = 10, cw = (1920 + gap) / 12, ch = (1080 + gap) / 6;
+    return (BOARD[Math.min(9, n)] || []).map(([x, y, w, h]) => ({ x: Math.round(x * cw), y: Math.round(y * ch), w: Math.round(w * cw - gap), h: Math.round(h * ch - gap) }));
+  }
+  // Full screen, then into the collage. st = { shots, pi, dir, paused, title }; onVideoEnd moves on when a clip ends.
+  function drawInto(st, first, onVideoEnd) {
+    const wrap = $("#plPhotos", stage), sh = st.shots[st.pi], back = !first && st.dir < 0;
+    const tok = String(+(wrap.dataset.tok || 0) + 1); wrap.dataset.tok = tok; // a photo that comes in late (after a skip) checks it is still the current one
+    const last = st.shots[st.shots.length - 1], board = last.kind === "board" ? last : null, rects = board ? boardRects(board.items.length) : [];
+    $$("video", wrap).forEach((v) => v.pause());
+    let b = $(".cg-board", wrap);
+    if (!b) {
+      b = document.createElement("div"); b.className = "cg-board";
+      b.innerHTML = (board ? board.items.map((x, k) => { const r = rects[k]; return '<i style="left:' + r.x + "px;top:" + r.y + "px;width:" + r.w + "px;height:" + r.h + "px;background-image:url(" + stillOf(x) + ')"></i>'; }).join("") : "") +
+        '<div class="cg-title"><b>' + esc(st.title || "") + "</b></div>";
+      wrap.appendChild(b);
+    }
+    const fulls = $$(".cg-full", wrap); fulls.slice(0, -1).forEach((e) => e.remove()); // only the newest full photo zooms out
+    const tiles = $$("i", b), old = fulls[fulls.length - 1], prev = st.shots[st.pi - 1], zoom = old && !back && !first && prev && prev.kind === "full";
+    const done = new Set(); st.shots.slice(0, st.pi).forEach((x) => (x.slots || []).forEach((k) => k >= 0 && done.add(k)));
+    tiles.forEach((t, k) => { t.style.transition = "none"; t.style.transform = ""; t.classList.toggle("is-in", done.has(k) && !(zoom && prev.slots.includes(k))); });
+    requestAnimationFrame(() => tiles.forEach((t) => (t.style.transition = "")));
+    if (zoom) { // the photo(s) just shown shrink from full screen into their places
+      const m = prev.slots.length;
+      prev.slots.forEach((k, i) => {
+        const t = tiles[k], r = rects[k]; if (!t || k < 0) return;
+        const colW = 1920 / m, s = Math.max(colW / r.w, 1080 / r.h);
+        t.style.transition = "none"; t.style.zIndex = 5;
+        t.style.transform = "translate(" + Math.round(colW * i + colW / 2 - (r.x + r.w / 2)) + "px," + Math.round(540 - (r.y + r.h / 2)) + "px) scale(" + s.toFixed(3) + ")";
+        t.classList.add("is-in"); void t.offsetWidth;
+        t.style.transition = ""; t.style.transform = ""; setTimeout(() => (t.style.zIndex = ""), 1000);
+      });
+      old.classList.add("cg-out"); setTimeout(() => old.remove(), 450);
+    } else if (old) old.remove();
+    b.classList.toggle("is-all", sh.kind === "board");
+    const pl = $("#player", stage); if (pl) pl.classList.toggle("is-board", sh.kind === "board"); // the collage holds clean, with its title
+    if (sh.kind === "board") { tiles.forEach((t) => t.classList.add("is-in")); return; }
+    const d = document.createElement("div");
+    d.className = "pl-page cg-full is-front" + (first || back ? " is-in" : "") + (st.paused ? " is-paused" : "");
+    d.innerHTML = pageHtml({ items: sh.items }, { alt: st.pi % 2, centred: true });
+    const enter = () => {
+      if (!wrap.isConnected || wrap.dataset.tok !== tok) return;
+      wrap.appendChild(d); void d.offsetWidth; d.classList.add("is-in");
+      const v = $("video", d);
+      if (v) { v.addEventListener("ended", () => { if (d.isConnected) onVideoEnd(); }); if (!st.paused) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } }
+    };
+    if (zoom) setTimeout(enter, 700); else enter(); // the next photo comes in once the last one has settled into the collage
+  }
+  // When each photo was taken (3 Dec, Ed): the date and time from the photo itself, in the local time of the place it was taken,
+  // never the upload date. A photo without that information (saved from a message, a scan) shows nothing.
+  // The prototype has no real camera data, so it makes a plausible time from the story's day and time of day.
+  const NO_TAKEN = /drawing/; // a scanned drawing has no camera date
+  function takenLabel(s, it) {
+    if (!s || !it || NO_TAKEN.test(it.src || "")) return "";
+    const idx = storyItems(s).findIndex((x) => x.src === it.src), start = { Morning: 9 * 60 + 12, Afternoon: 14 * 60 + 5, Evening: 18 * 60 + 20 }[s.tod] || 11 * 60 + 30;
+    const mins = start + Math.max(0, idx) * 7, h = Math.floor(mins / 60) % 24, mm = mins % 60;
+    return "Taken " + storyDate(s, s.m.slice(0, 4) !== thisYear) + ", " + ((h + 11) % 12 + 1) + ":" + pad2(mm) + " " + (h < 12 ? "am" : "pm");
+  }
   const PRINT_SPOT = [[1120, 470, -4], [1010, 490, 3], [1190, 450, -2], [1060, 500, 5], [1150, 480, -3], [1000, 460, 2]]; // centre x, y, turn
   const stillOf = (x) => (x.type === "video" ? x.poster : x.src);
   function printHtml(it, k) {
@@ -1891,17 +1984,18 @@
     story() { return TLmap[SP.list[SP.si]]; },
     load() {
       const s = this.story(), prev = SP.si > 0 ? TLmap[SP.list[SP.si - 1]] : null;
-      SP.pages = pagesOf(storyItems(s)); SP.shots = shotsOf(storyItems(s)); SP.pi = 0; SP.t = 0; SP.elapsed = 0; SP.capCi = -1;
+      SP.pages = pagesOf(storyItems(s)); SP.shots = storyScript(storyItems(s)); SP.pi = 0; SP.t = 0; SP.elapsed = 0; SP.capCi = -1;
       SP.phase = SP.mode === "all" && (!prev || prev.m !== s.m) ? "month" : "title";
       lstate(SP.from.key).focusId = "st:" + s.id; // Back lands on the story you got to
       markWatched(s.id); // For you: a watched story leaves the list
       this.build();
     },
     count() { return SP.shots.length; },
-    pageSecs() { // the first photo 7 s, a print 4.5 s (a portrait 5 s), the collage 3.5 s; a new caption stays long enough to type and read
-      const sh = SP.shots[SP.pi], base = { hero: 7, print: sh.it && sh.it.o === "p" ? 5 : 4.5, collage: 3.5, video: 8 }[sh.kind];
-      if (sh.kind === "collage" || !SP.newCap) return base * PACE();
-      const cap = tlParts(this.story())[sh.it.ci].cap; return Math.max(base, cap.length / 34 + readSecs(cap) * 0.6) * PACE();
+    pageSecs() { // prints: the first photo 7 s, a print 4.5 s (a portrait 5 s), the collage 3.5 s · into the collage: a photo 6 s (two or three side by side 7 s), the collage holds 4.5 s · a new caption stays long enough to type and read
+      const sh = SP.shots[SP.pi], one = sh.it || sh.items[0];
+      const base = { hero: 7, print: one && one.o === "p" ? 5 : 4.5, collage: 3.5, video: 8, full: sh.items && sh.items.length > 1 ? 7 : 6, board: 4.5 }[sh.kind];
+      if (sh.kind === "collage" || sh.kind === "board" || !SP.newCap) return base * PACE();
+      const cap = tlParts(this.story())[one.ci].cap; return Math.max(base, cap.length / 34 + readSecs(cap) * 0.6) * PACE();
     },
     advance(dt) {
       SP.elapsed += dt;
@@ -1913,7 +2007,7 @@
       SP.t += dt / this.pageSecs();
       if (SP.t >= 1) this.step(1, true); else this.progress();
     },
-    startPlay() { SP.phase = "play"; SP.elapsed = 0; SP.pages = pagesOf(storyItems(this.story())); SP.shots = shotsOf(storyItems(this.story())); SP.pi = Math.min(SP.pi, this.count() - 1); this.build(); },
+    startPlay() { SP.phase = "play"; SP.elapsed = 0; SP.pages = pagesOf(storyItems(this.story())); SP.shots = storyScript(storyItems(this.story())); SP.pi = Math.min(SP.pi, this.count() - 1); this.build(); },
     build() {
       const p = $("#player", stage); if (!p) return;
       const s = this.story(), from = storyFrom(s), care = s.fam === "community";
@@ -1948,17 +2042,19 @@
     },
     show(first) {
       const s = this.story(), wrap = $("#plPhotos", stage); if (!wrap) return;
-      const sh = SP.shots[SP.pi], collage = sh.kind === "collage";
-      const pg = { items: collage ? sh.items : [sh.it] };
+      const sh = SP.shots[SP.pi], collage = sh.kind === "collage" || sh.kind === "board";
+      const pg = { items: sh.items || [sh.it] };
       this.showShot(first);
       this.who(s, pg, collage);
     },
     // Prints on a table: one shot at a time (see shotsOf / drawShot)
-    showShot(first) { drawShot({ shots: SP.shots, pi: SP.pi, dir: SP.dir, paused: SP.paused }, first, () => this.step(1, true)); },
+    showShot(first) { drawShot({ shots: SP.shots, pi: SP.pi, dir: SP.dir, paused: SP.paused, title: storyTitle(this.story()) }, first, () => this.step(1, true)); },
   };
   // Prints on a table, shared by a story and a memory: st = { shots, pi, dir, paused }; onVideoEnd moves on when a clip ends.
   function drawShot(st, first, onVideoEnd) {
       const SP = st; // (same names as the story player used)
+      if (SP.shots[SP.pi].kind === "full" || SP.shots[SP.pi].kind === "board") return drawInto(st, first, onVideoEnd);
+      $$(".cg-board, .cg-full", $("#plPhotos", stage)).forEach((e) => e.remove()); // switching style: clear the collage
       const sh = SP.shots[SP.pi], wrap = $("#plPhotos", stage), back = !first && SP.dir < 0;
       $$("video", wrap).forEach((v) => v.pause());
       const old = $(".pl-page.is-front", wrap);
@@ -2019,7 +2115,7 @@
     who(s, pg, collage) {
       const by = [...new Set(pg.items.map((x) => x.by))], part = tlParts(s)[pg.items[0].ci], care = s.fam === "community";
       $("#spFrom", stage).innerHTML = (care ? '<img src="' + A("avatar-community.svg") + '" alt="">' : by.length > 1 ? avStack(by) : '<img src="' + avatarOf(by[0]) + '" alt="">') +
-        '<div><div class="t-title">' + (care ? TV.community : names(by)) + '</div><div class="meta t-body">' + storyTitle(s) + DOT + (collage ? countLabel({ items: storyItems(s) }) : pg.items.length > 1 ? pg.items.length + " photos" : pg.items[0].type === "video" ? "Video" : "Photo") + "</div></div>";
+        '<div><div class="t-title">' + (care ? TV.community : names(by)) + '</div><div class="meta t-body">' + storyTitle(s) + DOT + (collage ? countLabel({ items: storyItems(s) }) : takenLabel(s, pg.items[0]) || (pg.items.length > 1 ? pg.items.length + " photos" : pg.items[0].type === "video" ? "Video" : "Photo")) + "</div></div>";
       SP.newCap = !collage && pg.items[0].ci !== SP.capCi;
       if (SP.newCap) { SP.capCi = pg.items[0].ci; typeInto($("#spCap", stage), part.cap, 30 / PACE()); this.wake(Math.max(4000, (readSecs(part.cap) * 1000 + (part.cap.length / 30) * 1000) * PACE())); }
       $("#storyChip", stage).innerHTML = "<b>" + (SP.mode === "all" ? "Family timeline" : storyFrom(s).length > 1 ? "Shared story" : "Story") + '</b><span class="sep">' +
@@ -2646,7 +2742,7 @@
   setInterval(() => $$("[data-clock]", stage).forEach((el) => (el.textContent = timeLabel(new Date()) + DOT + TV.name)), 10000);
 
   /* ================= Review panel ================= */
-  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.look !== "playdepth" ? "look=" + TLV.look : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
+  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.look !== "playdepth" ? "look=" + TLV.look : "", TLV.play !== "into" ? "play=" + TLV.play : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
   // This TV: two side-by-side buttons, Home (Lisa's TV) and Care Home (Margaret's TV)
   const tvSeg = $("#tvkind");
   const showTv = () => $$("#tvkind [data-tv]").forEach((b) => { const on = b.dataset.tv === TV.kind; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); });
@@ -2665,6 +2761,9 @@
   // 30 Nov: each group is a row of small buttons (short names); the picked one's description sits under them.
   // Items: [value, full name (for the pill), description, short button name].
   const OPTS = [
+    { key: "play", store: "tlplay", title: "How a story plays", to: "story/tl-xmas", items: [
+      ["into", "Full screen, then into the collage", "3 Dec, Ed and Peter: each photo comes in full screen (portraits two or three side by side), then zooms out into its place in a collage that fills the screen; the whole collage holds at the end.", "Into the collage"],
+      ["prints", "Prints on a table (earlier)", "Each next photo lands as a print over the last, smaller, with a collage at the end. Kept to compare (Ed: too small, wasted space).", "Prints"]] },
     { key: "look", store: "tllook2", title: "Timeline look", items: [
       ["playdepth", "Playhead + Depth", "2 Dec, Ed's direction: Playhead's line and dots, with Depth's fade. The other stories turn away and fade towards the edges. No stamps in the corner.", "Playhead + Depth"],
       ["scrap", "Scrapbook", "Bac's pick: prints on a table; plays itself as a photo diary", "Scrapbook"],
@@ -2682,7 +2781,7 @@
         g.items.map(([v, name, sub, short]) => '<button type="button" class="opts-chip" role="radio" title="' + esc(name + ": " + sub) + '" aria-checked="' + (TLV[g.key] === v) + '" data-opt="' + g.key + '" data-v="' + v + '">' + (short || name) + "</button>").join("") +
         '</div><p class="opts-desc">' + on[2] + "</p>"; }).join("");
     $("#optsNow").innerHTML = OPTS.map((g) => { const on = g.items.find(([v]) => v === TLV[g.key]) || g.items[0];
-      const label = g.key === "look" ? "Timeline look" : on[3] || on[1]; // the first button names its group (the looks are less obvious than the rest)
+      const label = g.key === "look" ? "Timeline look" : g.key === "play" ? "Story: " + on[3] : on[3] || on[1]; // the first button names its group (the looks are less obvious than the rest)
       return '<button type="button" class="opts-pick" data-group="' + g.key + '" aria-pressed="' + (!optsPanel.hidden && optsOnly === g.key) + '" title="' + esc(g.title + ": " + on[1]) + '">' + label + "</button>"; }).join("");
   }
   const showOpts = (on, only = null) => { if (!optsEl) return; optsOnly = on ? only : null; optsPanel.hidden = !on; optsEl.classList.toggle("is-open", on); drawOpts(); };
