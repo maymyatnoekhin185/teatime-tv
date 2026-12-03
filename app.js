@@ -1789,12 +1789,14 @@
     });
     return rects;
   }
-  // Portraits gathered on screen: side by side, each whole and as tall as fits (all three still fill most of the screen),
-  // centred, over a dark blurred copy of the first. Rects on the 1920 × 1080 stage.
+  // Portraits gathered on screen (3 Dec, May: "full like this"). One: whole, full height, centred over a dark blurred copy of
+  // itself. Two or three: they fill the screen edge to edge, halves or thirds, full height, a thin dark line between (each
+  // cropped a little to fit). Rects on the 1920 × 1080 stage.
   function groupRects(its) {
-    const gap = 16, ws = its.map((x) => 1080 * ratioOf(x)), total = ws.reduce((a, w) => a + w, 0) + gap * (its.length - 1);
-    const s = Math.min(1, 1880 / total), h = Math.round(1080 * s); let x = Math.round((1920 - total * s) / 2);
-    return ws.map((w) => { const r = { x, y: Math.round((1080 - h) / 2), w: Math.round(w * s), h }; x += r.w + Math.round(gap * s); return r; });
+    const n = its.length, gap = 8;
+    if (n === 1) { const w = Math.min(1920, Math.round(1080 * ratioOf(its[0]))); return [{ x: Math.round((1920 - w) / 2), y: 0, w, h: 1080 }]; }
+    const w = (1920 - gap * (n - 1)) / n;
+    return its.map((_, i) => ({ x: Math.round(i * (w + gap)), y: 0, w: Math.round(w), h: 1080 }));
   }
   const placeAt = (el, r) => { el.style.left = r.x + "px"; el.style.top = r.y + "px"; el.style.width = r.w + "px"; el.style.height = r.h + "px"; };
   function groupLayerHtml(its) {

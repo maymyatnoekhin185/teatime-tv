@@ -1132,5 +1132,5 @@ body.bare .viewport { left: 0 !important; }
 
 /* 3 Dec (May): portraits in a row gather one by one: the ones on screen glide left to make room, the next slides in from the right */
 .cg-gblur { position: absolute; inset: -40px; background: center/cover no-repeat; filter: blur(40px) brightness(.45); }
-.cg-panel { position: absolute; border-radius: 6px; background: #1d1529 center/cover no-repeat; box-shadow: 0 20px 50px rgba(0,0,0,.5);
+.cg-panel { position: absolute; background: #1d1529 center/cover no-repeat;
   transition: left .9s var(--ease), top .9s var(--ease), width .9s var(--ease), height .9s var(--ease); }
