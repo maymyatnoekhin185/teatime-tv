@@ -1223,13 +1223,14 @@ body.bare .viewport { left: 0 !important; }
 .cg-full.cg-out { opacity: 0; transition: opacity .3s ease; }
 .player.is-board .v-info, .player.is-board .v-scrim-b, .player.is-board .v-pctrls, .player.is-board .v-progress { opacity: 0; transition: opacity .5s ease; }
 
-/* ================= 3 Dec: a sign there is more below the timeline (Ed) =================
-   The Show chips peek up from the bottom edge (the timeline sits a little higher to make room), so what Down goes to is in
-   view; a small down arrow before "Show" bobs twice when Home opens. On the rails it isn't needed, so it goes. */
-.tlhome .row-tlbar { margin-bottom: 100px; }
-.tlhome .row-timeline { margin-bottom: 0; }
-.show-more { display: none; flex: none; width: 44px; height: 44px; margin-right: 6px; border-radius: 50%; border: 2px solid rgba(255,255,255,.45);
-  background: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M6 9l6 6 6-6%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%272.6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center/24px no-repeat; }
-.tlhome:not(.on-rails) .show-more { display: block; animation: more-bob 1.4s ease-in-out .8s 2; }
+/* ================= 3 Dec: a sign there is more below the timeline (Ed; placed by May) =================
+   The chips stay where they were, out of view under the timeline. A down arrow sits in the middle under the timeline cards and
+   bobs twice when Home opens. The timeline sits 30 px higher (and the chips 30 px further down) to give it room under the
+   month names. It goes on the rails and while the timeline plays itself. */
+.tlhome .row-tlbar { margin-bottom: 116px; }
+.tlhome .row-timeline { margin-bottom: 64px; }
+.more-below { position: absolute; left: 50%; bottom: 10px; z-index: 3; width: 44px; height: 44px; margin-left: -22px; border-radius: 50%; cursor: pointer;
+  border: 2px solid rgba(255,255,255,.5); background: rgba(18,12,28,.45) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M6 9l6 6 6-6%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%272.6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center/24px no-repeat;
+  animation: more-bob 1.4s ease-in-out .8s 2; transition: opacity .4s ease; }
 @keyframes more-bob { 0%, 100% { transform: none; } 50% { transform: translateY(8px); } }
-.tlhome:not(.on-rails) .row-chips .show-chip, .tlhome:not(.on-rails) .row-chips .show-lbl { opacity: .5; transition: opacity .4s ease; } /* below, not yet in use: dimmed until you move down to them */
+.tlhome.on-rails .more-below, .tlhome.is-cinema .more-below { opacity: 0; pointer-events: none; }

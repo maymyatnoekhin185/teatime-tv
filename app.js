@@ -1114,9 +1114,7 @@
         "</div></div></section>";
     }
     if (r.type === "chips") {
-      // 3 Dec (Ed): make it obvious there is more below the timeline. The chips peek up from the bottom edge (what Down goes to),
-      // led by a small arrow that bobs twice when Home opens; it goes once you are on the rails.
-      return '<section class="row row-chips" data-row="' + ri + '"><div class="show-chips"><span class="show-more" aria-hidden="true"></span><span class="show-lbl">Show</span>' +
+      return '<section class="row row-chips" data-row="' + ri + '"><div class="show-chips"><span class="show-lbl">Show</span>' +
         r.items.map((it, c) => "<span" + at(it, c, "show-chip" + (TLV.filter === it.f ? " is-on" : "")) + ">" + it.label + "</span>").join("") + "</div></section>";
     }
     if (r.type !== "timeline") return null;
@@ -1340,6 +1338,9 @@
       const home = $(".tlhome", stage);
       home.classList.add("tlk-" + TLV.look); // "tlk-" so it never clashes with the timeline parts (tl-line…)
       if (tlRowOf(scr) >= 0) home.insertAdjacentHTML("beforeend", forYouHtml()); // For you: on the Timeline page only
+      // 3 Dec (Ed, May): a sign there is more below. A down arrow in the middle, under the timeline, that bobs twice when Home opens;
+      // it goes once you move down to the chips and rails (and while the timeline plays itself). Clicking it goes down too.
+      const tr = tlRowOf(scr); if (tr >= 0 && scr.rows[tr + 1]) home.insertAdjacentHTML("beforeend", '<div class="more-below" data-jump="' + (tr + 1) + '" title="More below"></div>');
       if (TLV.look === "scrap") home.insertAdjacentHTML("beforeend", '<div class="scrapbook" id="scrapbook"></div>');
       const chipEl = $("#chip", stage); if (FIRST.t0 && TLV.arrpos === "top" && chipEl) chipEl.insertAdjacentHTML("beforebegin", arrBox()); // first use: the arriving status in the top bar
       AUTO.last = performance.now(); AUTO.wait = 5000; AUTO.lastStep = performance.now(); setCinema(false); clearInterval(AUTO.timer); AUTO.timer = setInterval(() => autoTick(scr), 50);

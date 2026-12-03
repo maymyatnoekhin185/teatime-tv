@@ -62,7 +62,7 @@ After **Who's watching?** the TV goes straight to Home, the place it opens on ev
 - Slide 9, the script: `{ "prints": [2, 3, 4] }` → `{ "full": [2, 3], "into": [1, 2] }` (two portraits side by side, then into collage places 1 and 2), and the collage scene names its layout: `{ "collage": [1, 2, 3, 4, 5, 7], "layout": "wall-6", "secs": 4.5 }`. Add a line: "The scenes the AI can choose from are designed by us: full, pair/trio, into the collage, video, collage hold, prints."
 
 ## Timeline Home: a sign there is more below (3 Dec, Ed)
-When you land on the timeline it wasn't obvious anything was underneath. Now the **Show chips peek up at the bottom edge** (the timeline sits 80 px higher to make room): what Down goes to is already in view, dimmed until you move down to it, led by a **small down arrow** that bobs twice when Home opens. On the rails the arrow goes. (Peter is checking what the app can include.)
+When you land on the timeline it wasn't obvious anything was underneath. Now a **down arrow sits in the middle, under the timeline cards** (below the month names), and bobs twice when Home opens; Down (or clicking it) goes to the Show chips and the rails, and the arrow fades away there and while the timeline plays itself. The chips stay where they were, out of view (3 Dec, May: chips peeking at the bottom edge were too close to the month names). The timeline sits 30 px higher to give the arrow room. (Peter is checking what the app can include.)
 
 ## Screen map
 | Route | Screen (Figma) | Behaviour |
