@@ -270,20 +270,10 @@
   // 3 Dec (Ed, Peter): how a story plays. "into": each photo comes in full screen, then zooms out into its place in a collage
   // that fills the screen; the whole collage holds at the end. "prints": the earlier prints on a table, kept to compare.
   TLV.play = pick("play", "tlplay", "into", ["into", "prints"]);
-  // 3 Dec (May): the sign that there is more below the timeline, four ways to compare (review panel → More below):
-  //   arrow · a down arrow in the middle under the timeline, bobbing twice (the one we had)
-  //   label · the arrow and what is below: "More: People · Month · Places · Favourites"; once you have gone down 3 times it goes
-  //   peek  · no sign: 3 s after Home opens, the rows below rise into view, hold a moment and sink back (once per visit)
-  //   key   · "▼ More below" in the remote-key style of the Live chat ("▲ React")
-  TLV.more = pick("more", "tlmore", "arrow", ["arrow", "label", "peek", "key"]);
-  const MORE = { downs: 0, peeked: false, peekT: 0 };
-  function moreBelowHtml(j) {
-    const jump = ' data-jump="' + j + '"';
-    if (TLV.more === "label") return MORE.downs >= 3 ? "" : '<div class="more-below mb-label"' + jump + ">More: People · Month · Places · Favourites</div>";
-    if (TLV.more === "key") return '<div class="more-key"' + jump + '><span class="kc">▼</span>More below</div>';
-    if (TLV.more === "peek") return "";
-    return '<div class="more-below"' + jump + ' title="More below"></div>';
-  }
+  // 3 Dec (May, chosen from four tried: arrow, arrow + what's below, peek, remote key): the sign there is more below the
+  // timeline is the round arrow with "More below" beside it, in the middle under the timeline cards. The arrow bobs twice when
+  // Home opens; Down (or clicking it) goes to the chips and rails, where it fades away (and while the timeline plays itself).
+  const moreBelowHtml = (j) => '<div class="more-below" data-jump="' + j + '"><i class="mb-icon"></i><span>More below</span></div>';
   // For you (30 Nov): two designs, Stamps and Orbit (they used to follow the timeline look). Hidden for now (FORYOU_ON).
   TLV.foryou = "stamps";
   const FORYOU_ON = false; // 2 Dec (May): For you is hidden on every look for now, to come back to later. Its code stays; true brings it back as before.
@@ -1154,7 +1144,6 @@
   // After every move: the line fills pink up to the focused story ("the year so far") and its month name turns pink.
   function tlAfterLayout(scr, st) {
     const home = stage.querySelector(".tlhome"), tlRow = scr.rows.findIndex((r) => r.type === "timeline");
-    if (home && st.row > tlRow && !st.onChip && !home.classList.contains("on-rails")) { MORE.downs++; home.classList.remove("is-peek"); if (MORE.downs >= 3) home.classList.add("is-learned"); } // Arrow + label: learned after going down 3 times
     if (home) { home.classList.toggle("on-rails", st.row > tlRow && !st.onChip); home.classList.toggle("on-tl", !st.onChip && st.row === tlRow); }
     const fc = st.cols[tlRow] || 0, el = scr.el(tlRow, fc), fill = $("#tlFill", stage);
     if (!el || !fill) return;
@@ -1236,17 +1225,12 @@
       // 3 Dec (Ed, May): a sign there is more below. A down arrow in the middle, under the timeline, that bobs twice when Home opens;
       // it goes once you move down to the chips and rails (and while the timeline plays itself). Clicking it goes down too.
       const tr = tlRowOf(scr); if (tr >= 0 && scr.rows[tr + 1]) home.insertAdjacentHTML("beforeend", moreBelowHtml(tr + 1)); // the sign there is more below (review panel → More below)
-      clearTimeout(MORE.peekT);
-      if (TLV.more === "peek" && tr >= 0 && !MORE.peeked && FRAME == null) MORE.peekT = setTimeout(() => { // the rows below rise into view once, then sink back
-        const h = $(".tlhome", stage); if (!h || h.classList.contains("on-rails") || h.classList.contains("is-cinema")) return;
-        MORE.peeked = true; h.classList.add("is-peek"); MORE.peekT = setTimeout(() => h.classList.remove("is-peek"), 1800);
-      }, 3000);
       const chipEl = $("#chip", stage); if (FIRST.t0 && TLV.arrpos === "top" && chipEl) chipEl.insertAdjacentHTML("beforebegin", arrBox()); // first use: the arriving status in the top bar
       AUTO.last = performance.now(); AUTO.wait = 5000; AUTO.lastStep = performance.now(); setCinema(false); clearInterval(AUTO.timer); AUTO.timer = setInterval(() => autoTick(scr), 50);
       scr.arrCount = tlStories().length; scr.arrDone = !arriving(); clearInterval(scr.arrIv);
       if (FIRST.t0 && (!scr.arrDone || (FIRST.doneAt && performance.now() - FIRST.doneAt < 6000))) scr.arrIv = setInterval(() => arrivalTick(scr), 400);
     },
-    onUnmount(scr) { clearInterval(AUTO.timer); AUTO.cinema = false; clearInterval(scr.arrIv); FIRST.greet = false; clearTimeout(MORE.peekT); },
+    onUnmount(scr) { clearInterval(AUTO.timer); AUTO.cinema = false; clearInterval(scr.arrIv); FIRST.greet = false; },
     featured: () => null });
   S.home = TL_HOME;
   S.memories = railScreen("memories", { back: "home", crumb: "Memories", rows: memoryRows });
@@ -2671,7 +2655,7 @@
   setInterval(() => $$("[data-clock]", stage).forEach((el) => (el.textContent = timeLabel(new Date()) + DOT + TV.name)), 10000);
 
   /* ================= Review panel ================= */
-  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.play !== "into" ? "play=" + TLV.play : "", TLV.more !== "arrow" ? "more=" + TLV.more : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
+  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.play !== "into" ? "play=" + TLV.play : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
   // This TV: two side-by-side buttons, Home (Lisa's TV) and Care Home (Margaret's TV)
   const tvSeg = $("#tvkind");
   const showTv = () => $$("#tvkind [data-tv]").forEach((b) => { const on = b.dataset.tv === TV.kind; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); });
@@ -2690,11 +2674,6 @@
   // 30 Nov: each group is a row of small buttons (short names); the picked one's description sits under them.
   // Items: [value, full name (for the pill), description, short button name].
   const OPTS = [
-    { key: "more", store: "tlmore", title: "More below the timeline", to: "home", items: [
-      ["arrow", "Arrow", "A down arrow in the middle under the timeline; it bobs twice when Home opens (the one we had).", "Arrow"],
-      ["label", "Arrow + what's below", "The arrow and what is below it: More: People · Month · Places · Favourites. Once you have gone down 3 times it stops showing (you've learned it).", "Arrow + label"],
-      ["peek", "Peek", "No sign: 3 s after Home opens, the rows below rise into view, hold a moment and sink back. Once per visit.", "Peek"],
-      ["key", "Remote key", "▼ More below, in the remote-key style of the Live chat (▲ React).", "Remote key"]] },
     { key: "play", store: "tlplay", title: "How a story plays", to: "story/tl-xmas", items: [
       ["into", "Zoom into the collage", "Stories, Play the timeline and memories (not a single moment): each photo comes in full screen (portraits two or three side by side), then zooms out into its place in a collage that fills the screen; the whole collage holds at the end. Ed and Peter, 3 Dec.", "Into the collage"],
       ["prints", "Prints", "Stories, Play the timeline and memories (not a single moment): the first photo comes in full screen, the second, third… land as prints over it; a collage at the end.", "Prints"]] },
@@ -2710,7 +2689,7 @@
         g.items.map(([v, name, sub, short]) => '<button type="button" class="opts-chip" role="radio" title="' + esc(name + ": " + sub) + '" aria-checked="' + (TLV[g.key] === v) + '" data-opt="' + g.key + '" data-v="' + v + '">' + (short || name) + "</button>").join("") +
         '</div><p class="opts-desc">' + on[2] + "</p>"; }).join("");
     $("#optsNow").innerHTML = OPTS.map((g) => { const on = g.items.find(([v]) => v === TLV[g.key]) || g.items[0];
-      const label = g.key === "look" ? "Timeline look" : g.key === "play" ? "Story: " + on[3] : g.key === "more" ? "More below: " + on[3] : on[3] || on[1]; // the first button names its group (the looks are less obvious than the rest)
+      const label = g.key === "look" ? "Timeline look" : g.key === "play" ? "Story: " + on[3] : on[3] || on[1]; // the first button names its group (the looks are less obvious than the rest)
       return '<button type="button" class="opts-pick" data-group="' + g.key + '" aria-pressed="' + (!optsPanel.hidden && optsOnly === g.key) + '" title="' + esc(g.title + ": " + on[1]) + '">' + label + "</button>"; }).join("");
   }
   const showOpts = (on, only = null) => { if (!optsEl) return; optsOnly = on ? only : null; optsPanel.hidden = !on; optsEl.classList.toggle("is-open", on); drawOpts(); };
