@@ -64,15 +64,17 @@
   const phSrc = (id) => A(PH[id].src);
 
   // Memories: made by TeaTime from ALL the family's photos (not per upload). ai = needs face/scene AI (People, Events); the rest is photo metadata (date, GPS).
+  // 3 Dec (May): the type names (label) follow the "TeaTime Stories" deck, slide 6 "Story types": Events → Birthday, Celebration,
+  // Outdoors, Meal · Places → Trip, A day out · People → Time together, One person, Pets · Looking back → Month recap, This time last year.
   const MEM = {
-    "ev-lily": { kind: "event", label: "Party", ai: true, title: "Lily’s 6th birthday", when: "25 Oct 2026", photos: ["birthday", "sofa-dog", "drawing"], from: ["sarah", "ed"], isNew: true },
-    "ev-xmas": { kind: "event", label: "Party", ai: true, title: "Christmas 2025", when: "December 2025", photos: ["xmas-tree", "xmas-baking", "xmas-star", "xmas-presents", "xmas-dinner", "xmas-nan-hug", "xmas-beach"], from: ["sarah", "ed"] },
+    "ev-lily": { kind: "event", label: "Birthday", ai: true, title: "Lily’s 6th birthday", when: "25 Oct 2026", photos: ["birthday", "sofa-dog", "drawing"], from: ["sarah", "ed"], isNew: true },
+    "ev-xmas": { kind: "event", label: "Celebration", ai: true, title: "Christmas 2025", when: "December 2025", photos: ["xmas-tree", "xmas-baking", "xmas-star", "xmas-presents", "xmas-dinner", "xmas-nan-hug", "xmas-beach"], from: ["sarah", "ed"] },
     "ev-out": { kind: "event", label: "Outdoors", ai: true, title: "Out and about", when: "Dec 2025 – Jul 2026", photos: ["autumn-dog", "kids-path", "beach", "xmas-beach"], from: ["sarah", "ed"] },
-    "ev-tom": { kind: "event", label: "Event", ai: true, title: "Tom’s prize day", when: "17 Nov 2026", photos: ["tom-grad", "dinner"], from: ["tom", "ed"], isNew: true, hidden: true },
-    "pl-daylesford": { kind: "place", label: "Place", title: "A weekend in Daylesford", when: "May 2026", photos: ["autumn-dog", "kids-path"], from: ["sarah"], isNew: true },
-    "pl-torquay": { kind: "place", label: "Place", title: "Torquay", when: "Dec 2025 and Jul 2026", photos: ["xmas-beach", "beach"], from: ["ed", "sarah"] },
+    "ev-tom": { kind: "event", label: "Celebration", ai: true, title: "Tom’s prize day", when: "17 Nov 2026", photos: ["tom-grad", "dinner"], from: ["tom", "ed"], isNew: true, hidden: true },
+    "pl-daylesford": { kind: "place", label: "Trip", title: "A weekend in Daylesford", when: "May 2026", photos: ["autumn-dog", "kids-path"], from: ["sarah"], isNew: true },
+    "pl-torquay": { kind: "place", label: "A day out", title: "Torquay", when: "Dec 2025 and Jul 2026", photos: ["xmas-beach", "beach"], from: ["ed", "sarah"] },
     // "Looking back" (date-only memories), in rail order: A year ago first, then the Story, then one Month card per finished month (added below).
-    "tl-xmas": { kind: "timeline", label: "A year ago", title: "This time last year", when: "December 2025", photos: ["xmas-tree", "xmas-baking", "xmas-presents", "xmas-beach"], from: ["sarah", "ed"] },
+    "tl-xmas": { kind: "timeline", label: "This time last year", title: "This time last year", when: "December 2025", photos: ["xmas-tree", "xmas-baking", "xmas-presents", "xmas-beach"], from: ["sarah", "ed"] },
     "tl-six": { kind: "timeline", label: "Story", title: "Six months with the Johnsons", when: "May – Oct 2026", photos: ["autumn-dog", "kids-path", "newborn", "sofa-dog", "beach", "drawing", "dinner", "birthday"], from: ["sarah"], isNew: true, chapters: true },
   };
   // A Month memory for every finished month with 2+ photos, newest first. The current month (November 2026) gets one once it ends; quiet months are skipped.
@@ -80,7 +82,7 @@
   [...new Set(Object.values(PH).map((p) => p.m))].filter((m) => m < THIS_MONTH).sort().reverse().forEach((m) => {
     const photos = Object.keys(PH).filter((id) => PH[id].m === m);
     if (photos.length < 2) return;
-    MEM["tl-" + m] = { kind: "timeline", label: "Month", title: monthLabel(m), when: monthLabel(m), photos, from: MONTH_FROM[m] || ["sarah"] };
+    MEM["tl-" + m] = { kind: "timeline", label: "Month recap", title: monthLabel(m), when: monthLabel(m), photos, from: MONTH_FROM[m] || ["sarah"] };
   });
   // When the date is already the title (Month cards), don't repeat it underneath.
   const whenOf = (m) => (m.when === m.title ? "" : m.when);
@@ -90,7 +92,7 @@
     const photos = Object.keys(PH).filter((id) => PH[id].people.includes(p));
     if (photos.length < 2) return;
     const ms = photos.map((id) => PH[id].m).sort(), short = (m) => MONTHS[+m.slice(5) - 1].slice(0, 3) + " " + m.slice(0, 4);
-    MEM["p-" + p] = { kind: "person", label: "Person", ai: true, person: p, title: PEOPLE[p].you ? "You, Lisa" : PEOPLE[p].name, when: ms[0] === ms[ms.length - 1] ? short(ms[0]) : short(ms[0]) + " – " + short(ms[ms.length - 1]), photos, from: [] };
+    MEM["p-" + p] = { kind: "person", label: "One person", ai: true, person: p, title: PEOPLE[p].you ? "You, Lisa" : PEOPLE[p].name, when: ms[0] === ms[ms.length - 1] ? short(ms[0]) : short(ms[0]) + " – " + short(ms[ms.length - 1]), photos, from: [] };
   });
   const memOrder = { person: 0, event: 1, place: 2, timeline: 3 };
 
@@ -963,7 +965,7 @@
 
   /* ----- Timeline Home (25 Nov): the family timeline first, then Show chips and the rails ----- */
   const ST = (id) => ({ t: "story", id, key: "st:" + id });
-  const SHOW = [["all", "All"], ["people", "People"], ["years", "Years"], ["events", "Events"], ["places", "Places"], ["lastyear", "This time last year"], ["fav", "Favourites"]];
+  const SHOW = [["all", "All"], ["people", "People"], ["years", "Years"], ["month", "Month"], ["events", "Events"], ["places", "Places"], ["lastyear", "This time last year"], ["fav", "Favourites"]];
   /* ----- For you (30 Nov, an option): what matters to the person watching, right now ----- */
   // Up to three stories (two on a care TV), each with its reason instead of a rank (family moments are never numbered).
   // In order: new and not watched yet → a family date coming up → a year ago this month → a favourite. Nothing worth
@@ -1071,10 +1073,13 @@
     const R = (title, items, hint) => ({ title, items, hint });
     if (f === "people") return (launch ? [] : [R("People", memIds("person").map(MM), "everyone named on the phones")]).concat(members.slice(0, 4));
     if (f === "years") return tlYears().reverse().map((y) => R(y, ss.filter((s) => s.m.startsWith(y)).map((s) => ST(s.id)), "stories"));
+    // 3 Dec (May): Month: the month recaps, then a rail for each month's stories, newest first (like Years)
+    if (f === "month") return [R("Month recaps", memIds("timeline").filter((id) => MEM[id].label === "Month recap").map(MC), "each month’s best photos")]
+      .concat([...new Set(ss.map((s) => s.m))].map((m) => R(monthLabel(m), ss.filter((s) => s.m === m).map((s) => ST(s.id)), "stories")));
     if (f === "events") return [R("Named stories", ss.filter((s) => s.title).map((s) => ST(s.id)), "named on the phone")].concat(launch ? [] : [R("Events", memIds("event").map(MM), "made by TeaTime")]);
     if (f === "places") return [R("Stories with a place", ss.filter((s) => s.place).map((s) => ST(s.id)))].concat([R("Places", memIds("place").map(MM), "made by TeaTime")]);
     if (f === "lastyear") return [R("This time last year", ss.filter((s) => s.m === "2025-11" || s.m === "2025-12").map((s) => ST(s.id)), "November – December 2025"),
-      R("A year ago", memIds("timeline").filter((id) => MEM[id].label === "A year ago").map(MC)), members.find((r) => r.title === "Last Christmas")].filter(Boolean);
+      R("A year ago", memIds("timeline").filter((id) => MEM[id].label === "This time last year").map(MC)), members.find((r) => r.title === "Last Christmas")].filter(Boolean);
     if (f === "fav") return [R("Favourites", FAVOURITES.map(M), "hearted on the phone")];
     // All: the rails from the Classic Home, with a rail for each memory type
     return homeRows();
