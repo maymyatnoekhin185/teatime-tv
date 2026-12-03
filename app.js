@@ -253,8 +253,9 @@
   // of letting the other stories turn away and fade into the dark towards the edges. No For you stamps in the corner.
   // Scrapbook stays in the review panel (Bac liked it; no final choice yet), with Playhead and Depth to compare.
   // Photo string is only reachable by link (?look=string).
-  const TL_LOOKS = ["playdepth", "scrap", "playhead", "depth", "string"]; // 30 Nov: Line and Film reel dropped; 1 Dec: Tea vine dropped
-  TLV.look = q.get("look") || store.get("tllook2", "playdepth"); if (!TL_LOOKS.includes(TLV.look)) TLV.look = "playdepth"; // tllook2: everyone starts on the new default
+  // 3 Dec (May): Playhead + Depth is THE timeline. The other looks (Scrapbook, Playhead, Depth corridor, Photo string) are no
+  // longer offered anywhere, not even by link (?look= is ignored); their code is left in place, unused, until it's tidied away.
+  TLV.look = "playdepth";
   // Where the Show filters live (26 Nov, to compare): chips under the timeline, or buttons at the top (each button its own page)
   TLV.tabs = "chips"; // 1 Dec: the Show filters are chips under the timeline (the "buttons at the top" option was removed)
   // 29 Nov, ideas from the client's "Next Look and Feel" deck, as options next to ours (our designs stay the default):
@@ -2766,12 +2767,7 @@
     { key: "play", store: "tlplay", title: "How a story plays", to: "story/tl-xmas", items: [
       ["into", "Zoom into the collage", "Stories, Play the timeline and memories (not a single moment): each photo comes in full screen (portraits two or three side by side), then zooms out into its place in a collage that fills the screen; the whole collage holds at the end. Ed and Peter, 3 Dec.", "Into the collage"],
       ["prints", "Prints", "Stories, Play the timeline and memories (not a single moment): the first photo comes in full screen, the second, third… land as prints over it; a collage at the end.", "Prints"]] },
-    { key: "look", store: "tllook2", title: "Timeline look", items: [
-      ["playdepth", "Playhead + Depth", "2 Dec, Ed's direction: Playhead's line and dots, with Depth's fade. The other stories turn away and fade towards the edges. No stamps in the corner.", "Playhead + Depth"],
-      ["scrap", "Scrapbook", "Bac's pick: prints on a table; plays itself as a photo diary", "Scrapbook"],
-      ["playhead", "Playhead carousel (earlier)", "Earlier, to compare: the focused story stays in the middle", "Playhead"],
-      ["depth", "Depth corridor (earlier)", "Earlier, to compare: older stories recede into the dark", "Depth"]] },
-  ];
+  ]; // 3 Dec (May): the Timeline look option is gone; Playhead + Depth is the timeline
   const optsEl = $("#opts"), optsPanel = $("#optsPanel");
   // 30 Nov: the pill shows one small button per group (what's picked now). A button opens just that group above it;
   // Pressing the same one again closes it (the "Design options" button that opened every group was removed 30 Nov).

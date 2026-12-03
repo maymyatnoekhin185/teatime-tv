@@ -23,7 +23,7 @@ Open the live link: the opening plays, then Home (a first visit starts as a conn
 
 **The options pill** (bottom right, under the TV) switches the sketches to compare. Each small button opens just that option above it:
 
-- **Timeline look:** Playhead + Depth (default since 2 Dec), Scrapbook, and the earlier Playhead carousel and Depth corridor to compare. Scrapbook plays itself as a photo diary on paper. For you is hidden on every look for now (2 Dec), to come back to later.
+- **The timeline** is Playhead + Depth (3 Dec: the only one; the other looks were removed). For you is hidden for now.
 - **Story** (how everything you choose to watch plays: stories, Play the timeline, memories; not a single moment, 3 Dec): Into the collage or Prints. Into the collage (default: each photo comes in full screen, portraits two or three side by side, then shrinks into its place in a collage that fills the screen; the collage holds at the end), or the earlier prints on a table to compare. Memories play the same way.
 - **When left alone** (a rule, not an option): after the timeline or a story, the family’s memory wall; after a memory, that memory’s own wall; after a moment someone uploaded, the slideshow (that moment first). The care TV always uses the slideshow.
 
@@ -43,11 +43,11 @@ A link can open a particular set-up straight away:
 | Add to the link | Opens |
 |---|---|
 | `?tv=care` | Margaret’s care home TV |
-| `?look=scrap`, `playhead`, `depth` or `string` | That timeline look (Playhead + Depth is the default) |
-| (join several with `&`) | e.g. `?tv=care&look=depth` |
+| `?play=prints` | Stories, the timeline and memories play as prints (Into the collage is the default) |
+| (join several with `&`) | e.g. `?tv=care&play=prints` |
 | `#viewer/m-mix` (any screen's link from the panel) | That screen |
 
-For example: https://maymyatnoekhin185.github.io/teatime-tv/?tv=care&look=depth#home
+For example: https://maymyatnoekhin185.github.io/teatime-tv/?tv=care&play=prints#home
 
 ## What's in it
 
