@@ -1134,3 +1134,14 @@ body.bare .viewport { left: 0 !important; }
 .cg-gblur { position: absolute; inset: -40px; background: center/cover no-repeat; filter: blur(40px) brightness(.45); }
 .cg-panel { position: absolute; background: #1d1529 center/cover no-repeat;
   transition: left .9s var(--ease), top .9s var(--ease), width .9s var(--ease), height .9s var(--ease); }
+
+/* 3 Dec: More below, the other ways to compare (review panel → More below) */
+.more-below.mb-label { width: auto; height: 44px; margin-left: 0; translate: -50% 0; padding: 0 24px 0 52px; border-radius: 22px; background-position: 14px center;
+  font: 500 24px/40px Outfit, sans-serif; color: rgba(255,255,255,.88); white-space: nowrap; }
+.tlhome.is-learned .mb-label { display: none; }
+.more-key { position: absolute; left: 50%; bottom: 12px; z-index: 3; translate: -50% 0; display: flex; align-items: center; gap: 12px; cursor: pointer;
+  font: 500 24px/30px Outfit, sans-serif; color: rgba(255,255,255,.8); white-space: nowrap; transition: opacity .4s ease; animation: more-bob 1.4s ease-in-out .8s 2; }
+.tlhome.on-rails .more-key, .tlhome.is-cinema .more-key { opacity: 0; pointer-events: none; }
+/* Peek: the chips and the first rail rise into view for a moment, then sink back */
+.tlhome .row-chips, .tlhome .row-chips ~ .row { transition: translate .7s var(--ease), opacity 1s var(--ease); }
+.tlhome.is-peek .row-chips, .tlhome.is-peek .row-chips ~ .row { translate: 0 -190px; }

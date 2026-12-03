@@ -64,6 +64,12 @@ After **Who's watching?** the TV goes straight to Home, the place it opens on ev
 
 ## Timeline Home: a sign there is more below (3 Dec, Ed)
 When you land on the timeline it wasn't obvious anything was underneath. Now a **down arrow sits in the middle, under the timeline cards** (below the month names), and bobs twice when Home opens; Down (or clicking it) goes to the Show chips and the rails, and the arrow fades away there and while the timeline plays itself. The chips stay where they were, out of view (3 Dec, May: chips peeking at the bottom edge were too close to the month names). The timeline sits 30 px higher to give the arrow room. (Peter is checking what the app can include.)
+**Four ways to compare** (3 Dec, May asked for more ideas; review panel → More below, `?more=`):
+- **Arrow** (default, the one above).
+- **Arrow + what's below:** "More: People · Month · Places · Favourites" beside the arrow, so it says *what* is below, not just that something is (older viewers may not guess what Down leads to). Once you have gone down 3 times it stops showing: you've learned it, and Home gets cleaner.
+- **Peek:** no sign; 3 s after Home opens, the Show chips rise into view at the bottom, hold a moment, and sink back. Once per visit. Real content teases better than an icon; a little movement on Home.
+- **Remote key:** "▼ More below" in the remote-key style of the Live chat ("▲ React"), so it reads as "press Down".
+(Also thought of: showing a sign only when idle; left out, because Cinematic starts 5 s after Home opens, so it would barely show.)
 
 ## Screen map
 | Route | Screen (Figma) | Behaviour |
