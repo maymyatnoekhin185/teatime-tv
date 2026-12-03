@@ -1128,7 +1128,7 @@ body.bare .viewport { left: 0 !important; }
   font: 500 22px/26px Outfit, sans-serif; color: rgba(255,255,255,.85); white-space: nowrap; text-shadow: 0 2px 10px rgba(0,0,0,.5); transition: opacity .4s ease; }
 .mb-arrow { position: relative; width: 6px; height: 36px; margin-bottom: 14px; border-radius: 3px; background: linear-gradient(rgba(246,58,144,0), var(--pink));
   box-shadow: 0 0 18px rgba(246,58,144,.85); animation: more-bob 1.4s ease-in-out .8s 2; }
-.mb-arrow::after { content: ""; position: absolute; left: -11px; top: 34px; border: 14px solid transparent; border-top-color: var(--pink); border-bottom-width: 0; filter: drop-shadow(0 0 8px rgba(246,58,144,.7)); } /* about half as big again (May: easier to see from the sofa) */
+.mb-tip { position: absolute; left: -11px; top: 34px; width: 28px; height: 14px; fill: var(--pink); filter: drop-shadow(0 0 8px rgba(246,58,144,.7)); } /* the tip as a small SVG, so the Figma capture keeps it (pseudo-elements are not captured) */
 @keyframes more-bob { 0%, 100% { transform: none; } 50% { transform: translateY(8px); } }
 .tlhome.on-rails .more-below, .tlhome.is-cinema .more-below { opacity: 0; pointer-events: none; }
 .tlhome.is-cinema .row-timeline.look-playdepth .tl-thumb { opacity: 0 !important; } /* Cinematic: the cards fade away with the rest (stronger rules for the corridor and the focused card kept some showing) */
