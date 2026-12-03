@@ -265,14 +265,10 @@
   // upload (12+ photos). A care TV keeps the slideshow: one photo at a time with its caption is easier to follow.
   // 2 Dec (May): at rest after the timeline, a story or a memory → the memory wall; after a moment → the slideshow; care TV → slideshow
   const WALLS = () => !isCare();
-  // First use, the words (2 Dec, Ed: options to show, not final). Home greets the person by name; a neutral line, never
-  // "Sarah sent Ed…" (whoever uploads may be the one watching, testing their own TV first). The button plays what has arrived.
-  const FCOPY = {
-    a: { name: "You’ve got…", cta: "Watch while you wait", quote: (n) => "You’ve got " + n + " family moments from the last 12 months." },
-    b: { name: "On their way", cta: "Watch now", quote: (n, done) => (done ? "Your " + n + " family moments are here." : n + " family moments are on their way. The first ones are here, so you can start watching now.") },
-    c: { name: "Big screen", cta: "Watch what’s here", quote: (n, done) => "Ready to see your family on the big screen? " + n + " moments from the last 12 months " + (done ? "are here." : "are arriving now.") },
-  };
-  TLV.fcopy = pick("copy", "fcopy", "a", Object.keys(FCOPY));
+  // First use, the words (3 Dec, May chose A, Ed's line; B "on their way" and C "big screen" were the other options). Home
+  // greets the person by name; a neutral line, never "Sarah sent Ed…" (whoever uploads may be the one watching, testing their
+  // own TV first). The button plays what has arrived.
+  const FIRST_WORDS = { cta: "Watch while you wait", quote: (n) => "You’ve got " + n + " family moments from the last 12 months." };
   // 3 Dec (May): the arriving status sits above the title (chosen over the top-bar pill; ?arr=top still shows the pill)
   TLV.arrpos = q.get("arr") === "top" ? "top" : "title";
   // For you is always on (top right of the Home hero). 1 Dec: its design follows the timeline look (May's pairs) —
@@ -1092,7 +1088,7 @@
     // 30 Nov (calmer, after Netflix's thinking): one obvious button under the story. 1 Dec (May): Months · Years sits beside it,
     // quieter (a small two-way switch), instead of at the end of the month names.
     const head = [
-      { type: "tlbar", map: false, title: tlTitle(), hint: n + " stories" + DOT + "from " + people + " of the family", items: [{ t: "tlbtn", act: "playtl", label: arriving() ? (FCOPY[TLV.fcopy] || FCOPY.a).cta : "Play the timeline", key: "tl:playtl" },
+      { type: "tlbar", map: false, title: tlTitle(), hint: n + " stories" + DOT + "from " + people + " of the family", items: [{ t: "tlbtn", act: "playtl", label: arriving() ? FIRST_WORDS.cta : "Play the timeline", key: "tl:playtl" },
         { t: "tlbtn", act: "months", label: "Months", key: "tl:months" }, { t: "tlbtn", act: "years", label: "Years", key: "tl:years" }] },
       { type: "timeline", title: "Timeline", items: timeline },
     ];
@@ -2264,7 +2260,7 @@
   function startGreeting() { FIRST.greet = true; FIRST.greetId = null; FIRST.doneAt = ARRIVE_AT >= 1 ? performance.now() : 0; LSTATE.home = null; go("home", true); }
   S.arriving = { html: () => '<div class="scr"></div>', mount() { paired = true; store.set("paired", true); FIRST.t0 = performance.now(); startGreeting(); } };
   function greetHtml() {
-    const c = FCOPY[TLV.fcopy] || FCOPY.a, fam = (isCare() ? CARE_FAMILIES() : FAMILIES)[0];
+    const c = FIRST_WORDS, fam = (isCare() ? CARE_FAMILIES() : FAMILIES)[0];
     const who = [...new Set(tlAll().flatMap(storyFrom))].filter((p) => PEOPLE[p] && PEOPLE[p].avatar && !["activities", "priya"].includes(p)).slice(0, 4);
     return '<div class="hero-title tl-title">Welcome, ' + esc(viewerName()) + ".</div>" +
       '<div class="tl-meta">' + avStack(who) + '<span class="sep">' + famName(fam) + (isCare() ? DOT + "and " + TV.community : "") + "</span></div>" +
@@ -2645,7 +2641,7 @@
   setInterval(() => $$("[data-clock]", stage).forEach((el) => (el.textContent = timeLabel(new Date()) + DOT + TV.name)), 10000);
 
   /* ================= Review panel ================= */
-  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.look !== "playdepth" ? "look=" + TLV.look : "", TLV.fcopy !== "a" ? "copy=" + TLV.fcopy : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
+  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.look !== "playdepth" ? "look=" + TLV.look : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
   // This TV: two side-by-side buttons, Home (Lisa's TV) and Care Home (Margaret's TV)
   const tvSeg = $("#tvkind");
   const showTv = () => $$("#tvkind [data-tv]").forEach((b) => { const on = b.dataset.tv === TV.kind; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); });
@@ -2669,7 +2665,6 @@
       ["scrap", "Scrapbook", "Bac's pick: prints on a table; plays itself as a photo diary", "Scrapbook"],
       ["playhead", "Playhead carousel (earlier)", "Earlier, to compare: the focused story stays in the middle", "Playhead"],
       ["depth", "Depth corridor (earlier)", "Earlier, to compare: older stories recede into the dark", "Depth"]] },
-    { key: "fcopy", store: "fcopy", title: "First use: the words", to: "arriving", items: Object.entries(FCOPY).map(([k, v]) => [k, v.name, "“" + v.quote("128") + "” · button: " + v.cta, k.toUpperCase() + " · " + v.name]) },
   ];
   const optsEl = $("#opts"), optsPanel = $("#optsPanel");
   // 30 Nov: the pill shows one small button per group (what's picked now). A button opens just that group above it;
@@ -2682,7 +2677,7 @@
         g.items.map(([v, name, sub, short]) => '<button type="button" class="opts-chip" role="radio" title="' + esc(name + ": " + sub) + '" aria-checked="' + (TLV[g.key] === v) + '" data-opt="' + g.key + '" data-v="' + v + '">' + (short || name) + "</button>").join("") +
         '</div><p class="opts-desc">' + on[2] + "</p>"; }).join("");
     $("#optsNow").innerHTML = OPTS.map((g) => { const on = g.items.find(([v]) => v === TLV[g.key]) || g.items[0];
-      const label = g.key === "look" ? "Timeline look" : g.key === "fcopy" ? "Words: " + on[3] : g.key === "arrpos" ? "Arriving: " + on[3] : on[3] || on[1]; // the first button names its group (the looks are less obvious than the rest)
+      const label = g.key === "look" ? "Timeline look" : on[3] || on[1]; // the first button names its group (the looks are less obvious than the rest)
       return '<button type="button" class="opts-pick" data-group="' + g.key + '" aria-pressed="' + (!optsPanel.hidden && optsOnly === g.key) + '" title="' + esc(g.title + ": " + on[1]) + '">' + label + "</button>"; }).join("");
   }
   const showOpts = (on, only = null) => { if (!optsEl) return; optsOnly = on ? only : null; optsPanel.hidden = !on; optsEl.classList.toggle("is-open", on); drawOpts(); };

@@ -15,7 +15,7 @@ Open the live link: the opening plays, then Home (a first visit starts as a conn
 - **Home / Care Home** (the two buttons at the top): Lisa’s TV at home, or Margaret’s TV at a care home.
 - **First run** (2 Dec): after connecting, **Who's watching?** (they type their first name, which names the TV), then straight to Home, which greets them ("Welcome, Lisa.") while the moments arrive on the timeline, with a button to watch what's there (review panel → Set up 4–5).
 - **Opening** (2 Dec): every time the TV opens, the TeaTime logo spins in beside the name, then bursts into small TeaTime logos that fly out like butterflies, and Home appears behind them (review panel → 1 · Opening).
-- **Ed's feedback, 2 Dec:** `review.html` shows what changed (the opening as a storyboard, the first-use flow, three wordings, the new timeline). Link at the top of the review panel.
+- **Ed's feedback, 2 Dec:** `review.html` shows what changed (the opening as a storyboard, the first-use flow, the words, the new timeline). Link at the top of the review panel.
 - Left alone on the timeline, Home plays itself in **Cinematic** mode: everything but the photo, the story text and a thin line fades away, and it moves on a story every 8 seconds.
 - **Memories** on Home: every kind of memory gets its own rail under the timeline (Show → All). Design A was chosen on 29 Nov, so the B and C options are gone.
 - **Links** jump to any screen: set-up, Home, the viewer for every photo and video shape, Memories, ambient mode, This TV.
@@ -24,7 +24,6 @@ Open the live link: the opening plays, then Home (a first visit starts as a conn
 **The options pill** (bottom right, under the TV) switches the sketches to compare. Each small button opens just that option above it:
 
 - **Timeline look:** Playhead + Depth (default since 2 Dec), Scrapbook, and the earlier Playhead carousel and Depth corridor to compare. Scrapbook plays itself as a photo diary on paper. For you is hidden on every look for now (2 Dec), to come back to later.
-- **Words** (first use): three wordings for the greeting and its button.
 - **How things play** (not an option any more): Play the timeline, a story or a memory plays as "prints on a table" (first photo, prints sliding in, a collage, a fade to the next). The hero playing by itself, the slideshow at rest and moments use our transitions (Push, Zoom, Doors, Iris, Blinds, Fade).
 - **When left alone** (a rule, not an option): after the timeline or a story, the family’s memory wall; after a memory, that memory’s own wall; after a moment someone uploaded, the slideshow (that moment first). The care TV always uses the slideshow.
 
@@ -45,7 +44,6 @@ A link can open a particular set-up straight away:
 |---|---|
 | `?tv=care` | Margaret’s care home TV |
 | `?look=scrap`, `playhead`, `depth` or `string` | That timeline look (Playhead + Depth is the default) |
-| `?copy=b` or `c` | That first-use wording (A is the default) |
 | (join several with `&`) | e.g. `?tv=care&look=depth` |
 | `#viewer/m-mix` (any screen's link from the panel) | That screen |
 
