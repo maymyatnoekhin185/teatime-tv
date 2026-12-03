@@ -273,7 +273,8 @@
   // 3 Dec (May, chosen from four tried: arrow, arrow + what's below, peek, remote key): the sign there is more below the
   // timeline is the round arrow with "More below" beside it, in the middle under the timeline cards. The arrow bobs twice when
   // Home opens; Down (or clicking it) goes to the chips and rails, where it fades away (and while the timeline plays itself).
-  const moreBelowHtml = (j) => '<div class="more-below" data-jump="' + j + '"><i class="mb-icon"></i><span>More below</span></div>';
+  // 3 Dec (May): "More below" on top, the timeline's pink glowing arrow under it, pointing at the bottom edge of the screen.
+  const moreBelowHtml = (j) => '<div class="more-below" data-jump="' + j + '"><span>More below</span><i class="mb-arrow"></i></div>';
   // For you (30 Nov): two designs, Stamps and Orbit (they used to follow the timeline look). Hidden for now (FORYOU_ON).
   TLV.foryou = "stamps";
   const FORYOU_ON = false; // 2 Dec (May): For you is hidden on every look for now, to come back to later. Its code stays; true brings it back as before.
