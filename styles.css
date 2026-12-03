@@ -1138,3 +1138,4 @@ body.bare .viewport { left: 0 !important; }
 .cg-panel { position: absolute; background: #1d1529 center/cover no-repeat;
   transition: left .9s var(--ease), top .9s var(--ease), width .9s var(--ease), height .9s var(--ease); }
 
+.opts[hidden] { display: none; } /* no options for now: no pill under the TV */

@@ -269,7 +269,10 @@
   TLV.arrpos = q.get("arr") === "top" ? "top" : "title";
   // 3 Dec (Ed, Peter): how a story plays. "into": each photo comes in full screen, then zooms out into its place in a collage
   // that fills the screen; the whole collage holds at the end. "prints": the earlier prints on a table, kept to compare.
-  TLV.play = pick("play", "tlplay", "into", ["into", "prints"]);
+  // 3 Dec (May): Prints is hidden for now: everything you choose to watch plays Into the collage. Its code stays; PRINTS_ON = true
+  // brings back the choice (review panel → Story, ?play=prints).
+  const PRINTS_ON = false;
+  TLV.play = PRINTS_ON ? pick("play", "tlplay", "into", ["into", "prints"]) : "into";
   // 3 Dec (May, chosen from four tried: arrow, arrow + what's below, peek, remote key): the sign there is more below the
   // timeline is the round arrow with "More below" beside it, in the middle under the timeline cards. The arrow bobs twice when
   // Home opens; Down (or clicking it) goes to the chips and rails, where it fades away (and while the timeline plays itself).
@@ -2674,17 +2677,18 @@
   // It opens a panel above it; picking one shows it on Home straight away and the panel stays open, so you can flip through them.
   // 30 Nov: each group is a row of small buttons (short names); the picked one's description sits under them.
   // Items: [value, full name (for the pill), description, short button name].
-  const OPTS = [
+  const OPTS = [].concat(PRINTS_ON ? [
     { key: "play", store: "tlplay", title: "How a story plays", to: "story/tl-xmas", items: [
       ["into", "Zoom into the collage", "Stories, Play the timeline and memories (not a single moment): each photo comes in full screen (portraits two or three side by side), then zooms out into its place in a collage that fills the screen; the whole collage holds at the end. Ed and Peter, 3 Dec.", "Into the collage"],
       ["prints", "Prints", "Stories, Play the timeline and memories (not a single moment): the first photo comes in full screen, the second, third… land as prints over it; a collage at the end.", "Prints"]] },
-  ]; // 3 Dec (May): the Timeline look option is gone; Playhead + Depth is the timeline
+  ] : []); // 3 Dec (May): the Timeline look option is gone (Playhead + Depth is the timeline), and Prints is hidden for now
   const optsEl = $("#opts"), optsPanel = $("#optsPanel");
   // 30 Nov: the pill shows one small button per group (what's picked now). A button opens just that group above it;
   // Pressing the same one again closes it (the "Design options" button that opened every group was removed 30 Nov).
   let optsOnly = null;
   function drawOpts() {
     if (!optsEl) return;
+    optsEl.hidden = !OPTS.length; // nothing to choose for now: no pill under the TV
     optsPanel.innerHTML = OPTS.filter((g) => !optsOnly || g.key === optsOnly).map((g) => { const on = g.items.find(([v]) => v === TLV[g.key]) || g.items[0];
       return '<p class="opts-title">' + g.title + '</p><div class="opts-group" role="radiogroup" aria-label="' + g.title + '">' +
         g.items.map(([v, name, sub, short]) => '<button type="button" class="opts-chip" role="radio" title="' + esc(name + ": " + sub) + '" aria-checked="' + (TLV[g.key] === v) + '" data-opt="' + g.key + '" data-v="' + v + '">' + (short || name) + "</button>").join("") +
