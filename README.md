@@ -24,7 +24,7 @@ Open the live link: the opening plays, then Home (a first visit starts as a conn
 **The options pill** (bottom right, under the TV) switches the sketches to compare. Each small button opens just that option above it:
 
 - **Timeline look:** Playhead + Depth (default since 2 Dec), Scrapbook, and the earlier Playhead carousel and Depth corridor to compare. Scrapbook plays itself as a photo diary on paper. For you is hidden on every look for now (2 Dec), to come back to later.
-- **Story** (how a story plays, 3 Dec): full screen, then into the collage (default: each photo comes in full screen, portraits two or three side by side, then shrinks into its place in a collage that fills the screen; the collage holds at the end), or the earlier prints on a table to compare. Memories play the same way.
+- **Story** (how everything you choose to watch plays: stories, Play the timeline, memories; not a single moment, 3 Dec): Into the collage or Prints. Into the collage (default: each photo comes in full screen, portraits two or three side by side, then shrinks into its place in a collage that fills the screen; the collage holds at the end), or the earlier prints on a table to compare. Memories play the same way.
 - **When left alone** (a rule, not an option): after the timeline or a story, the family’s memory wall; after a memory, that memory’s own wall; after a moment someone uploaded, the slideshow (that moment first). The care TV always uses the slideshow.
 
 Margaret's care TV plays everything 1.5× slower.

@@ -1719,25 +1719,16 @@
     return { months, idx: months.indexOf(mo), label: monthLabel(mo), pos: inMonth.indexOf(m.photos[i]) + 1, n: inMonth.length };
   }
 
-  // A memory as Prints on a table (1 Dec): its first photo full screen, the next ones land as prints over it (three at most on
-  // the table), a new month of the memory starts a fresh photo (a slide), every 5th photo too so the table never piles up;
-  // then a collage of its first photos. Each shot carries the photo it shows (p), for the chip and the caption.
-  function memShots(photos) {
-    const shots = []; let base = null, onTable = 0;
-    photos.forEach((id, p) => {
-      const it = { type: "photo", src: phSrc(id), o: PH[id].o || "l" };
-      if (!base || PH[photos[p - 1]].m !== PH[id].m || onTable >= 4) { base = it; onTable = 0; shots.push({ kind: "hero", it, p }); return; }
-      onTable++; shots.push({ kind: "print", it, base, p });
-    });
-    if (photos.length > 1) shots.push({ kind: "collage", items: photos.slice(0, 6).map((id) => ({ type: "photo", src: phSrc(id), o: PH[id].o || "l" })), p: photos.length - 1 });
-    return shots;
-  }
+  // 3 Dec (May): a memory plays exactly like a story and Play the timeline, by the one option (playScript): its photos become
+  // items, each knowing which photo it is (p), for the chip and the caption. (Its own rule, a new photo each month and every
+  // 5th photo, is gone: with Prints it hardly showed any prints.)
+  const memItems = (photos) => photos.map((id, p) => ({ type: "photo", src: phSrc(id), o: PH[id].o || "l", p }));
   S.play = {
     html() { return '<div class="scr player" id="player"></div>'; },
     mount(arg) {
       if (!MEM[arg]) return go("home"); PL.id = arg; if (!PL.queue.includes(arg)) { PL.queue = newestMems(); PL.from = { route: "home", key: "home" }; } PL.phase = "title";
       PL.i = 0; PL.t = 0; PL.paused = false; PL.elapsed = 0;
-      PL.shots = TLV.play === "prints" ? memShots(this.photos()) : intoShots(this.photos().map((id, p) => ({ type: "photo", src: phSrc(id), o: PH[id].o || "l", p })));
+      PL.shots = playScript(memItems(this.photos()));
       this.build();
       let last = performance.now();
       this.tick = setInterval(() => { // real elapsed time, so slow TV hardware keeps the same pace
@@ -1829,7 +1820,7 @@
       p.classList.remove("is-quiet");
       p.appendChild(card);
     },
-    playNext() { PL.id = PL.nextId; PL.i = 0; PL.t = 0; PL.phase = "title"; PL.elapsed = 0; PL.shots = memShots(this.photos()); lstate(PL.from.key).focusId = "me:" + PL.id; history.replaceState(null, "", "#play/" + PL.id); this.build(); },
+    playNext() { PL.id = PL.nextId; PL.i = 0; PL.t = 0; PL.phase = "title"; PL.elapsed = 0; PL.shots = playScript(memItems(this.photos())); lstate(PL.from.key).focusId = "me:" + PL.id; history.replaceState(null, "", "#play/" + PL.id); this.build(); },
     togglePause() { PL.paused = !PL.paused; const pp = $("#pp img", stage); if (pp) pp.src = A(PL.paused ? "icon-play-39.svg" : "icon-pause.svg"); $$(".pl-photo", stage).forEach((e) => (e.style.animationPlayState = PL.paused ? "paused" : "running")); $$(".pl-page", stage).forEach((e) => e.classList.toggle("is-paused", PL.paused)); this.wake(); },
     wake() {
       const p = $("#player", stage); if (!p) return;
@@ -1865,11 +1856,11 @@
   function shotsOf(items) {
     const shots = []; let base = null;
     items.forEach((it) => {
-      if (it.type === "video") { shots.push({ kind: "video", it }); base = null; return; }
-      if (!base) { base = it; shots.push({ kind: "hero", it }); return; }
-      shots.push({ kind: "print", it, base });
+      if (it.type === "video") { shots.push({ kind: "video", it, p: it.p }); base = null; return; }
+      if (!base) { base = it; shots.push({ kind: "hero", it, p: it.p }); return; }
+      shots.push({ kind: "print", it, base, p: it.p });
     });
-    if (items.length > 1) shots.push({ kind: "collage", items: items.slice(0, 6) });
+    if (items.length > 1) shots.push({ kind: "collage", items: items.slice(0, 6), p: items.length - 1 });
     return shots;
   }
   // 3 Dec: how a story plays is a SCRIPT (Peter, and the Stories deck, slides 8–9): a list of scenes the TV draws in order. In
@@ -1892,7 +1883,11 @@
     if (items.length > 1) shots.push({ kind: "board", items: slotted, p: items.length - 1 });
     return shots;
   }
-  const storyScript = (items) => (TLV.play === "prints" ? shotsOf(items) : intoShots(items));
+  // 3 Dec (May): ONE option decides how everything you choose to watch plays: a story, Play the timeline (and Watch while you
+  // wait), a memory, and whatever Up next plays after it. A single moment (one upload) keeps its own slideshow.
+  //   prints · the first photo comes in full screen; the second, third… land as prints over it; a collage at the end
+  //   into   · each photo full screen, then zooms out into its place in a collage that fills the screen; it holds at the end
+  const playScript = (items) => (TLV.play === "prints" ? shotsOf(items) : intoShots(items));
   // The collage's places, in a 12 × 6 grid (the first, biggest place gets the story's first photo)
   const BOARD = {
     1: [[0, 0, 12, 6]], 2: [[0, 0, 6, 6], [6, 0, 6, 6]], 3: [[0, 0, 7, 6], [7, 0, 5, 3], [7, 3, 5, 3]],
@@ -1985,7 +1980,7 @@
     story() { return TLmap[SP.list[SP.si]]; },
     load() {
       const s = this.story(), prev = SP.si > 0 ? TLmap[SP.list[SP.si - 1]] : null;
-      SP.pages = pagesOf(storyItems(s)); SP.shots = storyScript(storyItems(s)); SP.pi = 0; SP.t = 0; SP.elapsed = 0; SP.capCi = -1;
+      SP.pages = pagesOf(storyItems(s)); SP.shots = playScript(storyItems(s)); SP.pi = 0; SP.t = 0; SP.elapsed = 0; SP.capCi = -1;
       SP.phase = SP.mode === "all" && (!prev || prev.m !== s.m) ? "month" : "title";
       lstate(SP.from.key).focusId = "st:" + s.id; // Back lands on the story you got to
       markWatched(s.id); // For you: a watched story leaves the list
@@ -2008,7 +2003,7 @@
       SP.t += dt / this.pageSecs();
       if (SP.t >= 1) this.step(1, true); else this.progress();
     },
-    startPlay() { SP.phase = "play"; SP.elapsed = 0; SP.pages = pagesOf(storyItems(this.story())); SP.shots = storyScript(storyItems(this.story())); SP.pi = Math.min(SP.pi, this.count() - 1); this.build(); },
+    startPlay() { SP.phase = "play"; SP.elapsed = 0; SP.pages = pagesOf(storyItems(this.story())); SP.shots = playScript(storyItems(this.story())); SP.pi = Math.min(SP.pi, this.count() - 1); this.build(); },
     build() {
       const p = $("#player", stage); if (!p) return;
       const s = this.story(), from = storyFrom(s), care = s.fam === "community";
@@ -2763,8 +2758,8 @@
   // Items: [value, full name (for the pill), description, short button name].
   const OPTS = [
     { key: "play", store: "tlplay", title: "How a story plays", to: "story/tl-xmas", items: [
-      ["into", "Full screen, then into the collage", "3 Dec, Ed and Peter: each photo comes in full screen (portraits two or three side by side), then zooms out into its place in a collage that fills the screen; the whole collage holds at the end.", "Into the collage"],
-      ["prints", "Prints on a table (earlier)", "Each next photo lands as a print over the last, smaller, with a collage at the end. Kept to compare (Ed: too small, wasted space).", "Prints"]] },
+      ["into", "Zoom into the collage", "Stories, Play the timeline and memories (not a single moment): each photo comes in full screen (portraits two or three side by side), then zooms out into its place in a collage that fills the screen; the whole collage holds at the end. Ed and Peter, 3 Dec.", "Into the collage"],
+      ["prints", "Prints", "Stories, Play the timeline and memories (not a single moment): the first photo comes in full screen, the second, third… land as prints over it; a collage at the end.", "Prints"]] },
     { key: "look", store: "tllook2", title: "Timeline look", items: [
       ["playdepth", "Playhead + Depth", "2 Dec, Ed's direction: Playhead's line and dots, with Depth's fade. The other stories turn away and fade towards the edges. No stamps in the corner.", "Playhead + Depth"],
       ["scrap", "Scrapbook", "Bac's pick: prints on a table; plays itself as a photo diary", "Scrapbook"],
