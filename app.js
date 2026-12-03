@@ -212,7 +212,7 @@
   // First use (2 Dec, Ed): right after connecting, the moments arrive from the phone. They come newest first, so the latest are
   // there straight away and older ones fill in to the left of the timeline (the story you're on never moves). Until they're all
   // here, the timeline, and everything built from it, shows only what has arrived.
-  const FIRST = { by: "sarah", total: 128, t0: 0, greet: false, greetId: null, doneAt: 0 }; // who connected the TV, how many moments are coming
+  const FIRST = { by: "may", total: 128, t0: 0, greet: false, greetId: null, doneAt: 0 }; // who connected the TV, how many moments are coming
   // about 40 s for 128 in the prototype, fast at first
   const q = new URLSearchParams(location.search);
   // ?arrive=0.4 holds the arrival at 40% (the review page shows the loading state this way)
@@ -545,7 +545,7 @@
     },
     submit() {
       if (this.digits.length < CODE_LEN) return this.paint("Enter all 4 digits", false);
-      if (this.digits === CODE_OK) { connect("Connected to The Johnsons"); return; }
+      if (this.digits === CODE_OK) { connect("Connected to The Johnsons", "code"); return; }
       this.error = true;
       this.paint("That code didn’t work. Check the message, or ask your family to send a new one.", true);
     },
@@ -2224,7 +2224,7 @@
     const tv = '<b class="js-tv"></b>';
     return '<div class="np" aria-hidden="true"><div class="np-phone"><div class="np-screen">' +
       '<div class="np-status"><span>9:41</span><i></i></div>' +
-      '<div class="np-push"><img src="' + A("logo-emblem.svg") + '" alt=""><div><p><span>TeaTime</span><span>now</span></p><div>' + tv + " is ready. Your " + FIRST.total + " moments are on it.</div></div></div>" +
+      '<div class="np-push"><img src="' + A("logo-emblem.svg") + '" alt=""><div><p><span>TeaTime</span><span>now</span></p><div class="js-npmsg">' + tv + " is ready. Your " + FIRST.total + " moments are on it.</div></div></div>" +
       '<div class="np-app"><div class="np-title">' + esc(famName(fam)) + '</div><div class="np-row"><span class="np-chip"><i></i>' + tv + "</span><span>" + fam.members.length + " members</span></div>" +
       '<div class="np-post"><div class="np-who"><img src="' + avatarOf(by) + '" alt=""><span><b>' + PEOPLE[by].name + "</b> · just now<em>Seen on " + tv + "</em></span></div>" +
       '<div class="np-grid">' + ss.map((s) => '<i style="background-image:url(' + storyCover(s) + ')"></i>').join("") + "</div>" +
@@ -2244,7 +2244,9 @@
     mount() { this.v = ""; this.caps = false; this.paint(); },
     upper() { return this.caps || !this.v || /[ '-]$/.test(this.v); }, // Caps on, or the start of a name / word
     paint() { $("#frName", stage).textContent = this.v; $("#frPh", stage).style.display = this.v ? "none" : ""; $("#frSuf", stage).style.display = this.v ? "" : "none"; // "Mia" + a faint "’s TV": what the family will see
-      const tvName = (this.v.trim() || phoneName()) + "’s TV"; // the phone on the right follows along
+      const tvName = this.v.trim() ? this.v.trim() + "’s TV" : FIRST.via === "qr" && !isCare() ? "New TV" : phoneName() + "’s TV"; // the phone on the right follows along (scanned, nothing typed yet: "New TV", as on the phones)
+      const msg = $(".js-npmsg", stage), asking = tvName === "New TV"; // 3 Dec (mobile): until it's named, the phone says it's asking; then "May’s TV is ready"
+      if (msg && msg.dataset.asking !== String(asking)) { msg.dataset.asking = String(asking); msg.innerHTML = asking ? "Your TV is connected. It’s asking who’s watching." : '<b class="js-tv"></b> is ready. Your ' + FIRST.total + " moments are on it."; }
       $$(".js-tv", stage).forEach((e) => { if (e.textContent !== tvName) { e.textContent = tvName; e.classList.remove("is-new"); void e.offsetWidth; e.classList.add("is-new"); } });
       const up = this.upper(); // the letters on the keys show what you'll get; Shift lights up when it's on (locked) or coming by itself
       $$(".kb-key[data-k]", stage).forEach((e) => { if (/[A-Z]/.test(e.dataset.k)) e.textContent = up ? e.dataset.k : e.dataset.k.toLowerCase(); });
@@ -2545,8 +2547,9 @@
   /* ================= Router ================= */
   let current = null, currentRoute = "";
   let pendingToast = null;
-  function connect(msg) {
+  function connect(msg, via) {
     paired = true; store.set("paired", true);
+    FIRST.via = via || "qr"; // 3 Dec (mobile contract): a scanned TV is "New TV" until it names itself; one set up from a message keeps the name the family gave it
     LSTATE.home = null;
     FIRST.t0 = performance.now(); // the phone starts sending its welcome pack now
     go("name"); // 2 Dec: Who's watching? → Home, greeting you while the moments arrive (the connected message lives on the name screen)
@@ -2717,7 +2720,7 @@
     const b = e.target.closest("[data-sim]");
     if (b) {
       const s = b.dataset.sim;
-      if (s === "paired") connect("Connected to The Johnsons");
+      if (s === "paired") connect("Connected to The Johnsons", "qr");
       if (s === "newmoment") {
         if (!newMoment()) { const label = b.textContent; b.textContent = "Added to Recent (no toast off Home)"; setTimeout(() => (b.textContent = label), 2500); }
       }
