@@ -247,15 +247,8 @@
   TV = TVS[q.get("tv") === "care" || (!q.has("tv") && store.get("tv", "home") === "care") ? "care" : "home"];
   // Home is the family timeline (25 Nov: the Classic immersive-list Home was removed; its rails live on under the timeline, Show → All).
   const TLV = { view: "months", filter: "all" }; // timeline: Months or Years; which rails the Show chips picked
-  // Timeline look and behaviour (25 Nov, quick sketches for review): line (current) · playhead · string (the month mosaic was tried and removed, 25 Nov); off · step · cinema · drift
-  // 26 Nov, more looks from May’s references: scrap (a photo diary; plays itself on paper) · depth (a corridor of cards)
-  // 2 Dec (Ed): one timeline to explore for now, Playhead + Depth: Playhead's line, dots and fixed playhead, with Depth's way
-  // of letting the other stories turn away and fade into the dark towards the edges. No For you stamps in the corner.
-  // Scrapbook stays in the review panel (Bac liked it; no final choice yet), with Playhead and Depth to compare.
-  // Photo string is only reachable by link (?look=string).
-  // 3 Dec (May): Playhead + Depth is THE timeline. The other looks (Scrapbook, Playhead, Depth corridor, Photo string) are no
-  // longer offered anywhere, not even by link (?look= is ignored); their code is left in place, unused, until it's tidied away.
-  TLV.look = "playdepth";
+  // The timeline's look: Playhead + Depth (2 Dec, Ed; the only one since 3 Dec). Tried and removed along the way: Line, Month
+  // mosaic, Film reel, Tea vine, Photo string, Scrapbook (with its photo diary), Playhead carousel, Depth corridor (git history).
   // Where the Show filters live (26 Nov, to compare): chips under the timeline, or buttons at the top (each button its own page)
   TLV.tabs = "chips"; // 1 Dec: the Show filters are chips under the timeline (the "buttons at the top" option was removed)
   // 29 Nov, ideas from the client's "Next Look and Feel" deck, as options next to ours (our designs stay the default):
@@ -277,9 +270,8 @@
   // 3 Dec (Ed, Peter): how a story plays. "into": each photo comes in full screen, then zooms out into its place in a collage
   // that fills the screen; the whole collage holds at the end. "prints": the earlier prints on a table, kept to compare.
   TLV.play = pick("play", "tlplay", "into", ["into", "prints"]);
-  // For you is always on (top right of the Home hero). 1 Dec: its design follows the timeline look (May's pairs) —
-  // Playhead and Depth corridor → Stamps; Photo string and Scrapbook → Orbit.
-  Object.defineProperty(TLV, "foryou", { enumerable: true, get: () => (TLV.look === "playdepth" ? "none" : TLV.look === "string" || TLV.look === "scrap" ? "orbit" : "stamps") }); // 2 Dec: none on Playhead + Depth (Ed: the corner stamps clutter it)
+  // For you (30 Nov): two designs, Stamps and Orbit (they used to follow the timeline look). Hidden for now (FORYOU_ON).
+  TLV.foryou = "stamps";
   const FORYOU_ON = false; // 2 Dec (May): For you is hidden on every look for now, to come back to later. Its code stays; true brings it back as before.
   const PACE = () => (isCare() ? 1.5 : 1); // care TV (memory loss): everything plays 1.5× slower and captions type slower
   const AUTO = { last: 0, wait: 5000, lastStep: 0, cinema: false, timer: null }; // the timeline playing itself (Cinematic)
@@ -1013,7 +1005,7 @@
   const FY_STAMPS = [[1150, 200, -6], [1400, 250, 4], [1650, 186, -3]]; // left, top, tilt
   const FY_ORBIT = { cx: 1760, cy: 840, r: 600, ang: [145, 122, 99] }; // a circle mostly off-screen; the picks sit on its upper-left arc
   function forYouHtml() {
-    const picks = forYouPicks(); if (!FORYOU_ON || !picks.length || TLV.foryou === "none") return "";
+    const picks = forYouPicks(); if (!FORYOU_ON || !picks.length) return "";
     const d = TLV.foryou;
     if (d === "stamps") return '<div class="fy-set fy-d-stamps">' + picks.map((p, i) => { const [l, t, ang] = FY_STAMPS[i], x = p.s;
         const label = p.kind === "new" ? "New" + (fyWho(p) ? DOT + fyWho(p) : "") : p.kind === "fav" ? HEART + " Favourite" : fyWord(p);
@@ -1120,7 +1112,6 @@
     }
     if (r.type !== "timeline") return null;
     let c = 0, html = "";
-    const look = TLV.look;
     if (TLV.view === "years") {
       html = r.items.map((it) => {
         const list = tlStories().filter((s) => s.m.startsWith(it.y)), cover = storyCover(list.slice().sort((a, b) => storyFrom(b).length - storyFrom(a).length)[0]);
@@ -1128,29 +1119,21 @@
           '><div class="scrim"></div><b>' + it.y + "</b><span>" + list.length + (list.length === 1 ? " story" : " stories") + '</span></div><i class="tl-dot"></i></div></div><div class="tl-mlabel">' + it.y + "</div></div>";
       }).join("");
     } else {
-      const ss = tlStories(), months = tlMonths(), seenYear = {};
+      const ss = tlStories(), months = tlMonths();
       html = months.map((mo) => {
         const inMonth = ss.filter((s) => s.m === mo); // (30 Nov: the "Sarah and Ed joined" markers on the line were removed)
         const cards = inMonth.map((s) => {
-          const shared = storyFrom(s).length > 1, nf = storyNewFrom(s), vid = storyItems(s).some((x) => x.type === "video"), i = c;
-          // Photo string: each polaroid hangs a little lower or higher and tilts a little, like on a real string
-          // Scrapbook: prints dropped on a table, each a little higher or lower and turned.
-          const hang = look === "string" ? ' style="--sy:' + Math.round(22 + 22 * Math.sin(i * 1.7)) + "px;--rot:" + (i % 2 ? 2.6 : -2.2) + "deg;--sd:" + (i % 3) * -1.3 + 's"'
-            : look === "scrap" ? ' style="--sy:' + Math.round(10 + 26 * Math.sin(i * 2.3)) + "px;--rot:" + [-5, 3.5, -2, 6, -4, 2][i % 6] + 'deg"' : "";
-          return '<div class="tl-story' + (shared ? " is-shared" : "") + '"' + hang + "><div" + at(ST(s.id), c++, "tl-thumb", ' style="background-image:url(' + storyCover(s) + ')"') + ">" +
-            (nf ? '<span class="pill-new">New</span>' : "") + (vid ? '<span class="tl-vid"><img src="' + A("icon-play.svg") + '" alt=""></span>' : "") +
-            (look === "string" ? '<span class="pol-cap">' + s.d + " " + MONTHS[+s.m.slice(5) - 1].slice(0, 3) + (seenYear[s.m.slice(0, 4)] ? "" : ((seenYear[s.m.slice(0, 4)] = 1), " " + s.m.slice(0, 4))) + "</span>" : "") + '</div><i class="tl-dot"></i></div>'; // the first print of each year says the year
+          const shared = storyFrom(s).length > 1, nf = storyNewFrom(s), vid = storyItems(s).some((x) => x.type === "video");
+          return '<div class="tl-story' + (shared ? " is-shared" : "") + '"><div' + at(ST(s.id), c++, "tl-thumb", ' style="background-image:url(' + storyCover(s) + ')"') + ">" +
+            (nf ? '<span class="pill-new">New</span>' : "") + (vid ? '<span class="tl-vid"><img src="' + A("icon-play.svg") + '" alt=""></span>' : "") + '</div><i class="tl-dot"></i></div>';
         }).join("");
         const lbl = MONTHS[+mo.slice(5) - 1].slice(0, 3) + (mo.endsWith("-01") || mo === months[0] ? " " + mo.slice(0, 4) : "");
         return '<div class="tl-month' + (inMonth.length ? "" : " is-empty") + '" data-m="' + mo + '"><div class="tl-stories">' + (cards || '<div class="tl-story tl-gap"><i class="tl-dot"></i></div>') + '</div><div class="tl-mlabel">' + lbl + "</div></div>";
       }).join("");
     }
-    return '<section class="row row-timeline look-' + look + '" data-row="' + ri + '">' +
-      (look === "playhead" || look === "playdepth" ? '<div class="tl-ghost" id="tlGhost"></div>' + (look === "playhead" ? '<i class="tl-playhead"></i>' : "") : "") + // 3 Dec (May): no playhead arrow on Playhead + Depth; it pointed into the centre card's photo, and the big pink dot already marks the place
-      "" +
-      '<div class="tl-tilt"><div class="tiles tl-tiles">' + (look === "depth" ? '<div class="depth-month" id="depthMonth"></div>' : "") + (look === "string" ? '<svg class="tl-string" id="tlString"><path></path></svg>' : "") +
-      (look === "scrap" ? '<div class="scrap-note" id="scrapNote"><svg viewBox="0 0 120 90"><path d="M8 10 C 40 4, 92 18, 96 70"></path><path d="M84 60 L96 72 L104 56"></path></svg><span></span></div>' : "") +
-      '<div class="tl-line"><i class="tl-fill" id="tlFill"></i></div>' + html + "</div></div></section>";
+    // the month's name huge and faint behind; no playhead arrow (3 Dec, May: it pointed into the centre card; the big pink dot marks the place)
+    return '<section class="row row-timeline look-playdepth" data-row="' + ri + '"><div class="tl-ghost" id="tlGhost"></div>' +
+      '<div class="tl-tilt"><div class="tiles tl-tiles"><div class="tl-line"><i class="tl-fill" id="tlFill"></i></div>' + html + "</div></div></section>";
   }
   // The strip's real length (the last month's right edge; scrollWidth would include the line running off-screen)
   const tlWidth = (tiles) => { const last = tiles.lastElementChild; return last ? last.offsetLeft + last.offsetWidth : 0; };
@@ -1164,18 +1147,11 @@
     fill.parentNode.style.width = tlWidth(tiles) + "px";
     fill.style.width = story.offsetLeft + story.offsetWidth / 2 + "px"; // offsets are relative to the timeline strip
     $$(".tl-month", stage).forEach((m) => m.classList.toggle("is-cur", m === month));
-    if (TLV.look === "playhead" || TLV.look === "playdepth") { // cards shrink and fade the further they are from the playhead; the month's name sits huge behind
-      if (TLV.look === "playhead") $$(".tl-thumb", tiles).forEach((t) => { const d = Math.min(3, Math.abs(+t.dataset.c - fc)); t.className = t.className.replace(/ ?pd\d/g, "") + " pd" + d; });
-      else playDepth(tiles, fc, el);
-      const g = $("#tlGhost", stage), m = month && month.dataset.m;
-      if (g && m && g.dataset.m !== m) { g.dataset.m = m; g.classList.remove("is-in"); void g.offsetWidth; g.textContent = /^\d{4}$/.test(m) ? m : MONTHS[+m.slice(5) - 1]; g.classList.add("is-in"); }
-    }
-    if (TLV.look === "string") drawString(tiles);
-    if (TLV.look === "depth") layoutDepth(tiles, el, month);
-    if (TLV.look === "scrap") placeScrapNote(tiles, el);
+    playDepth(tiles, fc, el); // the cards gather around the playhead, turned and fading (below)
+    const g = $("#tlGhost", stage), m = month && month.dataset.m; // the month's name sits huge behind
+    if (g && m && g.dataset.m !== m) { g.dataset.m = m; g.classList.remove("is-in"); void g.offsetWidth; g.textContent = /^\d{4}$/.test(m) ? m : MONTHS[+m.slice(5) - 1]; g.classList.add("is-in"); }
     st.tlCol = fc;
     $$(".tl-thumb.is-cur", tiles).forEach((t) => t !== el && t.classList.remove("is-cur")); el.classList.add("is-cur"); // the others dim
-    if (AUTO.cinema && TLV.look === "scrap") scrapShow(el.dataset.key.slice(3));
   }
   // Playhead + Depth (2 Dec): Playhead's line, dots, month names and fixed playhead; Depth's corridor of cards above it.
   // 2 Dec (May, after seeing it): the cards gather around the playhead the way Depth stacks them (close, overlapping as they
@@ -1198,94 +1174,6 @@
     });
     if (first) requestAnimationFrame(() => requestAnimationFrame(() => $$(".tl-thumb", tiles).forEach((t) => (t.style.transition = ""))));
   }
-  // Depth corridor: the focused story faces you, right of centre; older stories recede into the dark on the left, newer ones on the right.
-  // 1 Dec (May: "not smooth"): the strip itself no longer scrolls — before, the strip slid one way while every card slid back
-  // the other, on two different timings, so cards wobbled. Now the strip stays still and each card moves straight to its place
-  // in the corridor, all on one timing. The month sits under the focused card (it was a pink pill floating on the left).
-  const DEPTH_X = 820; // where the focused card's centre sits on the strip
-  function layoutDepth(tiles, el, month) {
-    const thumbs = $$(".tl-thumb", tiles), fi = thumbs.indexOf(el);
-    const first = !tiles.dataset.depth; tiles.dataset.depth = "1";
-    thumbs.forEach((t, i) => {
-      const st = t.closest(".tl-story"), home = st.offsetLeft + st.offsetWidth / 2; // where the card would sit in the strip
-      const d = i - fi, a = Math.abs(d), s = Math.sign(d);
-      const tx = a ? s * (235 + (a - 1) * 82) : 0; // where it should appear, measured from the focused card
-      const z = a ? -200 - a * 170 : 0;
-      if (first) st.style.transition = "none"; // the first layout lands without flying in
-      st.style.transform = "translateX(" + Math.round(DEPTH_X + tx - home) + "px) perspective(1100px) translateZ(" + z + "px) rotateY(" + (a ? -s * 64 : 0) + "deg)";
-      st.style.opacity = a > 9 ? 0 : Math.max(0.18, 1 - a * 0.09);
-      st.style.zIndex = 50 - a;
-    });
-    if (first) requestAnimationFrame(() => requestAnimationFrame(() => thumbs.forEach((t) => (t.closest(".tl-story").style.transition = ""))));
-    const b = $("#depthMonth", stage), m = month && month.dataset.m;
-    if (b && m) { const txt = /^\d{4}$/.test(m) ? m : MONTHS[+m.slice(5) - 1] + " " + m.slice(0, 4); if (b.textContent !== txt) { b.textContent = txt; b.classList.remove("is-in"); void b.offsetWidth; b.classList.add("is-in"); } }
-  }
-  // Scrapbook: a handwritten note with an arrow points at the focused print (its place, or its date)
-  function placeScrapNote(tiles, el) {
-    const n = $("#scrapNote", tiles); if (!n) return;
-    const it = el.dataset.key || "", s = it.startsWith("st:") && TLmap[it.slice(3)];
-    if (!s) { n.classList.remove("is-in"); return; }
-    const story = el.closest(".tl-story");
-    $("span", n).textContent = s.place ? "at " + s.place : s.d + " " + MONTHS[+s.m.slice(5) - 1];
-    n.style.left = Math.round(story.offsetLeft - 60) + "px";
-    n.classList.remove("is-in"); void n.offsetWidth; n.classList.add("is-in");
-  }
-  /* ----- Scrapbook look: when the timeline plays itself, it turns into a photo diary on paper ----- */
-  // The story's photos are dropped onto the page one by one and drift slowly left; handwritten notes with arrows say where and
-  // who; the title and the caption (typed out) sit on the right in a serif; a strip of every story runs along the bottom.
-  const SCRAP_SLOTS = [[90, 210, 330, -6], [330, 120, 300, 4], [560, 300, 340, -3], [190, 520, 300, 5], [800, 160, 280, -5]]; // x, y, width, turn
-  // 1 Dec: a story with a video. The video is the biggest print on the page and plays inside its white border, silently and once
-  // (sound is for when you choose to watch: OK opens the story); up to three photos land around it. The diary waits for the
-  // video to finish before it moves on (never longer than 40 s), then gives it 2.5 s to rest.
-  const SCRAP_VIDEO = { l: [70, 150, 640, -2], p: [150, 60, 380, -3] }, SCRAP_AROUND = [[760, 90, 300, 5], [800, 450, 290, -4], [520, 600, 260, 6]];
-  function scrapShow(id) {
-    const book = $("#scrapbook", stage), s = TLmap[id]; if (!book || !s) return;
-    if (book.dataset.id === id) return;
-    book.dataset.id = id;
-    $$(".scrap-page:not(.is-out)", book).forEach((old) => { old.classList.remove("is-on"); old.classList.add("is-out"); setTimeout(() => old.remove(), 900); });
-    const all = storyItems(s), vid = all.find((x) => x.type === "video"), from = storyFrom(s);
-    const its = vid ? [vid].concat(all.filter((x) => x.type !== "video").slice(0, 3)) : all.slice(0, 5);
-    const few = !vid && its.length <= 2; // one or two photos: bigger prints, so the page never looks empty
-    const prints = its.map((x, i) => {
-      if (x === vid) { // the video print: its own shape (a phone video stands tall), a small "Video" tag on its corner
-        const [l, t, w, r] = SCRAP_VIDEO[x.o === "p" ? "p" : "l"], h = Math.round(x.o === "p" ? w * 1.72 : w * 0.5625);
-        return '<div class="scrap-print is-video" style="left:' + l + "px;top:" + t + "px;width:" + w + "px;height:" + h + "px;--r:" + r + "deg;--i:" + i + ";background-image:url(" + x.poster + ')">' +
-          '<video src="' + x.src + '" poster="' + x.poster + '" muted playsinline preload="auto"></video><span class="scrap-vtag"><img src="' + A("icon-play.svg") + '" alt="">Video</span></div>';
-      }
-      const [l, t, w, r] = vid ? SCRAP_AROUND[i - 1] : few ? [[110, 190, 460, -5], [540, 130, 420, 4]][i] : SCRAP_SLOTS[i], h = Math.round(x.o === "p" ? w * 1.3 : w * 0.72);
-      return '<div class="scrap-print" style="left:' + l + "px;top:" + (x.o === "p" ? t - 40 : t) + "px;width:" + w + "px;height:" + h + "px;--r:" + r + "deg;--i:" + i + ";background-image:url(" + (x.poster || x.src) + ')"></div>';
-    }).join("");
-    const ss = tlStories(), strip = ss.map((x) => '<i class="' + (x.id === id ? "is-on" : "") + '" style="background-image:url(' + storyCover(x) + ')"></i>').join("");
-    const note1 = s.place ? s.place : storyDate(s), note2 = from.length > 1 ? "from " + names(from) : PEOPLE[from[0]] ? PEOPLE[from[0]].name + "’s photos" : "";
-    const p = document.createElement("div");
-    p.className = "scrap-page" + (few ? " is-few" : "") + (vid ? " has-video" : "");
-    p.innerHTML = '<div class="scrap-photos">' + prints +
-      '<div class="scrap-hand h1"><span>' + esc(note1) + '</span><svg viewBox="0 0 120 90"><path d="M10 12 C 50 2, 96 24, 92 76"></path><path d="M80 66 L92 78 L102 62"></path></svg></div>' +
-      (note2 ? '<div class="scrap-hand h2"><svg viewBox="0 0 120 90"><path d="M100 80 C 60 86, 18 64, 22 14"></path><path d="M10 26 L22 12 L34 26"></path></svg><span>' + esc(note2) + "</span></div>" : "") +
-      '</div><div class="scrap-text"><h1>' + esc(storyTitle(s)) + '.</h1><p class="tw" data-text="' + esc(tlParts(s)[0].cap) + '"></p></div>' +
-      '<div class="scrap-strip"><b>' + MONTHS[+s.m.slice(5) - 1] + " " + s.m.slice(0, 4) + "</b><div>" + strip + "</div></div>";
-    book.appendChild(p);
-    requestAnimationFrame(() => p.classList.add("is-on"));
-    setTimeout(() => typeInto($(".tw", p), $(".tw", p).dataset.text, 30), 700);
-    const v = $("video", p);
-    AUTO.hold = v || null;
-    if (v) {
-      v.addEventListener("ended", () => { if (AUTO.hold === v) { AUTO.hold = null; AUTO.lastStep = performance.now() - (8000 * PACE() - 2500); } });
-      setTimeout(() => { if (v.isConnected && AUTO.cinema) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } }, 900); // once it has landed
-    }
-  }
-  // Photo string: a string that sags between the pegs the polaroids hang from, and runs off both ends of the screen
-  function drawString(tiles) {
-    const svg = $("#tlString", tiles); if (!svg) return;
-    const w = tlWidth(tiles), pts = [[-2400, 16]];
-    $$(".tl-story", tiles).forEach((s) => { const sy = parseFloat(s.style.getPropertyValue("--sy")) || 34; pts.push([s.offsetLeft + s.offsetWidth / 2, s.querySelector(".tl-thumb") ? sy - 6 : 30]); });
-    pts.push([w + 2400, 16]);
-    let d = "M" + pts[0][0] + " " + pts[0][1];
-    for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; d += " Q" + (x0 + x1) / 2 + " " + (Math.max(y0, y1) + Math.min(46, Math.abs(x1 - x0) / 9)) + " " + x1 + " " + y1; }
-    svg.setAttribute("width", w + 4800); svg.style.left = "-2400px";
-    svg.firstChild.setAttribute("d", d); svg.setAttribute("viewBox", "-2400 0 " + (w + 4800) + " 140");
-  }
-
   /* ----- The timeline playing itself: Cinematic (26 Nov: the one behaviour; Auto-step and Continuous drift were tried and removed) ----- */
   // Left alone on the timeline, every 8 s the focus moves on to the next story (the hero changes, the caption types out, round
   // again from the oldest) and everything but the photo, the story text and a thin line fades away.
@@ -1298,8 +1186,6 @@
   }
   function setCinema(on) {
     AUTO.cinema = on; const h = stage.querySelector(".tlhome"); if (h) h.classList.toggle("is-cinema", on);
-    const book = $("#scrapbook", stage); // Scrapbook: the photo diary opens over the screen while the timeline plays itself
-    if (book) { if (on) { const f = focused && focused.dataset.key; if (f && f.startsWith("st:")) scrapShow(f.slice(3)); } else { book.dataset.id = ""; book.innerHTML = ""; } }
   }
   function autoTick(scr) {
     const now = performance.now();
@@ -1310,7 +1196,6 @@
     if (now - AUTO.last < AUTO.wait) return;
     if (!AUTO.cinema) setCinema(true);
     const n = scr.rows[tr].items.length;
-    if (AUTO.hold && AUTO.hold.isConnected && !AUTO.hold.ended && now - AUTO.lastStep < 40000) return; // Scrapbook: a video plays to its end first
     if (now - AUTO.lastStep < 8000 * PACE()) return;
     AUTO.lastStep = now;
     const next = scr.el(tr, ((st.cols[tr] || 0) + 1) % n);
@@ -1323,13 +1208,8 @@
     // First use: the newest story plays behind "Welcome, Lisa." until you move to another story (or leave Home)
     greetCopy(it) { if (!FIRST.greet) return null; if (FIRST.greetId == null) FIRST.greetId = it.id; if (it.id !== FIRST.greetId) { FIRST.greet = false; return null; } return greetHtml(); },
     idleHero: (scr) => { const tr = tlRowOf(scr); return tr < 0 ? null : scr.item(tr, Math.min(lstate("home").cols[tr] || 0, scr.rows[tr].items.length - 1)); },
-    // Playhead (and Playhead + Depth): the focused story always sits in the middle, on the playhead. Depth corridor: the strip stays still (layoutDepth
-    // moves each card to its place instead).
-    tlOffset(tiles, cel) {
-      if (TLV.look === "depth") return 0;
-      const x = { playhead: 880, playdepth: 880 }[TLV.look]; if (x == null) return null;
-      const s = cel.closest(".tl-story"); return s.offsetLeft + s.offsetWidth / 2 - x;
-    },
+    // the focused story always sits in the middle, on the playhead; the strip slides under it
+    tlOffset(tiles, cel) { const s = cel.closest(".tl-story"); return s.offsetLeft + s.offsetWidth / 2 - 880; },
     keyHook: (k, scr, st) => fyKeys(k, scr, st),
     actHook(a, el, scr) {
       if (a === "fy") { playPick(el.dataset.id, scr); return true; }
@@ -1337,12 +1217,10 @@
     },
     onMount(scr) {
       const home = $(".tlhome", stage);
-      home.classList.add("tlk-" + TLV.look); // "tlk-" so it never clashes with the timeline parts (tl-line…)
       if (tlRowOf(scr) >= 0) home.insertAdjacentHTML("beforeend", forYouHtml()); // For you: on the Timeline page only
       // 3 Dec (Ed, May): a sign there is more below. A down arrow in the middle, under the timeline, that bobs twice when Home opens;
       // it goes once you move down to the chips and rails (and while the timeline plays itself). Clicking it goes down too.
       const tr = tlRowOf(scr); if (tr >= 0 && scr.rows[tr + 1]) home.insertAdjacentHTML("beforeend", '<div class="more-below" data-jump="' + (tr + 1) + '" title="More below"></div>');
-      if (TLV.look === "scrap") home.insertAdjacentHTML("beforeend", '<div class="scrapbook" id="scrapbook"></div>');
       const chipEl = $("#chip", stage); if (FIRST.t0 && TLV.arrpos === "top" && chipEl) chipEl.insertAdjacentHTML("beforebegin", arrBox()); // first use: the arriving status in the top bar
       AUTO.last = performance.now(); AUTO.wait = 5000; AUTO.lastStep = performance.now(); setCinema(false); clearInterval(AUTO.timer); AUTO.timer = setInterval(() => autoTick(scr), 50);
       scr.arrCount = tlStories().length; scr.arrDone = !arriving(); clearInterval(scr.arrIv);
@@ -2745,7 +2623,7 @@
   setInterval(() => $$("[data-clock]", stage).forEach((el) => (el.textContent = timeLabel(new Date()) + DOT + TV.name)), 10000);
 
   /* ================= Review panel ================= */
-  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.look !== "playdepth" ? "look=" + TLV.look : "", TLV.play !== "into" ? "play=" + TLV.play : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
+  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.play !== "into" ? "play=" + TLV.play : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
   // This TV: two side-by-side buttons, Home (Lisa's TV) and Care Home (Margaret's TV)
   const tvSeg = $("#tvkind");
   const showTv = () => $$("#tvkind [data-tv]").forEach((b) => { const on = b.dataset.tv === TV.kind; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); });

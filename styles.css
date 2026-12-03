@@ -489,9 +489,6 @@ body.panel-hidden .viewport { left: 0; }
 .amb-chip b { font: 500 28px/34px Outfit, sans-serif; color: rgba(255,255,255,.8); }
 .amb-chip p { margin-top: 12px; font: 400 32px/46px Rubik, sans-serif; color: #fff; display: block; -webkit-line-clamp: unset; overflow: visible; text-wrap: pretty; }
 
-
-
-
 /* ---------- Real video in the viewer ---------- */
 .v-video { width: 1920px; height: 1080px; object-fit: cover; background: #000; animation: none; }
 .v-pframe.has-video { overflow: hidden; }
@@ -638,42 +635,15 @@ body.panel-hidden .viewport { left: 0; }
 /* ---------- Timeline looks (25 Nov sketches, review panel → Timeline look) ---------- */
 .row-timeline { position: relative; }
 
-/* 1 · Playhead carousel: a fixed pink playhead in the middle; the year slides under it.
-   Cards shrink and fade with distance; the month's name sits huge and faint behind. */
-.look-playhead .tl-stories { gap: 64px; }
-.look-playhead .tl-thumb { transition: transform .45s var(--ease), opacity .45s, box-shadow .2s, border-width .2s; }
-.look-playhead .tl-thumb.pd1 { transform: scale(.9); opacity: .85; }
-.look-playhead .tl-thumb.pd2 { transform: scale(.78); opacity: .6; }
-.look-playhead .tl-thumb.pd3 { transform: scale(.66); opacity: .38; }
-.look-playhead .tl-thumb.is-focus { transform: scale(1.32) translateY(-8px); opacity: 1; }
-.tl-playhead { position: absolute; left: 958px; top: 176px; width: 4px; height: 48px; border-radius: 2px; z-index: 2; background: linear-gradient(rgba(246,58,144,0), var(--pink)); box-shadow: 0 0 16px rgba(246,58,144,.8); pointer-events: none; }
-.tl-playhead::after { content: ""; position: absolute; left: -8px; top: 48px; border: 10px solid transparent; border-bottom-color: var(--pink); transform: translateY(-4px) rotate(180deg); }
+/* The timeline (Playhead + Depth): the month's name sits huge and faint behind */
 .tl-ghost { position: absolute; left: 0; right: 0; top: -250px; z-index: 0; text-align: center; white-space: nowrap; pointer-events: none; font: 700 300px/1 Outfit, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: rgba(255,255,255,.07); }
 .tl-ghost.is-in { animation: ghost-in .9s var(--ease) both; }
 @keyframes ghost-in { from { opacity: 0; translate: 0 40px; } to { opacity: 1; translate: 0 0; } }
 
-/* 2 · Photo string: polaroids hang from a sagging string, swaying a little; the focused one lifts and straightens. */
-.look-string .tl-line, .look-string .tl-dot { display: none; }
-.look-string .tl-stories { align-items: flex-start; height: 258px; gap: 46px; padding-top: 8px; }
-.look-string .tl-story { position: relative; translate: 0 var(--sy, 30px); }
-.look-string .tl-story::before { content: ""; position: absolute; left: 50%; top: -14px; z-index: 3; width: 12px; height: 26px; margin-left: -6px; border-radius: 3px; background: #d9b48a; box-shadow: 0 2px 4px rgba(0,0,0,.45); }
-.look-string .tl-story.is-shared::before { background: var(--pink); }
-.look-string .tl-gap::before { display: none; }
-.look-string .tl-thumb { width: 220px; height: 166px; overflow: visible; border: 10px solid #fbf8f2; border-bottom-width: 44px; border-radius: 6px; background-clip: padding-box; background-origin: padding-box; box-shadow: 0 14px 28px rgba(0,0,0,.55); transform-origin: 50% -14px; rotate: var(--rot); animation: swing 5.5s ease-in-out var(--sd) infinite; }
-.look-string .tl-story.is-shared .tl-thumb { box-shadow: 0 14px 28px rgba(0,0,0,.55); }
-.look-string .tl-thumb.is-focus { rotate: 0deg; animation: none; transform: translateY(-12px) scale(1.14); border-width: 10px 10px 44px; border-color: #fff !important; box-shadow: 0 18px 40px rgba(0,0,0,.6), var(--glow); }
-.look-string .tl-story.is-shared .tl-thumb.is-focus { box-shadow: 0 18px 40px rgba(0,0,0,.6), var(--glow); }
-@keyframes swing { 0%, 100% { rotate: var(--rot); } 50% { rotate: calc(var(--rot) * -0.7); } }
-.pol-cap { position: absolute; left: 0; right: 0; bottom: -40px; text-align: center; font: 600 30px/34px Caveat, cursive; color: #3a2d45; }
-.look-string .tl-thumb .pill-new { top: 8px; left: 8px; }
-.tl-string { position: absolute; top: 0; height: 140px; overflow: visible; pointer-events: none; z-index: 0; }
-.tl-string path { fill: none; stroke: rgba(255,255,255,.5); stroke-width: 2.5; }
-.look-string .tl-mlabel { margin-top: 0; }
-
 /* B · Cinematic: while the timeline plays by itself, everything but the photo, the caption and a thin line fades away */
 .tlhome .topbar, .tlhome .row { transition: opacity 1s var(--ease); }
 .tlhome.is-cinema .topbar, .tlhome.is-cinema .row-tlbar, .tlhome.is-cinema .row-chips, .tlhome.is-cinema .row:not(.row-timeline) { opacity: 0; }
-.tlhome.is-cinema .row-timeline .tl-thumb, .tlhome.is-cinema .tl-string, .tlhome.is-cinema .tl-story::before, .tlhome.is-cinema .tl-ghost { opacity: 0; transition: opacity 1s var(--ease); }
+.tlhome.is-cinema .row-timeline .tl-thumb, .tlhome.is-cinema .tl-ghost { opacity: 0; transition: opacity 1s var(--ease); }
 .tlhome.is-cinema .home-hero { top: 330px; }
 .tlhome.is-cinema .fade-bottom { opacity: .55; transition: opacity 1s; }
 
@@ -716,68 +686,6 @@ body.panel-hidden .viewport { left: 0; }
 
 /* ================= 26 Nov: more timeline looks, top buttons, butterfly opening ================= */
 .row-timeline { position: relative; }
-
-/* 3 · Scrapbook: prints dropped on a table, handwritten month names and notes */
-.look-scrap .tl-line { height: 0; background: none; border-top: 3px dashed rgba(255,255,255,.3); top: 232px; }
-.look-scrap .tl-fill, .look-scrap .tl-dot { visibility: hidden; }
-.look-scrap .tl-stories { align-items: flex-start; height: 250px; gap: 0; padding-top: 6px; }
-.look-scrap .tl-story { position: relative; margin: 0 -8px; translate: 0 var(--sy, 20px); }
-.look-scrap .tl-thumb { width: 250px; height: 172px; border: 9px solid #fbf8f2; border-radius: 4px; background-clip: padding-box; background-origin: padding-box; rotate: var(--rot); box-shadow: 0 12px 26px rgba(0,0,0,.5); transform-origin: center; }
-.look-scrap .tl-story.is-shared .tl-thumb { box-shadow: 0 12px 26px rgba(0,0,0,.5); border-color: #ffd9ea; }
-.look-scrap .tl-story:has(.is-focus) { z-index: 5; }
-.look-scrap .tl-thumb.is-focus { rotate: 0deg; transform: translateY(-10px) scale(1.16); border-width: 9px; border-color: #fff; box-shadow: 0 20px 40px rgba(0,0,0,.6), var(--glow); }
-.look-scrap .tl-mlabel { font: 600 40px/40px Caveat, cursive; color: rgba(255,255,255,.82); }
-.look-scrap .tl-month.is-cur .tl-mlabel { color: #ff9cc8; font-weight: 600; }
-.scrap-note { position: absolute; top: -14px; z-index: 6; width: 220px; height: 110px; color: #fff; pointer-events: none; opacity: 0; }
-.scrap-note span { position: absolute; left: 0; top: 0; font: 600 36px/38px Caveat, cursive; color: #fff; white-space: nowrap; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
-.scrap-note svg { position: absolute; left: 96px; top: 26px; width: 100px; height: 76px; overflow: visible; }
-.scrap-note path, .scrap-hand path { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 200; stroke-dashoffset: 200; }
-.scrap-note.is-in { animation: note-in .4s .25s var(--ease) forwards; }
-.scrap-note.is-in path { animation: draw .7s .45s ease-out forwards; }
-@keyframes note-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes draw { to { stroke-dashoffset: 0; } }
-
-/* Scrapbook, playing itself: the photo diary on paper */
-.scrapbook { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .9s var(--ease);
-  /* 1 Dec: a TeaTime page instead of cream paper — deep plum lit by the logo's colours (purple top left, magenta bottom right, a
-     little gold), so the white prints stand out like photos laid on a dark album page */
-  background: radial-gradient(1000px 680px at 16% 20%, rgba(97,0,165,.42), transparent 70%), radial-gradient(900px 640px at 88% 86%, rgba(210,6,97,.30), transparent 70%),
-    radial-gradient(620px 420px at 74% 12%, rgba(242,181,59,.12), transparent 70%), #160f22; }
-.tlhome.is-cinema .scrapbook { opacity: 1; }
-.scrap-page { position: absolute; inset: 0; transition: transform 1s var(--ease), opacity .8s; }
-.scrap-page.is-out { transform: translateX(-260px); opacity: 0; }
-.scrap-photos { position: absolute; left: 60px; top: 70px; width: 1150px; height: 820px; animation: scrap-drift 10s linear both; }
-@keyframes scrap-drift { from { transform: translateX(70px); } to { transform: translateX(-50px); } }
-.scrap-print { position: absolute; background: center/cover no-repeat #ddd; border: 12px solid #fff; border-radius: 5px; box-shadow: 0 22px 48px rgba(0,0,0,.55); rotate: var(--r); opacity: 0; transform: translateY(-50px) scale(1.1);
-  transition: opacity .6s, transform .8s cubic-bezier(.2,.9,.3,1.15); transition-delay: calc(var(--i) * 170ms + 150ms); }
-.scrap-page.is-on .scrap-print { opacity: 1; transform: none; }
-.scrap-hand { position: absolute; display: flex; align-items: flex-start; gap: 6px; color: #ffb3d4; font: 600 44px/46px Caveat, cursive; white-space: nowrap; opacity: 0; transition: opacity .5s 1s; }
-.scrap-hand svg { width: 110px; height: 82px; overflow: visible; margin-top: 18px; }
-.scrap-hand.h1 { left: 110px; top: 30px; }
-.scrap-hand.h2 { left: 760px; top: 620px; }
-.scrap-page.is-few .scrap-hand.h1 { left: 150px; top: 40px; }
-.scrap-page.is-few .scrap-hand.h2 { left: 400px; top: 560px; }
-.scrap-page.is-on .scrap-hand { opacity: 1; }
-.scrap-page.is-on .scrap-hand path { animation: draw .8s 1.15s ease-out forwards; }
-.scrap-text { position: absolute; left: 1250px; top: 290px; width: 580px; color: #fff; }
-.scrap-text h1 { margin: 0; font: 400 66px/72px "DM Serif Display", Georgia, serif; opacity: 0; transform: translateY(14px); transition: opacity .7s .4s, transform .7s .4s var(--ease); }
-.scrap-page.is-on .scrap-text h1 { opacity: 1; transform: none; }
-.scrap-text p { margin: 20px 0 0; font: 400 40px/52px "DM Serif Display", Georgia, serif; color: rgba(255,255,255,.78); }
-.scrap-text .tw-caret { background: #ff7ab8; }
-.scrap-strip { position: absolute; left: 0; right: 0; bottom: 64px; text-align: center; }
-.scrap-strip b { display: block; margin-bottom: 12px; font: 500 22px/26px Rubik, sans-serif; color: rgba(255,255,255,.6); }
-.scrap-strip div { display: inline-flex; gap: 6px; align-items: center; }
-.scrap-strip i { width: 64px; height: 44px; border-radius: 3px; background: center/cover no-repeat; opacity: .5; transition: all .4s var(--ease); }
-.scrap-strip i.is-on { width: 78px; height: 54px; opacity: 1; outline: 3px solid #f63a90; outline-offset: 3px; }
-
-/* 4 · Depth corridor: the focused story faces you; the rest recede into the dark either side */
-.look-depth .tl-line, .look-depth .tl-dot, .look-depth .tl-mlabel, .look-depth .tl-gap { visibility: hidden; }
-.look-depth .tl-story { position: relative; transition: transform .6s var(--ease), opacity .45s; }
-.look-depth .tl-thumb { width: 300px; height: 200px; border-radius: 8px; border: 2px solid rgba(255,255,255,.22); box-shadow: 0 24px 60px rgba(0,0,0,.7); }
-.look-depth .tl-thumb.is-focus { transform: scale(1.22) translateY(-8px); border: 4px solid #fff; box-shadow: 0 30px 70px rgba(0,0,0,.7), var(--glow); }
-
-
-
 
 /* Home filters as buttons at the top (compare with the chips under the timeline) */
 
@@ -1011,23 +919,6 @@ body.bare .viewport { left: 0 !important; }
 .tlhome .tlbar .tl-seg .btn { padding: 6px 20px; font-size: 24px; line-height: 30px; background: transparent; }
 .tlhome .tlbar .tl-seg .btn.is-on { background: rgba(255,255,255,.92); color: #1a1226; }
 .tlhome .tlbar .tl-seg .btn.is-focus { padding: 5px 19px; }
-/* Photo string: no month names under the string (each print's handwritten date already says it); empty months take no room */
-.look-string .tl-mlabel { visibility: hidden; } /* keeps the row its height, so the chips stay where they were */
-.look-string .tl-month.is-empty { display: none; }
-/* Depth corridor: one smooth motion per card; the month sits under the focused card, fading in when it changes */
-.look-depth .tl-story { transition: transform .6s var(--ease), opacity .6s var(--ease); will-change: transform, opacity; }
-.depth-month { position: absolute; left: 520px; width: 600px; top: 222px; z-index: 60; text-align: center; padding-left: 0; font: 500 30px/36px Outfit, sans-serif; color: #ff7ab8; text-shadow: 0 2px 10px rgba(0,0,0,.6); pointer-events: none; }
-.depth-month.is-in { animation: fade-up-full .5s var(--ease) both; }
-.tlhome.is-cinema .depth-month { opacity: 0; }
-
-/* ================= 1 Dec: Scrapbook diary — a video plays inside a print; the second note in gold ================= */
-.scrap-hand.h2 { color: #ffd27a; }
-.scrap-print.is-video { overflow: hidden; z-index: 2; background-color: #000; }
-.scrap-print.is-video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.scrap-vtag { position: absolute; left: 14px; bottom: 14px; display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 10px; border-radius: 18px; background: rgba(20,14,30,.72); color: #fff; font: 500 20px/24px Outfit, sans-serif; }
-.scrap-vtag img { width: 20px; height: 20px; }
-.scrap-page.has-video .scrap-hand.h1 { left: 90px; top: 0; }
-.scrap-page.has-video .scrap-hand.h2 { left: 520px; top: 560px; }
 
 /* ================= 1 Dec: one height for the hero buttons; a soft shade behind For you ================= */
 /* Months · Years matches Play the timeline: same height (57) and the same text size (27 px). Play still leads by being solid white. */
@@ -1237,3 +1128,4 @@ body.bare .viewport { left: 0 !important; }
   animation: more-bob 1.4s ease-in-out .8s 2; transition: opacity .4s ease; }
 @keyframes more-bob { 0%, 100% { transform: none; } 50% { transform: translateY(8px); } }
 .tlhome.on-rails .more-below, .tlhome.is-cinema .more-below { opacity: 0; pointer-events: none; }
+.tlhome.is-cinema .row-timeline.look-playdepth .tl-thumb { opacity: 0 !important; } /* Cinematic: the cards fade away with the rest (stronger rules for the corridor and the focused card kept some showing) */
