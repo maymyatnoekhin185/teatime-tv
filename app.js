@@ -1625,7 +1625,7 @@
       if (PL.t >= 1) this.step(1, true); else this.progress();
     },
     count() { return PL.shots.length; },
-    shotSecs() { const sh = PL.shots[PL.i], k = sh.kind; return ({ hero: 5, print: 3.8, collage: 3.5, full: sh.items && sh.items.length > 1 ? 6 : 5, board: 4.5 }[k] || SECS) * PACE(); },
+    shotSecs() { const sh = PL.shots[PL.i], k = sh.kind; return ({ hero: 5, print: 3.8, collage: 3.5, full: 5, board: 4.5 }[k] || SECS) * PACE(); },
     photoAt() { return PL.shots[PL.i].p; }, // which photo the chip and caption talk about
     // Whole player redraw (on start, after the title card, on the next memory).
     build() {
@@ -1746,18 +1746,21 @@
   // the real app the AI writes each story's script from what is in the photos (the order, which scenes, the pace); the TV only
   // follows it. The scenes it can choose from:
   //   title  · when, where and who, over the first photo (3 s)
-  //   full   · one photo or video full screen with a slow drift; or two or three PORTRAITS side by side, still full screen
-  //            (slide 8: portraits pair up). When it ends, its photos zoom out into their places in the collage (Ed, 3 Dec).
+  //   full   · one photo or video full screen with a slow drift. PORTRAITS in a row gather (3 Dec, May): the first comes in
+  //            alone, centred; at the next step it moves a little left and the next portrait slides in beside it; then a third
+  //            (three at most, so seven in a row play 3, 3, 1). Every photo is its own step (its own line at the top, its own
+  //            caption and time). A portrait on its own between landscapes plays alone. When the photo, or the gathered
+  //            portraits, are done, they zoom out together into their places in the collage (Ed, 3 Dec).
   //   board  · the collage: every photo in a layout that fills the screen (mixed sizes, like the memory wall), each in a place
   //            fixed from the start, so nothing reshuffles; it holds at the end with the story's title. Nine photos at most.
   //   hero / print / collage · the earlier prints on a table (the "Prints" option), one more style the script can use.
   // A slide means the same story; a fade means a new one.
   const isPortrait = (x) => x.type === "photo" && ratioOf(x) < 0.95;
   function intoShots(items) {
-    const shots = [], slotted = items.slice(0, 9); let run = [];
-    const scene = (its) => shots.push({ kind: "full", items: its, slots: its.map((x) => slotted.indexOf(x)), p: its[0].p });
-    const flush = () => { while (run.length) { const k = run.length === 4 ? 2 : Math.min(3, run.length); scene(run.splice(0, k)); } };
-    items.forEach((x) => { if (isPortrait(x)) run.push(x); else { flush(); scene([x]); } });
+    const shots = [], slotted = items.slice(0, 9); let run = [], gid = 0;
+    const slotsOf = (its) => its.map((x) => slotted.indexOf(x));
+    const flush = () => { while (run.length) { const grp = run.splice(0, 3), g = ++gid; grp.forEach((x, k) => shots.push({ kind: "full", items: grp.slice(0, k + 1), it: x, group: g, slots: slotsOf(grp.slice(0, k + 1)), p: x.p })); } };
+    items.forEach((x) => { if (isPortrait(x)) run.push(x); else { flush(); shots.push({ kind: "full", items: [x], it: x, slots: slotsOf([x]), p: x.p }); } });
     flush();
     if (items.length > 1) shots.push({ kind: "board", items: slotted, p: items.length - 1 });
     return shots;
@@ -1786,7 +1789,19 @@
     });
     return rects;
   }
-  // Full screen, then into the collage. st = { shots, pi, dir, paused, title }; onVideoEnd moves on when a clip ends.
+  // Portraits gathered on screen: side by side, each whole and as tall as fits (all three still fill most of the screen),
+  // centred, over a dark blurred copy of the first. Rects on the 1920 × 1080 stage.
+  function groupRects(its) {
+    const gap = 16, ws = its.map((x) => 1080 * ratioOf(x)), total = ws.reduce((a, w) => a + w, 0) + gap * (its.length - 1);
+    const s = Math.min(1, 1880 / total), h = Math.round(1080 * s); let x = Math.round((1920 - total * s) / 2);
+    return ws.map((w) => { const r = { x, y: Math.round((1080 - h) / 2), w: Math.round(w * s), h }; x += r.w + Math.round(gap * s); return r; });
+  }
+  const placeAt = (el, r) => { el.style.left = r.x + "px"; el.style.top = r.y + "px"; el.style.width = r.w + "px"; el.style.height = r.h + "px"; };
+  function groupLayerHtml(its) {
+    return '<div class="cg-gblur" style="background-image:url(' + stillOf(its[0]) + ')"></div>' +
+      groupRects(its).map((r, i) => '<div class="cg-panel" style="left:' + r.x + "px;top:" + r.y + "px;width:" + r.w + "px;height:" + r.h + "px;background-image:url(" + stillOf(its[i]) + ')"></div>').join("");
+  }
+  // Full screen, then into the collage. st = { shots, pi, dir, paused, title, sub }; onVideoEnd moves on when a clip ends.
   function drawInto(st, first, onVideoEnd) {
     const wrap = $("#plPhotos", stage), sh = st.shots[st.pi], back = !first && st.dir < 0;
     const tok = String(+(wrap.dataset.tok || 0) + 1); wrap.dataset.tok = tok; // a photo that comes in late (after a skip) checks it is still the current one
@@ -1800,19 +1815,30 @@
       wrap.appendChild(b);
     }
     const fulls = $$(".cg-full", wrap); fulls.slice(0, -1).forEach((e) => e.remove()); // only the newest full photo zooms out
-    const tiles = $$("i", b), old = fulls[fulls.length - 1], prev = st.shots[st.pi - 1], zoom = old && !back && !first && prev && prev.kind === "full";
-    const done = new Set(); st.shots.slice(0, st.pi).forEach((x) => (x.slots || []).forEach((k) => k >= 0 && done.add(k)));
+    const tiles = $$("i", b), old = fulls[fulls.length - 1], prev = st.shots[st.pi - 1];
+    const sameGroup = !!(sh.group && prev && prev.group === sh.group);
+    // the next portrait of the same group: the ones on screen make room, it slides in beside them (no zoom yet)
+    if (old && !first && !back && sameGroup && old.classList.contains("cg-group")) {
+      const rs = groupRects(sh.items), panels = $$(".cg-panel", old);
+      panels.forEach((p, i) => placeAt(p, rs[i]));
+      const np = document.createElement("div"); np.className = "cg-panel"; np.style.backgroundImage = "url(" + stillOf(sh.it) + ")";
+      placeAt(np, Object.assign({}, rs[rs.length - 1], { x: 1960 })); old.appendChild(np); void np.offsetWidth; placeAt(np, rs[rs.length - 1]);
+      return;
+    }
+    const zoom = old && !back && !first && prev && prev.kind === "full" && !sameGroup;
+    // tiles already in the collage: every photo shown before, except the group still on screen
+    const done = new Set(); st.shots.slice(0, st.pi).forEach((x) => { if (!(sh.group && x.group === sh.group)) (x.slots || []).forEach((k) => k >= 0 && done.add(k)); });
     tiles.forEach((t, k) => { t.style.transition = "none"; t.style.transform = ""; t.classList.toggle("is-in", done.has(k) && !(zoom && prev.slots.includes(k))); });
     requestAnimationFrame(() => tiles.forEach((t) => (t.style.transition = "")));
-    // 3 Dec (May): the photo just shown shrinks from full screen into its place while, at the same moment, the next one slides
-    // in full screen from the right (a slide = the same story); it passes over the shrinking photo. Going back slides from the left.
-    if (zoom) { // the photo(s) just shown shrink from full screen into their places
-      const m = prev.slots.length;
+    // 3 Dec (May): the photo (or the gathered portraits) just shown shrinks into its place while, at the same moment, the next
+    // one slides in full screen from the right (a slide = the same story); it passes over them. Going back slides from the left.
+    if (zoom) {
+      const from = prev.group ? groupRects(prev.items) : null; // where each photo is on screen now
       prev.slots.forEach((k, i) => {
         const t = tiles[k], r = rects[k]; if (!t || k < 0) return;
-        const colW = 1920 / m, s = Math.max(colW / r.w, 1080 / r.h);
+        const pr = from ? from[i] : { x: 0, y: 0, w: 1920, h: 1080 }, s = Math.max(pr.w / r.w, pr.h / r.h);
         t.style.transition = "none"; t.style.zIndex = 1; // under the photo sliding in
-        t.style.transform = "translate(" + Math.round(colW * i + colW / 2 - (r.x + r.w / 2)) + "px," + Math.round(540 - (r.y + r.h / 2)) + "px) scale(" + s.toFixed(3) + ")";
+        t.style.transform = "translate(" + Math.round(pr.x + pr.w / 2 - (r.x + r.w / 2)) + "px," + Math.round(pr.y + pr.h / 2 - (r.y + r.h / 2)) + "px) scale(" + s.toFixed(3) + ")";
         t.classList.add("is-in"); void t.offsetWidth;
         t.style.transition = ""; t.style.transform = ""; setTimeout(() => (t.style.zIndex = ""), 1000);
       });
@@ -1822,9 +1848,9 @@
     const pl = $("#player", stage); if (pl) pl.classList.toggle("is-board", sh.kind === "board"); // the collage holds clean, with its title
     if (sh.kind === "board") { tiles.forEach((t) => t.classList.add("is-in")); return; }
     const d = document.createElement("div");
-    d.className = "pl-page cg-full is-front" + (first ? " is-in" : "") + (st.paused ? " is-paused" : "");
+    d.className = "pl-page cg-full is-front" + (sh.group ? " cg-group" : "") + (first || (back && sameGroup) ? " is-in" : "") + (st.paused ? " is-paused" : "");
     d.style.setProperty("--dir", back ? -1 : 1);
-    d.innerHTML = pageHtml({ items: sh.items }, { alt: st.pi % 2, centred: true });
+    d.innerHTML = sh.group ? groupLayerHtml(sh.items) : pageHtml({ items: sh.items }, { alt: st.pi % 2, centred: true });
     if (!wrap.isConnected || wrap.dataset.tok !== tok) return;
     wrap.appendChild(d); void d.offsetWidth; d.classList.add("is-in"); // the first photo is simply there; the next ones slide in
     const v = $("video", d);
@@ -1874,7 +1900,7 @@
     count() { return SP.shots.length; },
     pageSecs() { // prints: the first photo 7 s, a print 4.5 s (a portrait 5 s), the collage 3.5 s · into the collage: a photo 6 s (two or three side by side 7 s), the collage holds 4.5 s · a new caption stays long enough to type and read
       const sh = SP.shots[SP.pi], one = sh.it || sh.items[0];
-      const base = { hero: 7, print: one && one.o === "p" ? 5 : 4.5, collage: 3.5, video: 8, full: sh.items && sh.items.length > 1 ? 7 : 6, board: 4.5 }[sh.kind];
+      const base = { hero: 7, print: one && one.o === "p" ? 5 : 4.5, collage: 3.5, video: 8, full: 6, board: 4.5 }[sh.kind];
       if (sh.kind === "collage" || sh.kind === "board" || !SP.newCap) return base * PACE();
       const cap = tlParts(this.story())[one.ci].cap; return Math.max(base, cap.length / 34 + readSecs(cap) * 0.6) * PACE();
     },
@@ -1924,7 +1950,7 @@
     show(first) {
       const s = this.story(), wrap = $("#plPhotos", stage); if (!wrap) return;
       const sh = SP.shots[SP.pi], collage = sh.kind === "collage" || sh.kind === "board";
-      const pg = { items: sh.items || [sh.it] };
+      const pg = { items: collage ? sh.items : [sh.it || sh.items[0]] }; // the photo this step brings in
       this.showShot(first);
       this.who(s, pg, collage);
     },
