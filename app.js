@@ -1773,7 +1773,7 @@
     show(first) {
       const photos = this.photos(), at = this.photoAt();
       if (!$("#plPhotos", stage)) return;
-      drawShot({ shots: PL.shots, pi: PL.i, dir: PL.dir, paused: PL.paused, title: MEM[PL.id].title }, first, () => this.step(1, true));
+      drawShot({ shots: PL.shots, pi: PL.i, dir: PL.dir, paused: PL.paused, title: MEM[PL.id].title, sub: this.photos().length + " photos" + (MEM[PL.id].from.length ? DOT + "From " + names(MEM[PL.id].from) : "") }, first, () => this.step(1, true));
       this.chrome(photos, at, PH[photos[at]]);
     },
     // The chip, the segments and the caption for the photo on screen
@@ -1888,30 +1888,36 @@
   //   prints · the first photo comes in full screen; the second, third… land as prints over it; a collage at the end
   //   into   · each photo full screen, then zooms out into its place in a collage that fills the screen; it holds at the end
   const playScript = (items) => (TLV.play === "prints" ? shotsOf(items) : intoShots(items));
-  // The collage's places, in a 12 × 6 grid (the first, biggest place gets the story's first photo)
-  const BOARD = {
-    1: [[0, 0, 12, 6]], 2: [[0, 0, 6, 6], [6, 0, 6, 6]], 3: [[0, 0, 7, 6], [7, 0, 5, 3], [7, 3, 5, 3]],
-    4: [[0, 0, 6, 6], [6, 0, 6, 3], [6, 3, 3, 3], [9, 3, 3, 3]], 5: [[0, 0, 6, 6], [6, 0, 3, 3], [9, 0, 3, 3], [6, 3, 3, 3], [9, 3, 3, 3]],
-    6: [[0, 0, 6, 4], [6, 0, 3, 4], [9, 0, 3, 4], [0, 4, 4, 2], [4, 4, 4, 2], [8, 4, 4, 2]],
-    7: [[0, 0, 5, 4], [5, 0, 4, 4], [9, 0, 3, 2], [9, 2, 3, 2], [0, 4, 4, 2], [4, 4, 4, 2], [8, 4, 4, 2]],
-    8: [[0, 0, 6, 3], [6, 0, 3, 3], [9, 0, 3, 3], [0, 3, 3, 3], [3, 3, 3, 3], [6, 3, 2, 3], [8, 3, 2, 3], [10, 3, 2, 3]],
-    9: [[0, 0, 4, 2], [4, 0, 4, 2], [8, 0, 4, 2], [0, 2, 4, 2], [4, 2, 4, 2], [8, 2, 4, 2], [0, 4, 4, 2], [4, 4, 4, 2], [8, 4, 4, 2]],
-  };
-  function boardRects(n) {
-    const gap = 10, cw = (1920 + gap) / 12, ch = (1080 + gap) / 6;
-    return (BOARD[Math.min(9, n)] || []).map(([x, y, w, h]) => ({ x: Math.round(x * cw), y: Math.round(y * ch), w: Math.round(w * cw - gap), h: Math.round(h * ch - gap) }));
+  // The collage's places (3 Dec, May: like the memory wall). Columns, in the story's order: a portrait (or a lone photo) stands
+  // full height in its own column; two landscapes in a row share a wider column, one above the other. Then every column is sized
+  // so the whole wall fills the screen exactly: 12 px gaps, rounded corners, as on the wall at rest.
+  const isTall = (x) => x.o === "p" || (x.type === "photo" && ratioOf(x) < 0.95);
+  function boardRects(items) {
+    const gap = 12, H = 1080 - gap * 2, cols = []; let i = 0;
+    while (i < items.length) {
+      const a = items[i], b = items[i + 1];
+      if (isTall(a) || !b || isTall(b)) { cols.push({ w: isTall(a) ? 400 : 620, ids: [i] }); i++; }
+      else { cols.push({ w: 540, ids: [i, i + 1] }); i += 2; }
+    }
+    const k = (1920 - gap * (cols.length + 1)) / cols.reduce((s, c) => s + c.w, 0), rects = []; let x = gap;
+    cols.forEach((c, ci) => {
+      const w = ci === cols.length - 1 ? 1920 - gap - x : Math.round(c.w * k), h = c.ids.length > 1 ? Math.round((H - gap) / 2) : H;
+      c.ids.forEach((id, j) => (rects[id] = { x, y: gap + j * (h + gap), w, h }));
+      x += w + gap;
+    });
+    return rects;
   }
   // Full screen, then into the collage. st = { shots, pi, dir, paused, title }; onVideoEnd moves on when a clip ends.
   function drawInto(st, first, onVideoEnd) {
     const wrap = $("#plPhotos", stage), sh = st.shots[st.pi], back = !first && st.dir < 0;
     const tok = String(+(wrap.dataset.tok || 0) + 1); wrap.dataset.tok = tok; // a photo that comes in late (after a skip) checks it is still the current one
-    const last = st.shots[st.shots.length - 1], board = last.kind === "board" ? last : null, rects = board ? boardRects(board.items.length) : [];
+    const last = st.shots[st.shots.length - 1], board = last.kind === "board" ? last : null, rects = board ? boardRects(board.items) : [];
     $$("video", wrap).forEach((v) => v.pause());
     let b = $(".cg-board", wrap);
     if (!b) {
       b = document.createElement("div"); b.className = "cg-board";
       b.innerHTML = (board ? board.items.map((x, k) => { const r = rects[k]; return '<i style="left:' + r.x + "px;top:" + r.y + "px;width:" + r.w + "px;height:" + r.h + "px;background-image:url(" + stillOf(x) + ')"></i>'; }).join("") : "") +
-        '<div class="cg-title"><b>' + esc(st.title || "") + "</b></div>";
+        '<div class="cg-title"><b>' + esc(st.title || "") + "</b>" + (st.sub ? '<span class="sep">' + esc(st.sub) + "</span>" : "") + "</div>";
       wrap.appendChild(b);
     }
     const fulls = $$(".cg-full", wrap); fulls.slice(0, -1).forEach((e) => e.remove()); // only the newest full photo zooms out
@@ -1919,12 +1925,14 @@
     const done = new Set(); st.shots.slice(0, st.pi).forEach((x) => (x.slots || []).forEach((k) => k >= 0 && done.add(k)));
     tiles.forEach((t, k) => { t.style.transition = "none"; t.style.transform = ""; t.classList.toggle("is-in", done.has(k) && !(zoom && prev.slots.includes(k))); });
     requestAnimationFrame(() => tiles.forEach((t) => (t.style.transition = "")));
+    // 3 Dec (May): the photo just shown shrinks from full screen into its place while, at the same moment, the next one slides
+    // in full screen from the right (a slide = the same story); it passes over the shrinking photo. Going back slides from the left.
     if (zoom) { // the photo(s) just shown shrink from full screen into their places
       const m = prev.slots.length;
       prev.slots.forEach((k, i) => {
         const t = tiles[k], r = rects[k]; if (!t || k < 0) return;
         const colW = 1920 / m, s = Math.max(colW / r.w, 1080 / r.h);
-        t.style.transition = "none"; t.style.zIndex = 5;
+        t.style.transition = "none"; t.style.zIndex = 1; // under the photo sliding in
         t.style.transform = "translate(" + Math.round(colW * i + colW / 2 - (r.x + r.w / 2)) + "px," + Math.round(540 - (r.y + r.h / 2)) + "px) scale(" + s.toFixed(3) + ")";
         t.classList.add("is-in"); void t.offsetWidth;
         t.style.transition = ""; t.style.transform = ""; setTimeout(() => (t.style.zIndex = ""), 1000);
@@ -1935,15 +1943,13 @@
     const pl = $("#player", stage); if (pl) pl.classList.toggle("is-board", sh.kind === "board"); // the collage holds clean, with its title
     if (sh.kind === "board") { tiles.forEach((t) => t.classList.add("is-in")); return; }
     const d = document.createElement("div");
-    d.className = "pl-page cg-full is-front" + (first || back ? " is-in" : "") + (st.paused ? " is-paused" : "");
+    d.className = "pl-page cg-full is-front" + (first ? " is-in" : "") + (st.paused ? " is-paused" : "");
+    d.style.setProperty("--dir", back ? -1 : 1);
     d.innerHTML = pageHtml({ items: sh.items }, { alt: st.pi % 2, centred: true });
-    const enter = () => {
-      if (!wrap.isConnected || wrap.dataset.tok !== tok) return;
-      wrap.appendChild(d); void d.offsetWidth; d.classList.add("is-in");
-      const v = $("video", d);
-      if (v) { v.addEventListener("ended", () => { if (d.isConnected) onVideoEnd(); }); if (!st.paused) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } }
-    };
-    if (zoom) setTimeout(enter, 700); else enter(); // the next photo comes in once the last one has settled into the collage
+    if (!wrap.isConnected || wrap.dataset.tok !== tok) return;
+    wrap.appendChild(d); void d.offsetWidth; d.classList.add("is-in"); // the first photo is simply there; the next ones slide in
+    const v = $("video", d);
+    if (v) { v.addEventListener("ended", () => { if (d.isConnected) onVideoEnd(); }); if (!st.paused) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } }
   }
   // When each photo was taken (3 Dec, Ed): the date and time from the photo itself, in the local time of the place it was taken,
   // never the upload date. A photo without that information (saved from a message, a scan) shows nothing.
@@ -2044,7 +2050,7 @@
       this.who(s, pg, collage);
     },
     // Prints on a table: one shot at a time (see shotsOf / drawShot)
-    showShot(first) { drawShot({ shots: SP.shots, pi: SP.pi, dir: SP.dir, paused: SP.paused, title: storyTitle(this.story()) }, first, () => this.step(1, true)); },
+    showShot(first) { const s = this.story(); drawShot({ shots: SP.shots, pi: SP.pi, dir: SP.dir, paused: SP.paused, title: storyTitle(s), sub: countLabel({ items: storyItems(s) }) + DOT + (s.fam === "community" ? TV.community : "From " + names(storyFrom(s))) }, first, () => this.step(1, true)); },
   };
   // Prints on a table, shared by a story and a memory: st = { shots, pi, dir, paused }; onVideoEnd moves on when a clip ends.
   function drawShot(st, first, onVideoEnd) {
