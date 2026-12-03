@@ -1137,7 +1137,7 @@
       }).join("");
     }
     return '<section class="row row-timeline look-' + look + '" data-row="' + ri + '">' +
-      (look === "playhead" || look === "playdepth" ? '<div class="tl-ghost" id="tlGhost"></div><i class="tl-playhead"></i>' : "") +
+      (look === "playhead" || look === "playdepth" ? '<div class="tl-ghost" id="tlGhost"></div>' + (look === "playhead" ? '<i class="tl-playhead"></i>' : "") : "") + // 3 Dec (May): no playhead arrow on Playhead + Depth; it pointed into the centre card's photo, and the big pink dot already marks the place
       "" +
       '<div class="tl-tilt"><div class="tiles tl-tiles">' + (look === "depth" ? '<div class="depth-month" id="depthMonth"></div>' : "") + (look === "string" ? '<svg class="tl-string" id="tlString"><path></path></svg>' : "") +
       (look === "scrap" ? '<div class="scrap-note" id="scrapNote"><svg viewBox="0 0 120 90"><path d="M8 10 C 40 4, 92 18, 96 70"></path><path d="M84 60 L96 72 L104 56"></path></svg><span></span></div>' : "") +
