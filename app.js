@@ -1508,14 +1508,30 @@
   // a finished collage with Up next) fades out while growing 3 %, and what comes next fades in from 4 % larger, settling over
   // 1.4 s; the captions and controls come in just after. Low intensity: no slides, no flashes. handoff(p, prev) takes the
   // old layers (prev) and lays them over the new ones, fading.
+  // 7 Dec, fixed: the fades are script animations on the new layers, run once (a class switched off afterwards restarted
+  // the title's and caption's own fade-ins: a second fade and a flicker in the middle of the screen).
+  const UI_LAYERS = ".v-info, .story-chip, .segs, .v-pctrls, .v-progress, .pl-title, .tl-monthcard";
+  function easeIn(el, zoom, delay) { // fade in once; zoom: from 4 % larger (only on layers that don't move by themselves)
+    if (!el || reduceMotion || !el.animate) return;
+    el.animate(zoom ? [{ opacity: 0, transform: "scale(1.04)" }, { opacity: 1, transform: "none" }] : [{ opacity: 0 }, { opacity: 1 }],
+      { duration: zoom ? 1400 : 800, delay: delay || 0, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" });
+  }
   function handoff(p, prev) {
     if (!prev || !prev.length || reduceMotion) return;
+    // moving the old layers restarts their own CSS animations (a title's fade-in, the photo's slow zoom): note where each was
+    // and put it back, or they blink out for a frame
+    const was = prev.anims || [];
     const out = document.createElement("div"); out.className = "pl-handoff"; prev.forEach((n) => out.appendChild(n));
-    p.appendChild(out); p.classList.add("is-handoff");
-    requestAnimationFrame(() => requestAnimationFrame(() => out.classList.add("is-out")));
-    clearTimeout(p._ho); p._ho = setTimeout(() => { out.remove(); p.classList.remove("is-handoff"); }, 1500);
+    [...p.children].forEach((n) => (n.matches(UI_LAYERS) ? easeIn(n, false, 600) : easeIn(n, n.id === "plPhotos")));
+    p.appendChild(out);
+    was.forEach(([el, list]) => el.getAnimations().forEach((a) => { const m = list.find((x) => x[0] === a.animationName); if (m && m[1] != null) a.currentTime = m[1]; }));
+    out.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(1.03)" }], { duration: 1100, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" }).onfinish = () => out.remove();
   }
-  const phaseChange = (scr, p, phase) => { const prev = scr.lastPhase && phase !== scr.lastPhase && p.children.length ? [...p.children] : null; scr.lastPhase = phase; return prev; };
+  const phaseChange = (scr, p, phase) => {
+    const prev = scr.lastPhase && phase !== scr.lastPhase && p.children.length ? [...p.children] : null; scr.lastPhase = phase;
+    if (prev) prev.anims = prev.flatMap((n) => [n, ...n.querySelectorAll("*")]).map((el) => [el, el.getAnimations ? el.getAnimations().map((a) => [a.animationName, a.currentTime]) : []]).filter((x) => x[1].length); // where their own animations are now (read while still on screen)
+    return prev;
+  };
 
   /* ================= Moment viewer ================= */
   const V = { list: [], mi: 0, pi: 0, t: 0, paused: false, from: null };
@@ -1528,7 +1544,7 @@
     mount(arg) {
       if (!V.list.length || V.list[V.mi] !== arg) { let ids = momentRows().recent.items.map((x) => x.id).filter((id) => !MOMENTS[id].bulk); if (!ids.includes(arg) && MOMENTS[arg]) ids = [arg]; /* a moment that isn't in Recent (e.g. last Christmas) plays on its own */ V.list = ids; V.mi = Math.max(0, ids.indexOf(arg)); V.pi = 0; V.t = 0; V.paused = false; V.from = { route: "home", key: "home" }; }
       this.paint(); this.wake(this.readMs());
-      const vw = $("#viewer", stage); if (vw && !reduceMotion) { vw.classList.add("is-entering"); setTimeout(() => vw.classList.remove("is-entering"), 1500); } // 7 Dec: the first photo eases in
+      easeIn($("#viewer", stage), true); // 7 Dec: the first photo eases in (once)
       let last = performance.now();
       this.tick = setInterval(() => {
         const now = performance.now(), dt = Math.min(1, (now - last) / 1000); last = now;
