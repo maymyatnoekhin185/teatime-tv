@@ -1934,7 +1934,10 @@
     const zoom = old && !back && !first && prev && prev.kind === "full" && !sameGroup;
     // tiles already in the collage: every photo shown before, except the group still on screen
     const done = new Set(); st.shots.slice(0, st.pi).forEach((x) => { if (!(sh.group && x.group === sh.group)) (x.slots || []).forEach((k) => k >= 0 && done.add(k)); });
-    tiles.forEach((t, k) => { t.style.transition = "none"; t.style.transform = ""; t.classList.toggle("is-in", done.has(k) && !(zoom && prev.slots.includes(k))); });
+    // 7 Dec (May): the collage stays hidden while the photos play; only the photo just shown shrinks towards its place (and
+    // goes once the next has slid over it). Earlier tiles no longer peek round the edges during a slide. The whole collage
+    // appears at the end (the board).
+    tiles.forEach((t) => { t.style.transition = "none"; t.style.transform = ""; t.classList.remove("is-in"); });
     requestAnimationFrame(() => tiles.forEach((t) => (t.style.transition = "")));
     // 3 Dec (May): the photo (or the gathered portraits) just shown shrinks into its place while, at the same moment, the next
     // one slides in full screen from the right (a slide = the same story); it passes over them. Going back slides from the left.
@@ -1946,7 +1949,7 @@
         t.style.transition = "none"; t.style.zIndex = 1; // under the photo sliding in
         t.style.transform = "translate(" + Math.round(pr.x + pr.w / 2 - (r.x + r.w / 2)) + "px," + Math.round(pr.y + pr.h / 2 - (r.y + r.h / 2)) + "px) scale(" + s.toFixed(3) + ")";
         t.classList.add("is-in"); void t.offsetWidth;
-        t.style.transition = ""; t.style.transform = ""; setTimeout(() => (t.style.zIndex = ""), 1000);
+        t.style.transition = ""; t.style.transform = ""; setTimeout(() => { t.style.zIndex = ""; if (!b.classList.contains("is-all")) t.classList.remove("is-in"); }, 1000);
       });
       old.classList.add("cg-out"); setTimeout(() => old.remove(), 450);
     } else if (old) old.remove();
