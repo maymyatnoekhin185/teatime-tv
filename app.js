@@ -276,6 +276,9 @@
   // memory's photo 10 s, the finished collage 18 s (15–20 suggested). Design options → Photo / Collage to try others.
   TLV.photo = pick("photo", "stphoto", "10", ["6", "8", "10", "12"]);
   TLV.collage = pick("collage", "stcollage", "18", ["10", "15", "18", "20"]);
+  // 7 Dec (May, on Back to Anglesea): a collage that would cut too much off its photos shows them whole instead (see fitRects).
+  // "small": only collages of 2 or 3 photos (bigger ones still fill the screen, as agreed 3 Dec); "all": any size; "fill": never.
+  TLV.cgfit = pick("cgfit", "stcgfit", "small", ["small", "all", "fill"]);
   // Portraits that gather side by side are one moment, not two or three photos: the group gets the photo's time plus 2 s for
   // each portrait after the first (10 s alone, 2 together 12 s, 3 together 14 s), so a story never drags. A video plays its length.
   const shotTime = (shots, i) => {
@@ -1878,7 +1881,44 @@
   // full height in its own column; two landscapes in a row share a wider column, one above the other. Then every column is sized
   // so the whole wall fills the screen exactly: 12 px gaps, rounded corners, as on the wall at rest.
   const isTall = (x) => x.o === "p" || (x.type === "photo" && ratioOf(x) < 0.95);
+  // 7 Dec (May): a collage that has to cut too much off a photo to fill the screen (two landscapes stacked into thin strips,
+  // faces cut off) shows every photo WHOLE instead: side by side in rows, centred over a soft blurred backdrop, the title
+  // below them. A fill layout is kept while every photo keeps at least 70 % of itself.
+  const KEEP = 0.7;
+  const keptOf = (r, it) => { const a = r.w / r.h, b = ratioOf(it); return Math.min(a / b, b / a); };
   function boardRects(items) {
+    const fill = fillRects(items);
+    const allowed = TLV.cgfit === "all" || (TLV.cgfit === "small" && items.length <= 3);
+    return !allowed || items.every((it, k) => keptOf(fill[k], it) >= KEEP) ? fill : Object.assign(fitRects(items), { fit: true });
+  }
+  // Whole photos in up to three rows (the story's order kept), each row the same height across; the split that shows the
+  // photos largest wins. Box: 96 px from the sides, 72 px from the top, clear of the title at the bottom.
+  function fitRects(items) {
+    const gap = 24, box = { x: 96, y: 168, w: 1728, h: 652 }, rs = items.map(ratioOf), n = items.length;
+    let best = null;
+    const tryRows = (rows) => {
+      const hs = rows.map((r) => (box.w - gap * (r.length - 1)) / r.reduce((s, k) => s + rs[k], 0)); // each row at full width
+      const s = Math.min(1, (box.h - gap * (rows.length - 1)) / hs.reduce((a, b) => a + b, 0)); // then all scaled to fit the box
+      const area = s * s * box.w * hs.reduce((a, b) => a + b, 0); if (!best || area > best.area) best = { rows, s, area };
+    };
+    for (let a = 1; a <= n; a++) {
+      if (a === n) tryRows([[...Array(n).keys()]]);
+      for (let b = a + 1; b <= n; b++) {
+        const r1 = [...Array(a).keys()], r2 = [...Array(b - a).keys()].map((k) => k + a), r3 = [...Array(n - b).keys()].map((k) => k + b);
+        tryRows(r3.length ? [r1, r2, r3] : [r1, r2]);
+      }
+    }
+    const W = box.w * best.s; // the rows' common width once scaled
+    best.hs = best.rows.map((r) => (W - gap * (r.length - 1)) / r.reduce((s, k) => s + rs[k], 0)); // every row exactly that wide (the gaps don't scale)
+    const rects = [], total = best.hs.reduce((a, b) => a + b, 0) + gap * (best.rows.length - 1); let y = box.y + (box.h - total) / 2;
+    best.rows.forEach((r, ri) => {
+      const h = best.hs[ri], w = r.reduce((s, k) => s + rs[k] * h, 0) + gap * (r.length - 1); let x = box.x + (box.w - w) / 2;
+      r.forEach((k) => { rects[k] = { x: Math.round(x), y: Math.round(y), w: Math.round(rs[k] * h), h: Math.round(h) }; x += rs[k] * h + gap; });
+      y += h + gap;
+    });
+    return rects;
+  }
+  function fillRects(items) {
     const gap = 12, H = 1080 - gap * 2, cols = []; let i = 0;
     while (i < items.length) {
       const a = items[i], b = items[i + 1];
@@ -1915,8 +1955,8 @@
     $$("video", wrap).forEach((v) => v.pause());
     let b = $(".cg-board", wrap);
     if (!b) {
-      b = document.createElement("div"); b.className = "cg-board";
-      b.innerHTML = (board ? board.items.map((x, k) => { const r = rects[k]; return '<i style="left:' + r.x + "px;top:" + r.y + "px;width:" + r.w + "px;height:" + r.h + "px;background-image:url(" + stillOf(x) + ')"></i>'; }).join("") : "") +
+      b = document.createElement("div"); b.className = "cg-board" + (rects.fit ? " is-fit" : "");
+      b.innerHTML = (rects.fit ? '<div class="cg-gblur" style="background-image:url(' + stillOf(board.items[0]) + ')"></div>' : "") + (board ? board.items.map((x, k) => { const r = rects[k]; return '<i style="left:' + r.x + "px;top:" + r.y + "px;width:" + r.w + "px;height:" + r.h + "px;background-image:url(" + stillOf(x) + ')"></i>'; }).join("") : "") +
         '<div class="cg-title"><b>' + esc(st.title || "") + "</b>" + (st.sub ? '<span class="sep">' + esc(st.sub) + "</span>" : "") + "</div>";
       wrap.appendChild(b);
     }
@@ -2764,7 +2804,7 @@
   setInterval(() => $$("[data-clock]", stage).forEach((el) => (el.textContent = timeLabel(new Date()) + DOT + TV.name)), 10000);
 
   /* ================= Review panel ================= */
-  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.play !== "into" ? "play=" + TLV.play : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : "", TLV.photo !== "10" ? "photo=" + TLV.photo : "", TLV.collage !== "18" ? "collage=" + TLV.collage : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
+  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.play !== "into" ? "play=" + TLV.play : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : "", TLV.photo !== "10" ? "photo=" + TLV.photo : "", TLV.collage !== "18" ? "collage=" + TLV.collage : "", TLV.cgfit !== "small" ? "cgfit=" + TLV.cgfit : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
   // This TV: two side-by-side buttons, Home (Lisa's TV) and Care Home (Margaret's TV)
   const tvSeg = $("#tvkind");
   const showTv = () => $$("#tvkind [data-tv]").forEach((b) => { const on = b.dataset.tv === TV.kind; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); });
@@ -2797,6 +2837,10 @@
       ["15", "15 seconds", "The finished collage holds 15 s before Up next.", "15 s"],
       ["18", "18 seconds", "The finished collage holds 18 s before Up next (the client suggested 15–20 s).", "18 s"],
       ["20", "20 seconds", "The finished collage holds 20 s before Up next.", "20 s"]] },
+    { key: "cgfit", store: "stcgfit", title: "Story: photos in the collage", to: "story/tl-anglesea", items: [
+      ["small", "Whole, 2–3 photos", "A collage of 2 or 3 photos that would cut too much off them (two landscapes stacked into strips) shows them whole, side by side, over a soft blurred backdrop. Bigger collages fill the screen as before.", "Whole 2–3"],
+      ["all", "Whole, any size", "Any collage that would cut too much off its photos shows them whole, in rows, over a soft blurred backdrop (Lily's birthday and Christmas too).", "Whole all"],
+      ["fill", "Always fill", "Every collage fills the screen edge to edge, cropping the photos as needed (as before 7 Dec).", "Fill"]] },
   ]); // 7 Dec: story timing, to test. 3 Dec (May): the Timeline look option is gone (Playhead + Depth is the timeline), and Prints is hidden for now
   const optsEl = $("#opts"), optsPanel = $("#optsPanel");
   // 30 Nov: the pill shows one small button per group (what's picked now). A button opens just that group above it;
