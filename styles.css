@@ -151,19 +151,13 @@ body.panel-hidden .viewport { left: 0; }
 @keyframes digit-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .pill-glass { display: inline-flex; padding: 6px 16px; border-radius: 999px; background: var(--glass); border: 2px solid var(--glass-edge); font: 400 28px/32px Rubik, sans-serif; color: rgba(255,255,255,.9); }
 
-/* Splash */
-.splash-brand { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 48px; }
-/* 2 Dec (Ed): the logo spins in and slows to rest, upright, every time the app opens; the name and the line follow */
-.splash-brand img { width: 240px; height: 240px; animation: logo-in .5s var(--ease) both, logo-spin 2.1s cubic-bezier(.25,.1,.2,1) both; }
-@keyframes logo-in { from { opacity: 0; scale: .55; } to { opacity: 1; scale: 1; } }
-@keyframes logo-spin { from { rotate: -1080deg; } to { rotate: 0deg; } }
-.splash-brand.is-charge img { scale: 1.1; transition: scale .25s cubic-bezier(.3,0,.4,1); } /* it gathers itself before the burst */
-.splash-brand .name { font: 700 112px/120px Outfit, sans-serif; animation: fade-up-full .7s .7s var(--ease) both; }
+/* Splash: the opening from the phone app (opening.js + opening.css, shared with the mobile repo), at TV size (OPEN.scale).
+   Near black like the app; the glows stay. */
+.scr.splash { background: #050208; }
+.splash .op-host { position: absolute; inset: 0; }
+.op-brand.is-charge .op-logo { scale: 1.1; transition: scale .25s cubic-bezier(.3,0,.4,1); } /* it gathers itself before the burst */
 @keyframes fade-up-full { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-.splash-brand .tag { font: 400 40px/48px Rubik, sans-serif; opacity: .85; animation: fade-up .7s .95s var(--ease) both; }
-.splash-brand .tag { opacity: 0; }
 @keyframes fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: .85; transform: none; } }
-.splash-brand .name { opacity: 1; }
 
 /* PIN */
 .pin-boxes { display: flex; gap: 14px; }
@@ -690,12 +684,12 @@ body.panel-hidden .viewport { left: 0; }
 /* Home filters as buttons at the top (compare with the chips under the timeline) */
 
 /* Opening (2 Dec): the logo bursts into TeaTime logos that fly out like butterflies; Home appears behind them */
-.splash-brand.is-burst img { animation: logo-burst .3s ease-in forwards; }
-.splash-brand.is-burst .name, .splash-brand.is-burst .tag { animation: brand-out .4s ease-in forwards; }
+.op-brand.is-burst .op-logo { animation: logo-burst .3s ease-in forwards; }
+.op-brand.is-burst .op-words { animation: brand-out .4s ease-in forwards; }
 @keyframes logo-burst { from { scale: 1.1; opacity: 1; } to { scale: 1.6; opacity: 0; } }
 @keyframes brand-out { from { opacity: 1; } to { opacity: 0; transform: translateX(30px); } }
 .bfly { position: absolute; inset: 0; z-index: 49; pointer-events: none; overflow: hidden; }
-.bfly-veil { position: absolute; inset: 0; background: var(--bg); transition: opacity .9s ease; }
+.bfly-veil { position: absolute; inset: 0; background: #050208; transition: opacity .9s ease; }
 .bfly.is-open .bfly-veil { opacity: 0; }
 /* one logo-butterfly: positioned by the script; its wings beat by squeezing the logo across (transform only, cheap on a TV) */
 .lb { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; opacity: 0; will-change: transform, opacity; }

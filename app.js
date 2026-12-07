@@ -393,29 +393,33 @@
   // "not connected" in this browser. Reset and Sign out still show the QR screen for the rest of that visit.
   let paired = true; store.set("paired", true);
 
-  // Opening (2 Dec, Ed: "one cohesive journey from launch to home"). About 4 s; any key skips straight on.
-  //   0.0 s  the TeaTime logo spins in (the same spinning logo every time the app opens) and slows to rest, upright
-  //   0.7 s  "TeaTime", then "Your family is waiting", fade up beside it
-  //   2.3 s  the logo gathers itself (a little swell)
-  //   2.55 s it bursts: a flash, and the logo becomes many small TeaTime logos that fly out all round like butterflies,
-  //          wings beating, growing as they come towards you; gold sparkles drift after them; the name fades
-  //   3.0 s  Home (or the QR screen) appears behind them; the last ones leave the screen at about 4.2 s
+  // Opening (2 Dec, Ed: "one cohesive journey from launch to home"; 7 Dec: the logo and the words are now the phone app's own).
+  // About 6 s; any key skips straight on.
+  //   0–3.7 s  the same opening as the phone (opening.js, shared with the mobile repo, copied from a recording of the real app):
+  //            a petal fans out into a turning flower, folds into the TeaTime logo, then the logo slides left as "TeaTime"
+  //            draws in beside it and "Your family is waiting" fades in under it
+  //   4.15 s   the logo gathers itself (a little swell)
+  //   4.4 s    it bursts: a flash, and the logo becomes many small TeaTime logos that fly out all round like butterflies,
+  //            wings beating, growing as they come towards you; gold sparkles drift after them; the name fades
+  //   4.85 s   Home (or the QR screen) appears behind them; the last ones leave the screen at about 6 s
   // The butterflies are the logo itself (Ed: the logo is a butterfly), not drawn butterflies (26–29 Nov, replaced 2 Dec).
   // ?frame=2.8 freezes the opening at that second (the storyboard on the review page uses it).
-  const OPEN = { charge: 2.3, burst: 2.55, swap: 0.45, flies: 26, sparks: 36 }; // swap: seconds after the burst that Home appears
+  const OPEN = { scale: 3.3, charge: 4.15, burst: 4.4, swap: 0.45, flies: 26, sparks: 36 }; // swap: seconds after the burst that Home appears
   const BARE = q.has("bare"); if (BARE) document.body.classList.add("bare", "panel-hidden"); // just the TV (the review page frames the prototype this way)
   const STILL = q.has("still") || q.has("frame") || q.has("arrive"); // review frames: nothing starts by itself (no Cinematic, no ambient)
   const FRAME = q.has("frame") ? Math.max(0, parseFloat(q.get("frame")) || 0) : null;
   function freezeAnims(root, sec) { root.getAnimations({ subtree: true }).forEach((a) => { a.pause(); a.currentTime = Math.max(0, sec * 1000); }); }
   S.splash = {
-    html: () => '<div class="scr splash">' + glows + '<div class="splash-brand"><img src="' + A("logo-emblem.svg") + '" alt=""><div><div class="name">TeaTime</div><div class="tag">Your family is waiting</div></div></div></div>',
+    html: () => '<div class="scr splash">' + glows + '<div class="op-host"></div></div>',
     mount() {
-      const next = paired ? "home" : "connect", brand = $(".splash-brand", stage);
+      const next = paired ? "home" : "connect";
+      const run = window.TeaTimeOpening.mount($(".op-host", stage), { scale: OPEN.scale }), brand = run.brand;
       if (FRAME != null) { // the storyboard: draw this one moment and stop
-        if (FRAME < OPEN.burst) { if (FRAME >= OPEN.charge) brand.classList.add("is-charge"); freezeAnims(brand, FRAME); return; }
+        if (FRAME < OPEN.burst) { run.seek(FRAME); if (FRAME >= OPEN.charge) brand.classList.add("is-charge"); return; }
+        run.seek(window.TeaTimeOpening.END);
         return logoFlight(next, FRAME - OPEN.burst);
       }
-      if (reduceMotion) { this.t = setTimeout(() => go(next, true), 2400); return; } // no spin and no burst: the name, then Home
+      if (reduceMotion) { run.seek(window.TeaTimeOpening.END); this.t = setTimeout(() => go(next, true), 2400); return; } // no motion and no burst: the logo and the name, then Home
       this.t = setTimeout(() => brand.classList.add("is-charge"), OPEN.charge * 1000);
       this.t2 = setTimeout(() => logoFlight(next), OPEN.burst * 1000);
     },
@@ -427,12 +431,15 @@
   // at: seconds since the burst, for a storyboard frame (draw once, no animation)
   function logoFlight(next, at) {
     const frame = at != null, rnd0 = seeded(7), rnd = (a, b) => a + rnd0() * (b - a);
-    const brand = $(".splash-brand", stage), img = brand && $("img", brand);
+    const brand = $(".op-brand", stage), img = brand && $(".op-logo", brand);
     // The burst starts at the logo itself (left of the name), measured on the 1920 × 1080 stage
     const sr = stage.getBoundingClientRect(), sc = sr.width / 1920 || 1;
     const ir = img ? img.getBoundingClientRect() : null;
     const ox = ir ? (ir.left + ir.width / 2 - sr.left) / sc : 960, oy = ir ? (ir.top + ir.height / 2 - sr.top) / sc : 540;
-    if (brand) { brand.classList.remove("is-charge"); brand.classList.add("is-burst"); if (frame) freezeAnims(brand, at); }
+    if (brand) { // freeze only the burst itself: the opening under it is held at its end
+      brand.classList.remove("is-charge"); brand.classList.add("is-burst");
+      if (frame) [$(".op-logo", brand), $(".op-words", brand)].forEach((el) => el.getAnimations().forEach((a) => { a.pause(); a.currentTime = at * 1000; }));
+    }
     const layer = document.createElement("div");
     layer.className = "bfly";
     const logo = '<img src="' + A("logo-emblem.svg") + '" alt="">';
