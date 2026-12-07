@@ -272,6 +272,19 @@
   // brings back the choice (review panel → Story, ?play=prints).
   const PRINTS_ON = false;
   TLV.play = PRINTS_ON ? pick("play", "tlplay", "into", ["into", "prints"]) : "into";
+  // 7 Dec (client: "confirm how long each photo stays on screen"; proposed for testing, not confirmed by Ed): a story's or a
+  // memory's photo 10 s, the finished collage 18 s (15–20 suggested). Design options → Photo / Collage to try others.
+  TLV.photo = pick("photo", "stphoto", "10", ["6", "8", "10", "12"]);
+  TLV.collage = pick("collage", "stcollage", "18", ["10", "15", "18", "20"]);
+  // Portraits that gather side by side are one moment, not two or three photos: the group gets the photo's time plus 2 s for
+  // each portrait after the first (10 s alone, 2 together 12 s, 3 together 14 s), so a story never drags. A video plays its length.
+  const shotTime = (shots, i) => {
+    const sh = shots[i], P = +TLV.photo;
+    if (sh.kind === "board") return +TLV.collage;
+    if (sh.kind !== "full") return null;
+    const n = sh.group ? shots.filter((s) => s.group === sh.group).length : 1;
+    return n > 1 ? (P + 2 * (n - 1)) / n : P;
+  };
   // 3 Dec (May, chosen from four tried: arrow, arrow + what's below, peek, remote key): the sign there is more below the
   // timeline is the round arrow with "More below" beside it, in the middle under the timeline cards. The arrow bobs twice when
   // Home opens; Down (or clicking it) goes to the chips and rails, where it fades away (and while the timeline plays itself).
@@ -1684,7 +1697,7 @@
       if (PL.t >= 1) this.step(1, true); else this.progress();
     },
     count() { return PL.shots.length; },
-    shotSecs() { const sh = PL.shots[PL.i], k = sh.kind; return ({ hero: 5, print: 3.8, collage: 3.5, full: 5, board: 4.5 }[k] || SECS) * PACE(); },
+    shotSecs() { const sh = PL.shots[PL.i], k = sh.kind; return (shotTime(PL.shots, PL.i) || { hero: 5, print: 3.8, collage: 3.5 }[k] || SECS) * PACE(); }, // 7 Dec: as a story
     photoAt() { return PL.shots[PL.i].p; }, // which photo the chip and caption talk about
     // Whole player redraw (on start, after the title card, on the next memory).
     build() {
@@ -1961,7 +1974,7 @@
     count() { return SP.shots.length; },
     pageSecs() { // prints: the first photo 7 s, a print 4.5 s (a portrait 5 s), the collage 3.5 s · into the collage: a photo 6 s (two or three side by side 7 s), the collage holds 4.5 s · a new caption stays long enough to type and read
       const sh = SP.shots[SP.pi], one = sh.it || sh.items[0];
-      const base = { hero: 7, print: one && one.o === "p" ? 5 : 4.5, collage: 3.5, video: 8, full: 6, board: 4.5 }[sh.kind];
+      const base = shotTime(SP.shots, SP.pi) || { hero: 7, print: one && one.o === "p" ? 5 : 4.5, collage: 3.5, video: 8 }[sh.kind]; // 7 Dec: a photo 10 s, the collage 18 s (to test)
       if (sh.kind === "collage" || sh.kind === "board" || !SP.newCap) return base * PACE();
       const cap = tlParts(this.story())[one.ci].cap; return Math.max(base, cap.length / 34 + readSecs(cap) * 0.6) * PACE();
     },
@@ -2714,7 +2727,7 @@
   setInterval(() => $$("[data-clock]", stage).forEach((el) => (el.textContent = timeLabel(new Date()) + DOT + TV.name)), 10000);
 
   /* ================= Review panel ================= */
-  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.play !== "into" ? "play=" + TLV.play : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
+  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.play !== "into" ? "play=" + TLV.play : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : "", TLV.photo !== "10" ? "photo=" + TLV.photo : "", TLV.collage !== "18" ? "collage=" + TLV.collage : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
   // This TV: two side-by-side buttons, Home (Lisa's TV) and Care Home (Margaret's TV)
   const tvSeg = $("#tvkind");
   const showTv = () => $$("#tvkind [data-tv]").forEach((b) => { const on = b.dataset.tv === TV.kind; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); });
@@ -2736,7 +2749,18 @@
     { key: "play", store: "tlplay", title: "How a story plays", to: "story/tl-xmas", items: [
       ["into", "Zoom into the collage", "Stories, Play the timeline and memories (not a single moment): each photo comes in full screen (portraits two or three side by side), then zooms out into its place in a collage that fills the screen; the whole collage holds at the end. Ed and Peter, 3 Dec.", "Into the collage"],
       ["prints", "Prints", "Stories, Play the timeline and memories (not a single moment): the first photo comes in full screen, the second, third… land as prints over it; a collage at the end.", "Prints"]] },
-  ] : []); // 3 Dec (May): the Timeline look option is gone (Playhead + Depth is the timeline), and Prints is hidden for now
+  ] : [], [
+    { key: "photo", store: "stphoto", title: "Story: each photo", to: "story/tl-lily", items: [
+      ["6", "6 seconds", "Each photo of a story or memory stays 6 s (as before 7 Dec). Portraits side by side: the time plus 2 s for each extra one.", "6 s"],
+      ["8", "8 seconds", "Each photo of a story or memory stays 8 s. Portraits side by side: the time plus 2 s for each extra one.", "8 s"],
+      ["10", "10 seconds", "Each photo of a story or memory stays 10 s (the client's suggestion to test). Portraits side by side: 2 together 12 s, 3 together 14 s.", "10 s"],
+      ["12", "12 seconds", "Each photo of a story or memory stays 12 s. Portraits side by side: the time plus 2 s for each extra one.", "12 s"]] },
+    { key: "collage", store: "stcollage", title: "Story: the finished collage", to: "story/tl-lily", items: [
+      ["10", "10 seconds", "The finished collage holds 10 s before Up next.", "10 s"],
+      ["15", "15 seconds", "The finished collage holds 15 s before Up next.", "15 s"],
+      ["18", "18 seconds", "The finished collage holds 18 s before Up next (the client suggested 15–20 s).", "18 s"],
+      ["20", "20 seconds", "The finished collage holds 20 s before Up next.", "20 s"]] },
+  ]); // 7 Dec: story timing, to test. 3 Dec (May): the Timeline look option is gone (Playhead + Depth is the timeline), and Prints is hidden for now
   const optsEl = $("#opts"), optsPanel = $("#optsPanel");
   // 30 Nov: the pill shows one small button per group (what's picked now). A button opens just that group above it;
   // Pressing the same one again closes it (the "Design options" button that opened every group was removed 30 Nov).
@@ -2749,7 +2773,7 @@
         g.items.map(([v, name, sub, short]) => '<button type="button" class="opts-chip" role="radio" title="' + esc(name + ": " + sub) + '" aria-checked="' + (TLV[g.key] === v) + '" data-opt="' + g.key + '" data-v="' + v + '">' + (short || name) + "</button>").join("") +
         '</div><p class="opts-desc">' + on[2] + "</p>"; }).join("");
     $("#optsNow").innerHTML = OPTS.map((g) => { const on = g.items.find(([v]) => v === TLV[g.key]) || g.items[0];
-      const label = g.key === "look" ? "Timeline look" : g.key === "play" ? "Story: " + on[3] : on[3] || on[1]; // the first button names its group (the looks are less obvious than the rest)
+      const label = g.key === "photo" ? "Photo: " + on[3] : g.key === "collage" ? "Collage: " + on[3] : g.key === "look" ? "Timeline look" : g.key === "play" ? "Story: " + on[3] : on[3] || on[1]; // the first button names its group (the looks are less obvious than the rest)
       return '<button type="button" class="opts-pick" data-group="' + g.key + '" aria-pressed="' + (!optsPanel.hidden && optsOnly === g.key) + '" title="' + esc(g.title + ": " + on[1]) + '">' + label + "</button>"; }).join("");
   }
   const showOpts = (on, only = null) => { if (!optsEl) return; optsOnly = on ? only : null; optsPanel.hidden = !on; optsEl.classList.toggle("is-open", on); drawOpts(); };

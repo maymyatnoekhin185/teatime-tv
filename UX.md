@@ -268,6 +268,8 @@ From Ed (WhatsApp 20 Nov + reference decks p6, p8, p13): "a timeline for the ent
 | ~~5 · Film reel~~ | A glowing strip of film like a 90s home movie. Tried 26 Nov, removed 30 Nov (May). |
 | ~~6 · Tea vine~~ | A wavy vine with a tea leaf between stories. Tried 26 Nov, removed 1 Dec (May). |
 
+**Story timing (7 Dec, client feedback: "confirm how long each photo stays on screen"; proposed for testing, not confirmed by Ed).** A story or a memory: **each photo 10 s** (before: 6 s, a memory 5 s), the **finished collage 18 s** (before: 4.5 s; 15–20 s suggested) before Up next. Portraits that gather side by side are one moment: the photo time plus 2 s for each extra portrait, shared between them (2 together 12 s, 3 together 14 s), so a story never drags. A caption that needs longer to read still gets it; a video plays its own length; the care TV is 1.5× slower as before. A single moment opened on its own keeps its own timing (6 s a photo, or its caption's reading time). To try others: Design options → **Photo** (6 / 8 / 10 / 12 s) and **Collage** (10 / 15 / 18 / 20 s), or `?photo=8&collage=15`; switching plays Lily’s 6th birthday (2 landscapes, 2 portraits together, 1 landscape, the collage: about 63 s at 10 / 18).
+
 **Playback modes (7 Dec, client feedback: Cinematic Mode, the player and ambient mode together could confuse people about what plays where).** Three things, each with one job:
 
 | You do | You get |
