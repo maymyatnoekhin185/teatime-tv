@@ -272,11 +272,25 @@
   // brings back the choice (review panel → Story, ?play=prints).
   const PRINTS_ON = false;
   TLV.play = PRINTS_ON ? pick("play", "tlplay", "into", ["into", "prints"]) : "into";
+  TLV.more = pick("more", "tlmore", "peek", ["peek", "corner"]); // 7 Dec: how Home shows there is more below (review: Design options → More below)
   // 3 Dec (May, chosen from four tried: arrow, arrow + what's below, peek, remote key): the sign there is more below the
   // timeline is the round arrow with "More below" beside it, in the middle under the timeline cards. The arrow bobs twice when
   // Home opens; Down (or clicking it) goes to the chips and rails, where it fades away (and while the timeline plays itself).
   // 3 Dec (May): "More below" on top, the timeline's pink glowing arrow under it, pointing at the bottom edge of the screen.
-  const moreBelowHtml = (j) => '<div class="more-below" data-jump="' + j + '"><span>More below</span><i class="mb-arrow"><svg class="mb-tip" viewBox="0 0 28 14" aria-hidden="true"><path d="M0 0h28L14 14z"/></svg></i></div>';
+  // 7 Dec (Ed likes it, but it was too prominent and too close to where you scroll). Two ways to compare (Design options → More below):
+  // Peek: like Netflix, the top of the first rail ("Recent from everyone") shows along the bottom edge, dimmed: no words, no icon.
+  // Corner: a small, quiet round arrow in the bottom-right corner, no text; it nudges down twice when Home opens, then keeps still.
+  // Both go once you move down to the chips and rails (or while Cinematic Mode plays); clicking either goes down to the chips.
+  const moreBelowHtml = (j) => TLV.more === "corner"
+    ? '<div class="mb-corner" data-jump="' + j + '" title="More below" aria-label="More below"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></div>'
+    : '<div class="mb-peek" data-jump="' + j + '" title="More below" aria-label="More below" id="mbPeek"></div>';
+  function fillPeek() { // the peek is the first rail itself, its title and the top of its first cards
+    const p = $("#mbPeek", stage); if (!p) return;
+    const rail = $$("#rows .row", stage).find((r) => !/row-(tlbar|timeline|chips)/.test(r.className) && r.querySelector(".card"));
+    if (!rail) { p.style.display = "none"; return; }
+    const h = rail.querySelector("h2"), title = h ? h.firstChild.textContent : "";
+    p.innerHTML = "<b>" + esc(title) + "</b><div>" + $$(".card", rail).slice(0, 6).map((c) => '<i style="' + esc(c.getAttribute("style") || "") + '"></i>').join("") + "</div>";
+  }
   // For you (30 Nov): two designs, Stamps and Orbit (they used to follow the timeline look). Hidden for now (FORYOU_ON).
   TLV.foryou = "stamps";
   const FORYOU_ON = false; // 2 Dec (May): For you is hidden on every look for now, to come back to later. Its code stays; true brings it back as before.
@@ -1272,7 +1286,7 @@
       if (tlRowOf(scr) >= 0) home.insertAdjacentHTML("beforeend", forYouHtml()); // For you: on the Timeline page only
       // 3 Dec (Ed, May): a sign there is more below. A down arrow in the middle, under the timeline, that bobs twice when Home opens;
       // it goes once you move down to the chips and rails (and while the timeline plays itself). Clicking it goes down too.
-      const tr = tlRowOf(scr); if (tr >= 0 && scr.rows[tr + 1]) home.insertAdjacentHTML("beforeend", moreBelowHtml(tr + 1)); // the sign there is more below (review panel → More below)
+      const tr = tlRowOf(scr); if (tr >= 0 && scr.rows[tr + 1]) { home.insertAdjacentHTML("beforeend", moreBelowHtml(tr + 1)); fillPeek(); } // the sign there is more below (Design options → More below)
       const chipEl = $("#chip", stage); if (FIRST.t0 && TLV.arrpos === "top" && chipEl) chipEl.insertAdjacentHTML("beforebegin", arrBox()); // first use: the arriving status in the top bar
       AUTO.last = performance.now(); AUTO.wait = 5000; AUTO.lastStep = performance.now(); setCinema(CINE.on); cinePill(); // a redraw keeps Cinematic Mode going
       scr.arrCount = tlStories().length; scr.arrDone = !arriving(); clearInterval(scr.arrIv);
@@ -2708,7 +2722,7 @@
   setInterval(() => $$("[data-clock]", stage).forEach((el) => (el.textContent = timeLabel(new Date()) + DOT + TV.name)), 10000);
 
   /* ================= Review panel ================= */
-  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.play !== "into" ? "play=" + TLV.play : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
+  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.play !== "into" ? "play=" + TLV.play : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : "", TLV.more !== "peek" ? "more=" + TLV.more : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
   // This TV: two side-by-side buttons, Home (Lisa's TV) and Care Home (Margaret's TV)
   const tvSeg = $("#tvkind");
   const showTv = () => $$("#tvkind [data-tv]").forEach((b) => { const on = b.dataset.tv === TV.kind; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); });
@@ -2730,7 +2744,11 @@
     { key: "play", store: "tlplay", title: "How a story plays", to: "story/tl-xmas", items: [
       ["into", "Zoom into the collage", "Stories, Play the timeline and memories (not a single moment): each photo comes in full screen (portraits two or three side by side), then zooms out into its place in a collage that fills the screen; the whole collage holds at the end. Ed and Peter, 3 Dec.", "Into the collage"],
       ["prints", "Prints", "Stories, Play the timeline and memories (not a single moment): the first photo comes in full screen, the second, third… land as prints over it; a collage at the end.", "Prints"]] },
-  ] : []); // 3 Dec (May): the Timeline look option is gone (Playhead + Depth is the timeline), and Prints is hidden for now
+  ] : [], [
+    { key: "more", store: "tlmore", title: "More below", items: [
+      ["peek", "Peek at the rails", "Like Netflix: the top of the first rail (its title and the top of its cards) shows along the bottom edge, dimmed. No words, no icon.", "Peek"],
+      ["corner", "Corner arrow", "A small, quiet round arrow in the bottom-right corner, no text. It nudges down twice when Home opens, then keeps still.", "Corner"]] },
+  ]); // 7 Dec: More below, two ways to compare. 3 Dec (May): the Timeline look option is gone (Playhead + Depth is the timeline), and Prints is hidden for now
   const optsEl = $("#opts"), optsPanel = $("#optsPanel");
   // 30 Nov: the pill shows one small button per group (what's picked now). A button opens just that group above it;
   // Pressing the same one again closes it (the "Design options" button that opened every group was removed 30 Nov).
@@ -2743,7 +2761,7 @@
         g.items.map(([v, name, sub, short]) => '<button type="button" class="opts-chip" role="radio" title="' + esc(name + ": " + sub) + '" aria-checked="' + (TLV[g.key] === v) + '" data-opt="' + g.key + '" data-v="' + v + '">' + (short || name) + "</button>").join("") +
         '</div><p class="opts-desc">' + on[2] + "</p>"; }).join("");
     $("#optsNow").innerHTML = OPTS.map((g) => { const on = g.items.find(([v]) => v === TLV[g.key]) || g.items[0];
-      const label = g.key === "look" ? "Timeline look" : g.key === "play" ? "Story: " + on[3] : on[3] || on[1]; // the first button names its group (the looks are less obvious than the rest)
+      const label = g.key === "more" ? "More below: " + on[3] : g.key === "look" ? "Timeline look" : g.key === "play" ? "Story: " + on[3] : on[3] || on[1]; // the first button names its group (the looks are less obvious than the rest)
       return '<button type="button" class="opts-pick" data-group="' + g.key + '" aria-pressed="' + (!optsPanel.hidden && optsOnly === g.key) + '" title="' + esc(g.title + ": " + on[1]) + '">' + label + "</button>"; }).join("");
   }
   const showOpts = (on, only = null) => { if (!optsEl) return; optsOnly = on ? only : null; optsPanel.hidden = !on; optsEl.classList.toggle("is-open", on); drawOpts(); };
