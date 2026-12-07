@@ -272,15 +272,14 @@
   // brings back the choice (review panel → Story, ?play=prints).
   const PRINTS_ON = false;
   TLV.play = PRINTS_ON ? pick("play", "tlplay", "into", ["into", "prints"]) : "into";
-  // 7 Dec (client: "confirm how long each photo stays on screen"; proposed for testing, not confirmed by Ed): a story's or a
-  // memory's photo 10 s, the finished collage 18 s (15–20 suggested). Design options → Photo / Collage to try others.
-  TLV.photo = pick("photo", "stphoto", "10", ["6", "8", "10", "12"]);
-  TLV.collage = pick("collage", "stcollage", "18", ["10", "15", "18", "20"]);
+  // 7 Dec (client: "confirm how long each photo stays on screen"; May chose after testing 6–12 s and 10–20 s): a story's or a
+  // memory's photo 8 s, the finished collage 15 s. The switches to try others are gone.
+  const PHOTO_S = 8, COLLAGE_S = 15;
   // Portraits that gather side by side are one moment, not two or three photos: the group gets the photo's time plus 2 s for
-  // each portrait after the first (10 s alone, 2 together 12 s, 3 together 14 s), so a story never drags. A video plays its length.
+  // each portrait after the first (8 s alone, 2 together 10 s, 3 together 12 s), so a story never drags. A video plays its length.
   const shotTime = (shots, i) => {
-    const sh = shots[i], P = +TLV.photo;
-    if (sh.kind === "board") return +TLV.collage;
+    const sh = shots[i], P = PHOTO_S;
+    if (sh.kind === "board") return COLLAGE_S;
     if (sh.kind !== "full") return null;
     const n = sh.group ? shots.filter((s) => s.group === sh.group).length : 1;
     return n > 1 ? (P + 2 * (n - 1)) / n : P;
@@ -2009,7 +2008,7 @@
     count() { return SP.shots.length; },
     pageSecs() { // prints: the first photo 7 s, a print 4.5 s (a portrait 5 s), the collage 3.5 s · into the collage: a photo 6 s (two or three side by side 7 s), the collage holds 4.5 s · a new caption stays long enough to type and read
       const sh = SP.shots[SP.pi], one = sh.it || sh.items[0];
-      const base = shotTime(SP.shots, SP.pi) || { hero: 7, print: one && one.o === "p" ? 5 : 4.5, collage: 3.5, video: 8 }[sh.kind]; // 7 Dec: a photo 10 s, the collage 18 s (to test)
+      const base = shotTime(SP.shots, SP.pi) || { hero: 7, print: one && one.o === "p" ? 5 : 4.5, collage: 3.5, video: 8 }[sh.kind]; // 7 Dec (May): a photo 8 s, the collage 15 s
       if (sh.kind === "collage" || sh.kind === "board" || !SP.newCap) return base * PACE();
       const cap = tlParts(this.story())[one.ci].cap; return Math.max(base, cap.length / 34 + readSecs(cap) * 0.6) * PACE();
     },
@@ -2764,7 +2763,7 @@
   setInterval(() => $$("[data-clock]", stage).forEach((el) => (el.textContent = timeLabel(new Date()) + DOT + TV.name)), 10000);
 
   /* ================= Review panel ================= */
-  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.play !== "into" ? "play=" + TLV.play : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : "", TLV.photo !== "10" ? "photo=" + TLV.photo : "", TLV.collage !== "18" ? "collage=" + TLV.collage : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
+  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.play !== "into" ? "play=" + TLV.play : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
   // This TV: two side-by-side buttons, Home (Lisa's TV) and Care Home (Margaret's TV)
   const tvSeg = $("#tvkind");
   const showTv = () => $$("#tvkind [data-tv]").forEach((b) => { const on = b.dataset.tv === TV.kind; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); });
@@ -2786,18 +2785,7 @@
     { key: "play", store: "tlplay", title: "How a story plays", to: "story/tl-xmas", items: [
       ["into", "Zoom into the collage", "Stories, Play the timeline and memories (not a single moment): each photo comes in full screen (portraits two or three side by side), then zooms out into its place in a collage that fills the screen; the whole collage holds at the end. Ed and Peter, 3 Dec.", "Into the collage"],
       ["prints", "Prints", "Stories, Play the timeline and memories (not a single moment): the first photo comes in full screen, the second, third… land as prints over it; a collage at the end.", "Prints"]] },
-  ] : [], [
-    { key: "photo", store: "stphoto", title: "Story: each photo", to: "story/tl-lily", items: [
-      ["6", "6 seconds", "Each photo of a story or memory stays 6 s (as before 7 Dec). Portraits side by side: the time plus 2 s for each extra one.", "6 s"],
-      ["8", "8 seconds", "Each photo of a story or memory stays 8 s. Portraits side by side: the time plus 2 s for each extra one.", "8 s"],
-      ["10", "10 seconds", "Each photo of a story or memory stays 10 s (the client's suggestion to test). Portraits side by side: 2 together 12 s, 3 together 14 s.", "10 s"],
-      ["12", "12 seconds", "Each photo of a story or memory stays 12 s. Portraits side by side: the time plus 2 s for each extra one.", "12 s"]] },
-    { key: "collage", store: "stcollage", title: "Story: the finished collage", to: "story/tl-lily", items: [
-      ["10", "10 seconds", "The finished collage holds 10 s before Up next.", "10 s"],
-      ["15", "15 seconds", "The finished collage holds 15 s before Up next.", "15 s"],
-      ["18", "18 seconds", "The finished collage holds 18 s before Up next (the client suggested 15–20 s).", "18 s"],
-      ["20", "20 seconds", "The finished collage holds 20 s before Up next.", "20 s"]] },
-  ]); // 7 Dec: story timing, to test. 3 Dec (May): the Timeline look option is gone (Playhead + Depth is the timeline), and Prints is hidden for now
+  ] : []); // 7 Dec (May): story timing chosen (8 s / 15 s), its switches removed. 3 Dec (May): the Timeline look option is gone (Playhead + Depth is the timeline), and Prints is hidden for now
   const optsEl = $("#opts"), optsPanel = $("#optsPanel");
   // 30 Nov: the pill shows one small button per group (what's picked now). A button opens just that group above it;
   // Pressing the same one again closes it (the "Design options" button that opened every group was removed 30 Nov).
