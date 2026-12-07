@@ -1148,3 +1148,6 @@ body.bare .viewport { left: 0 !important; }
 /* The memory wall of an upload of one photo: just that photo, full screen */
 .wall-one .wall-photo { position: absolute; inset: 0; animation: wall-one-in 1.2s ease both; }
 @keyframes wall-one-in { from { opacity: 0; transform: scale(1.03); } }
+/* 7 Dec (May): the timeline row (its tilt layer reaches 120 px up, and the big month word) sat over Play the timeline /
+   Months / Years: the buttons couldn't be clicked and looked washed over. The buttons row now sits above it. */
+.tlhome .row-tlbar { position: relative; z-index: 3; }
