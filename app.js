@@ -1503,6 +1503,20 @@
       '<div class="hero-quote is-caption tw" data-text="' + esc(list.length + (list.length === 1 ? " story" : " stories") + (shared ? ", " + shared + " of them shared by more than one of you." : ".")) + '"></div>';
   }
 
+  /* ----- 7 Dec (client feedback): the title card → the first photo felt abrupt. Now a soft crossfade with a slight zoom ----- */
+  // Every player you choose (a story, a memory, a moment; not Cinematic Mode): the card on screen (a title card, a month card,
+  // a finished collage with Up next) fades out while growing 3 %, and what comes next fades in from 4 % larger, settling over
+  // 1.4 s; the captions and controls come in just after. Low intensity: no slides, no flashes. handoff(p, prev) takes the
+  // old layers (prev) and lays them over the new ones, fading.
+  function handoff(p, prev) {
+    if (!prev || !prev.length || reduceMotion) return;
+    const out = document.createElement("div"); out.className = "pl-handoff"; prev.forEach((n) => out.appendChild(n));
+    p.appendChild(out); p.classList.add("is-handoff");
+    requestAnimationFrame(() => requestAnimationFrame(() => out.classList.add("is-out")));
+    clearTimeout(p._ho); p._ho = setTimeout(() => { out.remove(); p.classList.remove("is-handoff"); }, 1500);
+  }
+  const phaseChange = (scr, p, phase) => { const prev = scr.lastPhase && phase !== scr.lastPhase && p.children.length ? [...p.children] : null; scr.lastPhase = phase; return prev; };
+
   /* ================= Moment viewer ================= */
   const V = { list: [], mi: 0, pi: 0, t: 0, paused: false, from: null };
   const PHOTO_SECONDS = 6;
@@ -1514,6 +1528,7 @@
     mount(arg) {
       if (!V.list.length || V.list[V.mi] !== arg) { let ids = momentRows().recent.items.map((x) => x.id).filter((id) => !MOMENTS[id].bulk); if (!ids.includes(arg) && MOMENTS[arg]) ids = [arg]; /* a moment that isn't in Recent (e.g. last Christmas) plays on its own */ V.list = ids; V.mi = Math.max(0, ids.indexOf(arg)); V.pi = 0; V.t = 0; V.paused = false; V.from = { route: "home", key: "home" }; }
       this.paint(); this.wake(this.readMs());
+      const vw = $("#viewer", stage); if (vw && !reduceMotion) { vw.classList.add("is-entering"); setTimeout(() => vw.classList.remove("is-entering"), 1500); } // 7 Dec: the first photo eases in
       let last = performance.now();
       this.tick = setInterval(() => {
         const now = performance.now(), dt = Math.min(1, (now - last) / 1000); last = now;
@@ -1703,11 +1718,11 @@
     build() {
       const p = $("#player", stage); if (!p) return;
       p.classList.add("is-prints"); // its title card fades in over a blurred first photo, like a story's
-      const photos = this.photos(), m = MEM[PL.id];
+      const photos = this.photos(), m = MEM[PL.id], prev = phaseChange(this, p, PL.phase + PL.id);
       if (PL.phase === "title") {
         p.innerHTML = '<div class="pl-photo kb kb-a" style="background-image:url(' + phSrc(photos[0]) + ')"></div><div class="pl-title-dim"></div>' +
           '<div class="pl-title">' + kindChip(m) + "<h1>" + m.title + "</h1><p>" + [whenOf(m), photos.length + " photos", m.from.length ? "from " + names(m.from) : ""].filter(Boolean).join(DOT) + "</p></div>";
-        return;
+        handoff(p, prev); return;
       }
       const ctrls = '<div class="ctrls"><div class="ring" data-f data-act="prev"><img src="' + A("icon-chev-left-39.svg") + '" alt="Previous"></div>' +
         '<div class="ring" data-f data-act="pause" id="pp"><img src="' + A("icon-pause.svg") + '" alt=""></div>' +
@@ -1718,6 +1733,7 @@
         '<div class="v-info"><div><div class="v-from">' + avatars + '<div><div class="t-title">' + m.title + '</div><div class="meta t-body" id="plMeta"></div></div></div>' +
         '<div class="v-caption t-body" id="plCap"></div></div></div>' + '<div class="v-pctrls">' + ctrls + "</div>" + '<div class="v-progress"><i id="bar"></i></div>';
       focused = null; setFocus($("#pp", p));
+      handoff(p, prev); // the title card fades out over the first photo
       this.show(true);
       this.wake();
     },
@@ -1993,6 +2009,7 @@
     build() {
       const p = $("#player", stage); if (!p) return;
       const s = this.story(), from = storyFrom(s), care = s.fam === "community";
+      const prev = phaseChange(this, p, SP.phase + SP.list[SP.si]); // a month card → the title → the first photo: each fades into the next
       p.classList.remove("is-quiet");
       p.classList.add("is-prints");
       if (SP.phase === "month") {
@@ -2001,7 +2018,7 @@
           '<div class="tl-monthcard"><p>' + tlTitle() + "</p><h1>" + MONTHS[+s.m.slice(5) - 1] + " <span>" + s.m.slice(0, 4) + "</span></h1>" +
           '<div class="mc-line"><i class="mc-fill" style="--from:' + (Math.max(0, mi - 1) / (months.length - 1)) * 100 + "%;--to:" + (mi / (months.length - 1)) * 100 + '%"></i>' +
           months.map((m, i) => '<b class="' + (i < mi ? "done" : i === mi ? "on" : "") + '" style="left:' + (i / (months.length - 1)) * 100 + '%"></b>').join("") + "</div></div>";
-        return;
+        handoff(p, prev); return;
       }
       if (SP.phase === "title") {
         const pill = care ? '<span class="tl-pill is-care">From ' + TV.community + "</span>" : from.length > 1 ? '<span class="tl-pill">Shared story · ' + from.length + " of the family</span>" : "";
@@ -2009,7 +2026,7 @@
           '<div class="pl-title tl-titlecard">' + pill + "<h1>" + storyTitle(s) + "</h1><p>" + [s.title ? storyDate(s, s.m.slice(0, 4) !== thisYear) : s.m.slice(0, 4) !== thisYear ? s.m.slice(0, 4) : "", s.tod, s.place].filter(Boolean).join(DOT) + "</p>" +
           '<q class="tc-cap">' + esc(shortCap(tlParts(s)[0].cap, 90)) + "</q>" + // 29 Nov: when, where and who — and the sender's own words
           '<div class="tc-from">' + (care ? '<div class="stack"><img src="' + A("avatar-community.svg") + '" alt=""></div>' : avStack(from)) + "<span>" + (care ? TV.community : "From " + names(from)) + DOT + countLabel({ items: storyItems(s) }) + "</span></div></div>";
-        return;
+        handoff(p, prev); return;
       }
       const ctrls = '<div class="ctrls"><div class="ring" data-f data-act="prev"><img src="' + A("icon-chev-left-39.svg") + '" alt="Previous"></div>' +
         '<div class="ring" data-f data-act="pause" id="pp"><img src="' + A(SP.paused ? "icon-play-39.svg" : "icon-pause.svg") + '" alt=""></div>' +
@@ -2019,6 +2036,7 @@
         '<div class="v-info"><div><div class="v-from" id="spFrom"></div><div class="v-caption t-body tw sp-cap" id="spCap"></div></div></div>' +
         '<div class="v-pctrls">' + ctrls + '</div><div class="v-progress"><i id="bar"></i></div>';
       focused = null; setFocus($("#pp", p));
+      handoff(p, prev); // the title card fades out over the first photo
       this.wake();
       this.show(true); // after wake(): a caption that needs longer to read sets its own (longer) time
     },
