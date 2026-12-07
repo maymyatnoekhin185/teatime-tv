@@ -16,16 +16,16 @@ Open the live link: the opening plays, then Home (a first visit starts as a conn
 - **First run** (2 Dec): after connecting, **Who's watching?** (they type their first name, which names the TV), then straight to Home, which greets them ("Welcome, Lisa.") while the moments arrive on the timeline, with a button to watch what's there (review panel → Set up 4–5).
 - **Opening** (2 Dec; 7 Dec: the phone app's own logo animation and words, shared with the mobile repo in `opening.js` / `opening.css`): every time the TV opens, a petal fans out into a flower that folds into the TeaTime logo, "TeaTime" and "Your family is waiting" appear beside it, then the logo bursts into small TeaTime logos that fly out like butterflies, and Home appears behind them (review panel → 1 · Opening).
 - **Ed's feedback, 2 Dec:** `review.html` shows what changed (the opening as a storyboard, the first-use flow, the words, the new timeline). Link at the top of the review panel.
-- Left alone on the timeline, Home plays itself in **Cinematic** mode: everything but the photo, the story text and a thin line fades away, and it moves on a story every 8 seconds.
+- **Play the timeline** opens **Cinematic Mode**, the timeline's own player: everything but the photo, the story text and the timeline's thin line fades away, and it moves on a story every 8 seconds, oldest to newest (OK pauses, Left/Right step, Back stops). A moment, a story or a memory opened on its own plays in the standard player.
 - **Memories** on Home: every kind of memory gets its own rail under the timeline (Show → All). Design A was chosen on 29 Nov, so the B and C options are gone.
-- **Links** jump to any screen: set-up, Home, the viewer for every photo and video shape, Memories, ambient mode, This TV.
+- **Links** jump to any screen: set-up, Home, the viewer for every photo and video shape, Memories, the memory wall, This TV.
 - **Simulate** what would come from a phone: the QR being scanned, a new moment arriving, a new memory being made.
 
 **The options pill** (bottom right, under the TV) switches the sketches to compare. Each small button opens just that option above it:
 
 - **The timeline** is Playhead + Depth (3 Dec: the only one; the other looks were removed). For you is hidden for now.
 - **How a story plays** (stories, Play the timeline, memories; not a single moment): Into the collage. Each photo comes in full screen (portraits gather two or three side by side), then zooms into its place in a collage that fills the screen; the collage holds at the end. The earlier Prints style is hidden for now (3 Dec).
-- **When left alone** (a rule, not an option): after the timeline or a story, the family’s memory wall; after a memory, that memory’s own wall; after a moment someone uploaded, the slideshow (that moment first). The care TV always uses the slideshow.
+- **When left alone** (7 Dec): 2 minutes without a key on any screen brings the **memory wall** (never while something plays). Left on a moment, that upload's wall (one photo: just that photo); on a memory, its own wall; anywhere else, the family's. Ambient mode and the slideshow are gone. `?idle=10` brings it after 10 seconds, to try it.
 
 Margaret's care TV plays everything 1.5× slower.
 
@@ -54,7 +54,7 @@ For example: https://maymyatnoekhin185.github.io/teatime-tv/?tv=care#home
 - **Home = the family timeline:** one line through the family’s year with a story per event, and shared stories in pink. The focused story plays itself behind the text, its caption typed out. Watch a story, or Play the timeline from the start; photos that aren't landscapes pair up in twos and threes (Ed's p13). Photos change with a mix of transitions, each where it fits: Push, Zoom through and Doors take turns as the story changes; Iris when the next person's photos start; Blinds for photos side by side; Fade between one person's photos. Below it, Show chips (People, Years, Events, Places, This time last year, Favourites) and the rails. The profile chip opens This TV.
 - **Viewer:** photos and **real videos** in every shape (16:9, 4:3, 3:2, square, 3:4, 9:16, panorama), each shown whole, never cropped. Captions up to 250 characters are shown in full, with time to read them.
 - **Memories:** People, Events, Places and "Looking back" (A year ago, Story, Month). Memory channels were removed on 1 Dec; Live replaces them (while you choose to watch, the family can send messages that show as a family chat on the right; Up reacts (❤️ 😂 😮 👏), Back hides it; This TV → Manage turns it off).
-- **Ambient mode:** after 20 seconds idle on Home away from the timeline (on the timeline itself, Home plays itself in Cinematic mode instead).
+- **Memory wall:** after 2 minutes without a key, on any screen (7 Dec: replaces ambient mode, the slideshow and the timeline playing itself).
 - **Care community TV:** the family's moments plus posts from the care home.
 
 The full behaviour, every scenario and the decisions behind them are in **[UX.md](UX.md)**.

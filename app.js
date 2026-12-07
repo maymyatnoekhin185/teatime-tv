@@ -260,7 +260,6 @@
   // The wall shows at rest after the timeline and after memories (collections), never as a moment's own wall unless it's a big
   // upload (12+ photos). A care TV keeps the slideshow: one photo at a time with its caption is easier to follow.
   // 2 Dec (May): at rest after the timeline, a story or a memory → the memory wall; after a moment → the slideshow; care TV → slideshow
-  const WALLS = () => !isCare();
   // First use, the words (3 Dec, May chose A, Ed's line; B "on their way" and C "big screen" were the other options). Home
   // greets the person by name; a neutral line, never "Sarah sent Ed…" (whoever uploads may be the one watching, testing their
   // own TV first). The button plays what has arrived.
@@ -282,7 +281,8 @@
   TLV.foryou = "stamps";
   const FORYOU_ON = false; // 2 Dec (May): For you is hidden on every look for now, to come back to later. Its code stays; true brings it back as before.
   const PACE = () => (isCare() ? 1.5 : 1); // care TV (memory loss): everything plays 1.5× slower and captions type slower
-  const AUTO = { last: 0, wait: 5000, lastStep: 0, cinema: false, timer: null }; // the timeline playing itself (Cinematic)
+  const AUTO = { last: 0, wait: 5000, lastStep: 0, cinema: false, timer: null }; // the Cinematic look on Home (see Cinematic Mode)
+  const CINE = { on: false, paused: false, t: null, last: 0 }; // Cinematic Mode: Play the timeline (7 Dec)
   const visibleMem = (id) => MEM[id] && !MEM[id].hidden && (!launch || !MEM[id].ai);
   const memIds = (kind) => Object.keys(MEM).filter((id) => visibleMem(id) && (!kind || MEM[id].kind === kind));
   const newestMems = () => memIds().sort((a, b) => (MEM[b].madeAt || 0) - (MEM[a].madeAt || 0) || (MEM[b].isNew ? 1 : 0) - (MEM[a].isNew ? 1 : 0));
@@ -897,7 +897,7 @@
     if (it.t === "year") { TLV.view = "months"; const ys = tlStories().filter((s) => s.m.startsWith(it.y)); return redraw("st:" + ys[ys.length - 1].id); } // a year opens on its newest story
     if (it.t === "tlbtn") {
       const tr = tlRowOf(scr);
-      if (it.act === "playtl") return playStory("all", { route: back, key: scr.sname });
+      if (it.act === "playtl") return startCinema(scr); // 7 Dec: Play the timeline (and Watch while you wait) → Cinematic Mode, not the story player
       if (TLV.view === it.act) return;
       TLV.view = it.act; st.offs[tr] = 0;
       // Focus stays on the button; Down then lands on this year (Years) or the newest story (Months)
@@ -1189,21 +1189,58 @@
     });
     if (first) requestAnimationFrame(() => requestAnimationFrame(() => $$(".tl-thumb", tiles).forEach((t) => (t.style.transition = ""))));
   }
-  /* ----- The timeline playing itself: Cinematic (26 Nov: the one behaviour; Auto-step and Continuous drift were tried and removed) ----- */
-  // Left alone on the timeline, every 8 s the focus moves on to the next story (the hero changes, the caption types out, round
-  // again from the oldest) and everything but the photo, the story text and a thin line fades away.
-  // Any key (or moving the mouse over a card) takes over, and the first key only brings the screen back; it starts again
-  // after 15 s without input (5 s after landing on Home). It takes the place of ambient mode on Home.
-  function noteInput() {
-    AUTO.last = performance.now(); AUTO.wait = 15000;
-    if (AUTO.cinema) { setCinema(false); return true; } // the first key only brings the screen back
-    return false;
+  /* ----- Cinematic Mode: the timeline's own player (7 Dec, client feedback) ----- */
+  // Three ways things play, so nobody wonders what plays where: Play the timeline → Cinematic Mode; a moment, a story or a
+  // memory (from the timeline or a rail) → the standard player; left alone 2 minutes, anywhere → the memory wall.
+  // Cinematic Mode is not the standard player: Home itself plays. Everything but the photo, the story's words and the
+  // timeline's thin line fades away, and the timeline moves on by itself, oldest to newest, one story every 8 s (the hero
+  // changes, the caption types out, the playhead moves along the line). "Watch while you wait" on first use is the same.
+  // It never starts by itself any more (it used to, after 15 s on the timeline). OK pauses and plays on; Left / Right go to
+  // the story before / after; Back (or Up / Down) stops it on that story. After the newest story it stops there.
+  function noteInput() { AUTO.last = performance.now(); return false; }
+  function cinePill() {
+    const old = $("#cinePill", stage); if (old) old.remove();
+    if (!CINE.on || current !== "home") return;
+    stage.insertAdjacentHTML("beforeend", '<div class="cine-pill' + (CINE.paused ? " is-paused" : "") + '" id="cinePill"><i></i><b>' + (CINE.paused ? "Paused" : "Playing the timeline") +
+      '</b><span class="sep">OK ' + (CINE.paused ? "plays on" : "pauses") + DOT + "Back stops</span></div>");
+  }
+  function startCinema(scr) {
+    const tr = tlRowOf(scr); if (tr < 0) return;
+    const st = lstate("home"); st.row = tr; st.onChip = false; st.onTabs = false;
+    CINE.on = true; CINE.paused = false; CINE.last = performance.now();
+    AUTO.moving = true; setFocus(scr.el(tr, 0)); AUTO.moving = false; // from the oldest story
+    setCinema(true); cinePill();
+    clearInterval(CINE.t); CINE.t = setInterval(() => cineTick(), 100);
+  }
+  function stopCinema() {
+    if (!CINE.on) return;
+    CINE.on = false; CINE.paused = false; clearInterval(CINE.t);
+    setCinema(false); const p = $("#cinePill", stage); if (p) p.remove();
+    liveClear();
+  }
+  function cineStep(d) {
+    const scr = S.home, tr = tlRowOf(scr), st = lstate("home"); if (tr < 0) return stopCinema();
+    const n = scr.rows[tr].items.length, col = (st.cols[tr] || 0) + d;
+    if (col >= n) return stopCinema(); // the newest story has had its turn: it stops there
+    CINE.last = performance.now();
+    AUTO.moving = true; setFocus(scr.el(tr, Math.max(0, col))); AUTO.moving = false;
+  }
+  function cineTick() {
+    if (current !== "home") return stopCinema();
+    if (CINE.paused || document.hidden || toastState.countdown) { CINE.last = performance.now(); return; }
+    if (performance.now() - CINE.last >= 8000 * PACE()) cineStep(1);
+  }
+  function cineKey(k) {
+    if (k === "ok") { CINE.paused = !CINE.paused; CINE.last = performance.now(); cinePill(); return true; }
+    if (k === "left" || k === "right") { cineStep(k === "right" ? 1 : -1); return true; }
+    stopCinema(); return true; // Back, Up, Down: stop on this story
   }
   function setCinema(on) {
     AUTO.cinema = on; const h = stage.querySelector(".tlhome"); if (h) h.classList.toggle("is-cinema", on);
   }
   function autoTick(scr) {
-    const now = performance.now();
+    return; // 7 Dec: the timeline no longer plays itself; Play the timeline starts Cinematic Mode (startCinema)
+    const now = performance.now(); // eslint-disable-line no-unreachable
     if (STILL || current !== "home" || S.home !== TL_HOME || document.hidden || toastState.countdown) return;
     const st = lstate("home");
     const tr = tlRowOf(scr);
@@ -1237,11 +1274,11 @@
       // it goes once you move down to the chips and rails (and while the timeline plays itself). Clicking it goes down too.
       const tr = tlRowOf(scr); if (tr >= 0 && scr.rows[tr + 1]) home.insertAdjacentHTML("beforeend", moreBelowHtml(tr + 1)); // the sign there is more below (review panel → More below)
       const chipEl = $("#chip", stage); if (FIRST.t0 && TLV.arrpos === "top" && chipEl) chipEl.insertAdjacentHTML("beforebegin", arrBox()); // first use: the arriving status in the top bar
-      AUTO.last = performance.now(); AUTO.wait = 5000; AUTO.lastStep = performance.now(); setCinema(false); clearInterval(AUTO.timer); AUTO.timer = setInterval(() => autoTick(scr), 50);
+      AUTO.last = performance.now(); AUTO.wait = 5000; AUTO.lastStep = performance.now(); setCinema(CINE.on); cinePill(); // a redraw keeps Cinematic Mode going
       scr.arrCount = tlStories().length; scr.arrDone = !arriving(); clearInterval(scr.arrIv);
       if (FIRST.t0 && (!scr.arrDone || (FIRST.doneAt && performance.now() - FIRST.doneAt < 6000))) scr.arrIv = setInterval(() => arrivalTick(scr), 400);
     },
-    onUnmount(scr) { clearInterval(AUTO.timer); AUTO.cinema = false; clearInterval(scr.arrIv); FIRST.greet = false; },
+    onUnmount(scr) { clearInterval(AUTO.timer); AUTO.cinema = false; clearInterval(scr.arrIv); FIRST.greet = false; const p = $("#cinePill", stage); if (p) p.remove(); },
     featured: () => null });
   S.home = TL_HOME;
   S.memories = railScreen("memories", { back: "home", crumb: "Memories", rows: memoryRows });
@@ -1452,7 +1489,7 @@
   const PHOTO_SECONDS = 6;
   // Time to read a caption at a relaxed pace (about 130 words a minute, for older eyes across the room), plus a moment to look up.
   const readSecs = (t) => ((t || "").trim() ? t.trim().split(/\s+/).length / 2.2 + 2 : 0);
-  function openViewer(list, mi, from, pi) { V.list = list.slice(); V.mi = mi; V.pi = pi || 0; V.t = 0; V.paused = false; V.from = from || null; go("viewer/" + list[mi]); }
+  function openViewer(list, mi, from, pi) { V.list = list.slice(); V.mi = mi; V.pi = pi || 0; V.t = 0; V.paused = false; V.done = false; V.from = from || null; go("viewer/" + list[mi]); }
   S.viewer = {
     html() { return '<div class="scr viewer" id="viewer"></div>'; },
     mount(arg) {
@@ -1461,7 +1498,7 @@
       let last = performance.now();
       this.tick = setInterval(() => {
         const now = performance.now(), dt = Math.min(1, (now - last) / 1000); last = now;
-        if (V.paused) return;
+        if (V.paused || V.done) return; // played to the end: it holds there (the memory wall comes after 2 minutes)
         const item = this.item();
         if (item.type === "video") { const el = $("#vid", stage); if (el) { V.t = Math.min(1, el.currentTime / this.vidDur()); this.progress(); } return; }
         if (document.hidden) return;
@@ -1552,13 +1589,13 @@
       if (d > 0) {
         if (V.pi < m.items.length - 1) V.pi++;
         else if (V.mi < V.list.length - 1) { V.mi++; V.pi = 0; }
-        else if (auto) return go("ambient/slides-" + V.list[V.mi]); // 2 Dec: a moment rests as the slideshow, its own photos first
+        else if (auto) { V.done = true; return; } // 7 Dec: it holds on its last photo; 2 minutes later, that upload's memory wall
         else return this.exit();
       } else {
         if (V.pi > 0) V.pi--;
         else if (V.mi > 0) { V.mi--; V.pi = 0; }
       }
-      if (!auto) V.paused = false;
+      if (!auto) { V.paused = false; V.done = false; }
       const quiet = $("#viewer", stage).classList.contains("is-quiet");
       this.paint();
       if (V.mi !== mi0) this.wake(this.readMs()); // a new moment: show who sent it and the whole caption, long enough to read
@@ -1636,6 +1673,7 @@
       PL.elapsed += dt;
       if (PL.phase === "title") { if (PL.elapsed > TITLE_SECS) { PL.phase = "play"; PL.elapsed = 0; this.build(); } return; }
       if (PL.phase === "next") { if (PL.elapsed > NEXT_SECS) this.playNext(); return; }
+      if (PL.phase === "done") return;
       PL.t += dt / this.shotSecs();
       if (PL.t >= 1) this.step(1, true); else this.progress();
     },
@@ -1703,7 +1741,7 @@
     },
     upNext(auto) {
       const q = PL.queue.filter(visibleMem), next = q[q.indexOf(PL.id) + 1];
-      if (!next && auto) return go("ambient/" + PL.id); // nothing up next, nobody pressing: the memory rests as its own wall (care TV: the slideshow)
+      if (!next && auto) { PL.phase = "done"; return; } // nothing up next, nobody pressing: it holds on its collage; 2 minutes later, that memory's wall
       if (!next) return this.exit();
       PL.phase = "next"; PL.elapsed = 0; PL.nextId = next;
       const n = MEM[next], p = $("#player", stage);
@@ -1926,6 +1964,7 @@
       if (SP.phase === "month") { if (SP.elapsed > MONTH_SECS * PACE()) { SP.phase = "title"; SP.elapsed = 0; this.build(); } return; }
       if (SP.phase === "title") { if (SP.elapsed > STITLE_SECS * PACE()) this.startPlay(); return; }
       if (SP.phase === "next") { if (SP.elapsed > NEXT_SECS) this.playNext(); return; }
+      if (SP.phase === "done") return;
       const v = $("#plPhotos .is-front video", stage);
       if (v) { const d = v.duration && isFinite(v.duration) ? v.duration : 10; SP.t = Math.min(1, v.currentTime / d); this.progress(); return; }
       SP.t += dt / this.pageSecs();
@@ -2062,7 +2101,7 @@
       this.show();
     },
     end(auto) {
-      const rest = () => (auto ? go("ambient") : this.exit()); // the timeline or a story played to the end, nobody pressing: the family wall (care TV: the slideshow)
+      const rest = () => (auto ? (SP.phase = "done") : this.exit()); // played to the end, nobody pressing: it holds on the collage; 2 minutes later, the memory wall
       if (SP.mode === "all") { if (SP.si < SP.list.length - 1) { SP.si++; return this.load(); } return rest(); }
       const order = tlStories().map((x) => x.id), next = order[order.indexOf(SP.list[0]) + 1];
       if (!next) return rest();
@@ -2107,30 +2146,22 @@
     },
   });
 
-  /* ================= Ambient (after 20 s idle on Home; after the timeline, a story, a memory or a moment plays to the end) ================= */
+  /* ================= The memory wall (left alone 2 minutes, on any screen) ================= */
+  // 7 Dec (client feedback): ambient mode and the slideshow are gone; the memory wall is the one idle screen, on every TV
+  // (the care TV too, slower). Which wall: #ambient → the family's wall (all their photos) · #ambient/<memory> → that
+  // memory's wall (left alone on a memory) · #ambient/<moment> → that upload's wall (left alone on a moment); an upload of
+  // ONE photo shows just that photo, full screen. Old #ambient/slides-<moment> links open that upload's wall.
   S.ambient = {
     html(arg) {
-      // #ambient → the family wall · #ambient/<memory> → that memory's wall · #ambient/slides-<moment> → the slideshow from that moment
-      const sl = arg && arg.startsWith("slides"), id = sl ? arg.slice(7) : arg;
+      const id = arg && arg.startsWith("slides-") ? arg.slice(7) : arg;
       this.src = id && (MEM[id] || MOMENTS[id]) ? id : null;
-      this.isWall = WALLS() && !sl;
-      if (this.isWall) return this.wallHtml();
-      return '<div class="scr amb"><div id="ambStage"></div><div class="amb-dim"></div><div class="amb-scrim"></div>' +
-        topbar(true, false) + '<div class="amb-clock"><div class="t-display" id="ambTime"></div><div class="date t-body" id="ambDate"></div></div>' +
-        '<div class="amb-chip" id="ambChip"></div><div class="amb-dots" id="ambDots"></div></div>';
+      const ph = this.wallPhotos();
+      return ph.length === 1 ? this.oneHtml(ph[0]) : this.wallHtml();
     },
-    mount() {
-      if (this.isWall) return this.wallMount();
-      this.slides = [];
-      const add = (m, cap) => m.items.forEach((it) => { if (it.type === "photo") this.slides.push({ src: it.src, o: it.o, title: PEOPLE[m.by].name + DOT + FAMILY_OF(m) + DOT + (m.bulk ? m.range : m.date), cap: m.caption || "" }); });
-      const from = this.src && MOMENTS[this.src];
-      if (from) add(from); // after a moment: its own photos first (a big upload: all of them), then the family's recent moments
-      momentRows().recent.items.forEach(({ id }) => { const m = MOMENTS[id]; if (m.bulk || m === from) return; add(m); });
-      this.i = 0; this.lastTitle = null;
-      this.show(true);
-      const next = () => { this.t = setTimeout(() => { this.i = (this.i + 1) % this.slides.length; this.show(); next(); }, Math.max(8, readSecs(this.slides[this.i].cap) + 3) * 1000 * PACE()); };
-      next();
-      this.clock(); this.c = setInterval(() => this.clock(), 5000);
+    mount() { this.wallMount(); },
+    oneHtml(p) { // one photo: on its own, full screen (a portrait over a blurred copy of itself), the time bottom left
+      return '<div class="scr amb wall wall-one"><div class="wall-photo"><div class="pl-page is-front">' + pageHtml({ items: [{ type: "photo", src: p.src, o: p.o || "l" }] }, { centred: true }) + '</div></div><div class="wall-scrim"></div>' +
+        topbar(true, false) + '<div class="wall-clock"><div class="wall-time" id="ambTime"></div><div class="wall-sub sep" id="ambDate"></div></div></div>';
     },
     unmount() { clearTimeout(this.t); clearInterval(this.c); clearInterval(this.w); },
     // Memory wall (29 Nov, from the client's deck: "a slow wall of their moments, with the time and what is new").
@@ -2159,7 +2190,7 @@
       this.newLine = top ? top[1] + " new from " + PEOPLE[top[0]].name : "All caught up";
       const s = this.src, n = this.wallPhotos().length; // a memory's or a big upload's wall names itself instead
       if (s && MEM[s]) this.newLine = MEM[s].title + DOT + n + " photos";
-      else if (s && MOMENTS[s]) this.newLine = "From " + PEOPLE[MOMENTS[s].by].name + DOT + n + " photos";
+      else if (s && MOMENTS[s]) this.newLine = "From " + PEOPLE[MOMENTS[s].by].name + DOT + (n === 1 ? "1 photo" : n + " photos");
       this.wallClock = () => { const d = new Date(), t = $("#ambTime", stage); if (!t) return; t.textContent = clock12(d); $("#ambDate", stage).textContent = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d.getDay()] + DOT + this.newLine; };
       this.wallClock(); this.c = setInterval(() => this.wallClock(), 5000);
       const srcs = this.wallPhotos().map((p) => p.src);
@@ -2170,23 +2201,6 @@
         requestAnimationFrame(() => b.classList.add("is-in"));
         setTimeout(() => { t.style.backgroundImage = b.style.backgroundImage; b.remove(); }, 1800);
       }, 4500 * PACE());
-    },
-    clock() { const d = new Date(); const t = $("#ambTime", stage); if (t) { t.textContent = clock12(d); $("#ambDate", stage).textContent = dateLabel(d); } },
-    // Each slide is a page (a portrait centred over a blurred copy of itself, the caption bottom right), and changes
-    // with a transition: the next photo of the same moment → Fade; a different moment → Push, Zoom through and Doors take turns.
-    show(first) {
-      const s = this.slides[this.i], wrap = $("#ambStage", stage); if (!wrap) return;
-      const old = $(".pl-page.is-front", wrap); if (old) old.classList.remove("is-front");
-      const pg = { items: [{ type: "photo", src: s.src, o: s.o || "l" }] };
-      const d = document.createElement("div");
-      d.className = "pl-page is-front"; d.innerHTML = pageHtml(pg, { alt: this.i % 2, centred: true }); // ambient keeps its own layout: a portrait centred over a blurred copy, the caption bottom right
-      wrap.appendChild(d);
-      while (wrap.children.length > 2) wrap.firstChild.remove();
-      if (!first && old) txRun(d, old, 1, this.lastTitle === s.title ? "fade" : txForStory());
-      this.lastTitle = s.title;
-      $("#ambChip", stage).innerHTML = '<b class="sep">' + s.title + "</b><p>" + s.cap + "</p>";
-      const n = Math.min(8, this.slides.length);
-      $("#ambDots", stage).innerHTML = Array.from({ length: n }, (_, i) => "<i" + (i === this.i % n ? ' class="on"' : "") + "></i>").join("");
     },
     key() { go("home"); return true; },
     click() { go("home"); },
@@ -2337,7 +2351,8 @@
     may: ["Miss you, Mum. Watching with you from Sydney."],
   };
   let liveTurn = 0, LIVE_ON = store.get("live", true);
-  const LIVE_SCREENS = ["story", "play", "viewer"]; // where someone chose to watch (2 Dec: the first viewing is gone; "Watch while you wait" plays a story)
+  const LIVE_SCREENS = ["story", "play", "viewer"]; // where someone chose to watch (7 Dec: and Home while Cinematic Mode plays, see liveHere)
+  const liveHere = () => LIVE_SCREENS.includes(current) || (current === "home" && CINE.on);
   function liveSenders() { // the people whose photos are on screen, else the family
     let ids = [];
     if (current === "story" && SP.list.length && TLmap[SP.list[SP.si]]) ids = storyFrom(TLmap[SP.list[SP.si]]);
@@ -2357,6 +2372,10 @@
   const REACTS = ["❤️", "😂", "😮", "👏"];
   const liveChat = () => $("#lchat", stage);
   const liveBlocked = () => !!$(".upnext", stage); // the chat steps aside for an Up next card
+  function liveClear() { // the watch is over (Cinematic Mode stopped on Home): the pill and the chat go
+    clearTimeout(LV.tuckT); clearInterval(LV.timeT);
+    $$(".live-pill, #lchat", stage).forEach((e) => e.remove());
+  }
   function liveBegin() { // the pill, once per watch: "● LIVE  Sarah and Ed can say hi", then it shrinks to "● LIVE"
     if ($(".live-pill", stage)) return;
     Object.assign(LV, { msgs: [], open: false, unread: 0, waiting: 0, pick: -1 });
@@ -2393,7 +2412,7 @@
     if (on) LV.tuckT = setTimeout(() => { if (LV.pick < 0) liveShow(false); }, (isCare() ? 45000 : 30000) * PACE()); // left alone, it tucks away
   }
   function liveSay(by, text, at) { // at: when it was sent (the busy-chat demo backdates a few)
-    if (!LIVE_ON || !LIVE_SCREENS.includes(current)) return false;
+    if (!LIVE_ON || !liveHere()) return false;
     liveBegin();
     const list = $("#lcList", stage), last = LV.msgs[LV.msgs.length - 1], t = at || Date.now();
     LV.msgs.push({ by, text, t, react: null });
@@ -2478,15 +2497,19 @@
   function liveBusy() {
     if (!LIVE_ON) { simpleToast("Live is off on this TV", "Turn it on in This TV → Manage", 3200); return; }
     const fill = () => LIVE_BUSY.forEach(([by, text, min], i) => setTimeout(() => liveSay(by, text, Date.now() - min * 60000), i * 260));
-    if (LIVE_SCREENS.includes(current)) { liveBegin(); fill(); return; }
-    playStory("all", { route: "home", key: "home" });
+    if (liveHere()) { liveBegin(); fill(); return; }
+    playTimelineNow();
     setTimeout(() => { liveBegin(); setTimeout(fill, 1200); }, 1200);
+  }
+  function playTimelineNow() { // the review panel's Live demos: Play the timeline (Cinematic Mode) if nothing is playing
+    if (current === "home") return startCinema(S.home);
+    go("home"); setTimeout(() => { if (current === "home") startCinema(S.home); }, 400);
   }
   function liveDemo() { // review panel: a message from someone whose photos are on screen (starts Play the timeline if nothing is playing)
     if (!LIVE_ON) { simpleToast("Live is off on this TV", "Turn it on in This TV → Manage", 3200); return; }
     const send = () => { const who = liveSenders(), by = who[liveTurn % who.length], lines = LIVE_LINES[by]; liveSay(by, lines[Math.floor(liveTurn / who.length) % lines.length]); liveTurn++; };
-    if (LIVE_SCREENS.includes(current)) { const fresh = !$(".live-pill", stage); liveBegin(); setTimeout(send, fresh ? 1200 : 0); return; }
-    playStory("all", { route: "home", key: "home" });
+    if (liveHere()) { const fresh = !$(".live-pill", stage); liveBegin(); setTimeout(send, fresh ? 1200 : 0); return; }
+    playTimelineNow();
     setTimeout(() => { liveBegin(); setTimeout(send, 1500); }, 1200);
   }
 
@@ -2594,6 +2617,7 @@
     if (noteInput()) return; // the timeline was playing itself full screen: the first key only brings everything back
     if (k === "delete" && current !== "pin" && current !== "name") k = "back";
     if (liveKey(k)) return; // Live: Up reacts / opens the chat, Back hides it
+    if (current === "home" && CINE.on && cineKey(k)) return; // Cinematic Mode: OK pauses, Left/Right step, Back stops
     if (screen && screen.key && screen.key(k)) return;
     if (k === "delete") k = "back";
     if (["up", "down", "left", "right"].includes(k)) moveFocus(k);
@@ -2641,10 +2665,11 @@
     for (let i = 0; i < n; i++) input(across ? (dx < 0 ? "right" : "left") : dy < 0 ? "down" : "up");
   });
   // Hover focuses only when the mouse really moves (rows sliding under a still pointer must not steal focus).
-  stage.addEventListener("mousemove", (e) => { const el = e.target.closest("[data-f]"); if (el && current !== "ambient" && !el.closest(".is-away")) { if (el !== focused) noteInput(); setFocus(el); } });
+  stage.addEventListener("mousemove", (e) => { const el = e.target.closest("[data-f]"); if (el && current !== "ambient" && !CINE.on && !el.closest(".is-away")) { if (el !== focused) noteInput(); setFocus(el); } });
   stage.addEventListener("click", (e) => {
     resetIdle();
     if (current === "ambient") return screen.click();
+    if (current === "home" && CINE.on) return stopCinema(); // a click stops Cinematic Mode on this story
     const j = e.target.closest("[data-jump]");
     if (j && screen && screen.jump) return screen.jump(+j.dataset.jump);
     if (current === "home" && e.target.closest(".toast") && toastState.countdown) return playArrival();
@@ -2652,14 +2677,28 @@
     if (el) { setFocus(el); press(el); }
   });
 
-  let idleT = null;
-  function resetIdle() {
-    clearTimeout(idleT);
-    // Left on the timeline, Home plays itself (Cinematic) instead; left anywhere else on Home (the rails, chips, buttons), ambient as before
-    if (STILL) return;
-    idleT = setTimeout(() => { const st = lstate("home");
-      if (current === "home" && FIRST.greet && screen === TL_HOME) return endGreeting(screen); if (current === "home" && !toastState.countdown && !document.hidden && (st.row !== tlRowOf(screen) || st.onChip || st.onTabs)) go("ambient"); }, 20000);
+  // 7 Dec (client feedback): 2 minutes without a key, on any screen (Home, the timeline, the rails, This TV, a player that has
+  // finished or is paused) → the memory wall. Never while something plays (Cinematic Mode, a story, a memory, a moment, the
+  // countdown to a new moment): the 2 minutes count from when it stops. Not before the TV is set up. ?idle=10 shortens it (review).
+  const IDLE_MS = (parseFloat(q.get("idle")) || 120) * 1000;
+  let lastInput = performance.now(), lastBusy = 0;
+  function resetIdle() { lastInput = performance.now(); }
+  function playingNow() {
+    if (toastState.countdown) return true;
+    if (current === "home") return CINE.on && !CINE.paused;
+    if (current === "story") return !SP.paused && SP.phase !== "done";
+    if (current === "play") return !PL.paused && PL.phase !== "done";
+    if (current === "viewer") return !V.paused && !V.done;
+    return false;
   }
+  const wallRoute = () => (current === "viewer" && V.list.length ? "ambient/" + V.list[V.mi] : current === "play" && MEM[PL.id] ? "ambient/" + PL.id : "ambient");
+  setInterval(() => {
+    if (STILL || document.hidden || !paired || ["splash", "connect", "code", "name", "ambient"].includes(current) || $(".dialog-back", stage)) return;
+    const now = performance.now();
+    if (playingNow()) { lastBusy = now; return; }
+    if (now - Math.max(lastInput, lastBusy) < IDLE_MS) return;
+    lastInput = now; stopCinema(); go(wallRoute());
+  }, 1000);
   document.addEventListener("mousemove", () => { if (current !== "ambient") resetIdle(); }, { passive: true });
   // Browsers pause a video while the page is hidden; carry on when it's back (unless the viewer paused it on purpose).
   document.addEventListener("visibilitychange", () => {

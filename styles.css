@@ -1133,3 +1133,18 @@ body.bare .viewport { left: 0 !important; }
   transition: left .9s var(--ease), top .9s var(--ease), width .9s var(--ease), height .9s var(--ease); }
 
 .opts[hidden] { display: none; } /* no options for now: no pill under the TV */
+
+/* ---------- 7 Dec (client feedback): Cinematic Mode is the timeline's own player, started by Play the timeline ---------- */
+/* A small sign of what is playing and how to drive it, top left, where the TeaTime logo was (it fades away in Cinematic) */
+.cine-pill { position: absolute; left: 96px; top: 56px; z-index: 30; display: flex; align-items: center; gap: 14px; height: 56px; padding: 0 26px 0 22px;
+  border-radius: 28px; background: rgba(18,12,28,.62); border: 2px solid rgba(255,255,255,.14); backdrop-filter: blur(16px); color: #fff;
+  font: 500 24px/1 Outfit, sans-serif; animation: cine-in .6s var(--ease) both; }
+.cine-pill i { width: 14px; height: 14px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 0 0 rgba(246,58,144,.6); animation: cine-dot 1.6s ease-out infinite; }
+.cine-pill b { font-weight: 600; }
+.cine-pill span { color: rgba(255,255,255,.62); }
+.cine-pill.is-paused i { background: rgba(255,255,255,.75); animation: none; }
+@keyframes cine-in { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes cine-dot { 0% { box-shadow: 0 0 0 0 rgba(246,58,144,.6); } 100% { box-shadow: 0 0 0 14px rgba(246,58,144,0); } }
+/* The memory wall of an upload of one photo: just that photo, full screen */
+.wall-one .wall-photo { position: absolute; inset: 0; animation: wall-one-in 1.2s ease both; }
+@keyframes wall-one-in { from { opacity: 0; transform: scale(1.03); } }
