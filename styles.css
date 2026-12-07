@@ -1131,6 +1131,10 @@ body.bare .viewport { left: 0 !important; }
 .cg-gblur { position: absolute; inset: -40px; background: center/cover no-repeat; filter: blur(40px) brightness(.45); }
 .cg-panel { position: absolute; background: #1d1529 center/cover no-repeat;
   transition: left .9s var(--ease), top .9s var(--ease), width .9s var(--ease), height .9s var(--ease); }
+/* 8 Dec (May): one portrait in the players sits full height against the right edge, the caption on the left; while the caption
+   is away it glides to the centre, and back when it returns. Two or three portraits stay where they are. */
+.player.is-quiet .cg-panel.is-solo { left: var(--cx) !important; }
+.v-pframe.is-full { border-radius: 0; box-shadow: -24px 0 80px rgba(0,0,0,.45); }
 
 .opts[hidden] { display: none; } /* no options for now: no pill under the TV */
 

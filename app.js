@@ -1391,7 +1391,11 @@
     return pages;
   }
   // The frame for one portrait: inside x 1000–1824, y 56–1024, sized to the photo's own shape; cx = where it sits when centred.
-  function frameBox(r) {
+  // 8 Dec (May): in the players (a moment, a story, a memory) one portrait is FULL HEIGHT and whole, against the right edge,
+  // the caption on the left; while the caption is away it glides to the centre. (A square stops at 960 wide, clear of the text.)
+  function frameBox(r, full) {
+    if (full) { const fw = Math.min(960, 1080 * r), fh = fw / r, x = 1920 - fw, y = (1080 - fh) / 2, cx = Math.round((1920 - fw) / 2);
+      return { cx, x, y, w: fw, h: fh, style: "left:" + Math.round(x) + "px;top:" + Math.round(y) + "px;width:" + Math.round(fw) + "px;height:" + Math.round(fh) + "px;--cx:" + cx + "px;" }; }
     const fw = Math.min(824, 968 * r), fh = fw / r, cx = Math.round((1920 - fw) / 2);
     return { cx, style: "left:" + Math.round(1000 + (824 - fw) / 2) + "px;top:" + Math.round(56 + (968 - fh) / 2) + "px;width:" + Math.round(fw) + "px;height:" + Math.round(fh) + "px;--cx:" + cx + "px;" };
   }
@@ -1415,9 +1419,9 @@
     // One portrait (or square) on its own, photo or video — the same everywhere (26 Nov): framed on the right, the caption
     // on the left; when the caption fades the frame glides to the centre (.is-quiet → --cx), and back when it returns.
     if (shape === "tall" && !o.centred) { // (ambient asks for o.centred: there a portrait stays centred, as before)
-      const f = frameBox(r);
+      const f = frameBox(r, o.full);
       return '<div class="v-backdrop" style="background-image:url(' + still(it) + ')"></div><div class="v-dim-p"></div>' +
-        '<div class="v-pframe' + (vid ? " has-video" : "") + '" style="' + f.style + "background-image:url(" + still(it) + ')">' + (vid ? vid.replace('class="pg-vid"', 'class="pg-vid v-pvideo"') : "") + (o.count ? '<div class="v-count">' + o.count + "</div>" : "") + "</div>";
+        '<div class="v-pframe' + (o.full ? " is-full" : "") + (vid ? " has-video" : "") + '" style="' + f.style + "background-image:url(" + still(it) + ')">' + (vid ? vid.replace('class="pg-vid"', 'class="pg-vid v-pvideo"') : "") + (o.count ? '<div class="v-count">' + o.count + "</div>" : "") + "</div>";
     }
     // a 4:3 / 3:2 photo or a panorama on its own: whole, centred over a blurred copy of itself
     const fw = Math.min(1920, 1080 * r), fh = fw / r;
@@ -1581,9 +1585,9 @@
       let mediaH, uiH;
       if (shape === "tall") {
         // One portrait: framed on the right (the same frame as stories, memories and ambient); centred while the caption is away
-        const box = frameBox(r).style;
+        const box = frameBox(r, true).style;
         mediaH = '<div class="v-backdrop" style="background-image:url(' + still + ')"></div><div class="v-dim-p"></div>' +
-          '<div class="v-pframe' + (vid ? " has-video" : "") + '" style="' + box + "background-image:url(" + still + ')">' + media("v-pvideo") + '<div class="v-count">' + count + "</div></div>";
+          '<div class="v-pframe is-full' + (vid ? " has-video" : "") + '" style="' + box + "background-image:url(" + still + ')">' + media("v-pvideo") + '<div class="v-count">' + count + "</div></div>";
         uiH = '<div class="v-ptext">' + from + '<div class="v-caption t-body' + (m.caption.length > 260 ? " is-long" : "") + '">' + m.caption + "</div></div>" +
           '<div class="v-pctrls">' + ctrls + "</div>" + (vid ? timeRow : '<div class="v-progress v-p-progress"><i id="bar"></i></div>');
       } else {
@@ -1873,38 +1877,56 @@
   //   prints · the first photo comes in full screen; the second, third… land as prints over it; a collage at the end
   //   into   · each photo full screen, then zooms out into its place in a collage that fills the screen; it holds at the end
   const playScript = (items) => (TLV.play === "prints" ? shotsOf(items) : intoShots(items));
-  // The collage's places (3 Dec, May: like the memory wall). Columns, in the story's order: a portrait (or a lone photo) stands
-  // full height in its own column; two landscapes in a row share a wider column, one above the other. Then every column is sized
-  // so the whole wall fills the screen exactly: 12 px gaps, rounded corners, as on the wall at rest.
-  const isTall = (x) => x.o === "p" || (x.type === "photo" && ratioOf(x) < 0.95);
+  // The collage's places (8 Dec, May: "a real collage", free, up and down; not a row of photos side by side). Columns in
+  // the story's order, each holding one, two or three photos stacked; columns of two or three split unevenly and alternate
+  // (58/42, then 42/58), so the seams go up and down like a collage on a fridge. Every layout that fits is tried and the one
+  // that cuts the least off the photos wins (most phone photos are portrait); with 3 or more photos at least one column stacks,
+  // and a layout mixing columns of different sizes gets a small bonus. Fills the screen exactly: 12 px gaps, rounded corners.
   function boardRects(items) {
-    const gap = 12, H = 1080 - gap * 2, cols = []; let i = 0;
-    while (i < items.length) {
-      const a = items[i], b = items[i + 1];
-      if (isTall(a) || !b || isTall(b)) { cols.push({ w: isTall(a) ? 400 : 620, ids: [i] }); i++; }
-      else { cols.push({ w: 540, ids: [i, i + 1] }); i += 2; }
-    }
-    const k = (1920 - gap * (cols.length + 1)) / cols.reduce((s, c) => s + c.w, 0), rects = []; let x = gap;
-    cols.forEach((c, ci) => {
-      const w = ci === cols.length - 1 ? 1920 - gap - x : Math.round(c.w * k), h = c.ids.length > 1 ? Math.round((H - gap) / 2) : H;
-      c.ids.forEach((id, j) => (rects[id] = { x, y: gap + j * (h + gap), w, h }));
-      x += w + gap;
+    const n = items.length, gap = 12, H = 1080 - gap * 2, rs = items.map(ratioOf), SPLIT = { 1: [[1]], 2: [[0.58, 0.42], [0.42, 0.58]], 3: [[0.38, 0.28, 0.34], [0.3, 0.4, 0.3]] };
+    const plans = [], gen = (left, acc) => { if (!left) { plans.push(acc); return; } if (acc.length >= 5) return; for (let k = 1; k <= Math.min(3, left); k++) gen(left - k, acc.concat(k)); };
+    gen(n, []);
+    let best = null;
+    plans.forEach((plan) => {
+      if (n >= 3 && plan.every((k) => k === 1)) return; // never just a row of photos side by side
+      if (n >= 4 && plan.length < 2) return;
+      let i = 0, alt = 0;
+      const cols = plan.map((k) => { const ids = [...Array(k).keys()].map((j) => i + j); i += k; const sp = SPLIT[k][k > 1 ? alt++ % 2 : 0], hs = sp.map((f) => f * (H - gap * (k - 1)));
+        return { ids, hs, w: ids.reduce((sum, id, j) => sum + rs[id] * hs[j], 0) / k }; });
+      const kx = (1920 - gap * (cols.length + 1)) / cols.reduce((sum, col) => sum + col.w, 0), rects = []; let x = gap, score = 0;
+      cols.forEach((col, ci) => {
+        const w = ci === cols.length - 1 ? 1920 - gap - x : Math.round(col.w * kx); let y = gap;
+        col.ids.forEach((id, j) => { const h = j === col.ids.length - 1 ? 1080 - gap - y : Math.round(col.hs[j]); rects[id] = { x, y, w, h }; const ar = w / h; score += Math.min(ar / rs[id], rs[id] / ar); y += h + gap; });
+        x += w + gap;
+      });
+      const small = Math.min(...rects.map((r) => (r.w * r.h) / (1920 * 1080))); // no photo shrunk to a stamp
+      const same = plan.slice(1).filter((k, j) => k === plan[j]).length; // neighbouring columns alike read as a row: alternate
+      score = score / n + (new Set(plan).size > 1 ? 0.04 : 0) - 3 * Math.max(0, 0.07 - small) - 0.03 * same;
+      if (!best || score > best.score) best = { rects, score };
     });
-    return rects;
+    return best.rects;
   }
   // Portraits gathered on screen (3 Dec, May: "full like this"). One: whole, full height, centred over a dark blurred copy of
   // itself. Two or three: they fill the screen edge to edge, halves or thirds, full height, a thin dark line between (each
   // cropped a little to fit). Rects on the 1920 × 1080 stage.
+  // 8 Dec (May): one → full height against the right edge, the caption on the left (it glides to the centre while the
+  // caption is away, .is-solo); two → both whole, side by side, centred (they no longer move with the caption); three → fill
+  // the screen, a third each.
   function groupRects(its) {
     const n = its.length, gap = 8;
-    if (n === 1) { const w = Math.min(1920, Math.round(1080 * ratioOf(its[0]))); return [{ x: Math.round((1920 - w) / 2), y: 0, w, h: 1080 }]; }
+    if (n === 1) { const b = frameBox(ratioOf(its[0]), true); return [{ x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.w), h: Math.round(b.h), cx: b.cx }]; }
+    if (n === 2) {
+      const ws = its.map((x) => 1080 * ratioOf(x)), s = Math.min(1, (1920 - 12) / (ws[0] + ws[1])), h = Math.round(1080 * s);
+      let x = (1920 - (ws[0] + ws[1]) * s - 12) / 2;
+      return ws.map((w0) => { const r = { x: Math.round(x), y: Math.round((1080 - h) / 2), w: Math.round(w0 * s), h }; x += w0 * s + 12; return r; });
+    }
     const w = (1920 - gap * (n - 1)) / n;
     return its.map((_, i) => ({ x: Math.round(i * (w + gap)), y: 0, w: Math.round(w), h: 1080 }));
   }
   const placeAt = (el, r) => { el.style.left = r.x + "px"; el.style.top = r.y + "px"; el.style.width = r.w + "px"; el.style.height = r.h + "px"; };
   function groupLayerHtml(its) {
     return '<div class="cg-gblur" style="background-image:url(' + stillOf(its[0]) + ')"></div>' +
-      groupRects(its).map((r, i) => '<div class="cg-panel" style="left:' + r.x + "px;top:" + r.y + "px;width:" + r.w + "px;height:" + r.h + "px;background-image:url(" + stillOf(its[i]) + ')"></div>').join("");
+      groupRects(its).map((r, i) => '<div class="cg-panel' + (its.length === 1 ? " is-solo" : "") + '" style="left:' + r.x + "px;top:" + r.y + "px;width:" + r.w + "px;height:" + r.h + "px;" + (r.cx != null ? "--cx:" + r.cx + "px;" : "") + "background-image:url(" + stillOf(its[i]) + ')"></div>').join("");
   }
   // Full screen, then into the collage. st = { shots, pi, dir, paused, title, sub }; onVideoEnd moves on when a clip ends.
   function drawInto(st, first, onVideoEnd) {
@@ -1925,7 +1947,7 @@
     // the next portrait of the same group: the ones on screen make room, it slides in beside them (no zoom yet)
     if (old && !first && !back && sameGroup && old.classList.contains("cg-group")) {
       const rs = groupRects(sh.items), panels = $$(".cg-panel", old);
-      panels.forEach((p, i) => placeAt(p, rs[i]));
+      panels.forEach((p, i) => { if (p.classList.contains("is-solo")) { p.style.left = getComputedStyle(p).left; p.classList.remove("is-solo"); void p.offsetWidth; } placeAt(p, rs[i]); }); // from wherever it is now (right, or centred)
       const np = document.createElement("div"); np.className = "cg-panel"; np.style.backgroundImage = "url(" + stillOf(sh.it) + ")";
       placeAt(np, Object.assign({}, rs[rs.length - 1], { x: 1960 })); old.appendChild(np); void np.offsetWidth; placeAt(np, rs[rs.length - 1]);
       return;
@@ -1942,6 +1964,7 @@
     // one slides in full screen from the right (a slide = the same story); it passes over them. Going back slides from the left.
     if (zoom) {
       const from = prev.group ? groupRects(prev.items) : null; // where each photo is on screen now
+      const plq = $("#player", stage); if (from && from.length === 1 && plq && plq.classList.contains("is-quiet")) from[0].x = from[0].cx; // a lone portrait gliding centred
       prev.slots.forEach((k, i) => {
         const t = tiles[k], r = rects[k]; if (!t || k < 0) return;
         const pr = from ? from[i] : { x: 0, y: 0, w: 1920, h: 1080 }, s = Math.max(pr.w / r.w, pr.h / r.h);
@@ -1954,11 +1977,13 @@
     } else if (old) old.remove();
     b.classList.toggle("is-all", sh.kind === "board");
     const pl = $("#player", stage); if (pl) pl.classList.toggle("is-board", sh.kind === "board"); // the collage holds clean, with its title
+    // one portrait on the right: the caption keeps to the left column, clear of the photo (8 Dec)
+    if (pl) pl.classList.toggle("pg-tall", sh.kind === "full" && sh.items.length === 1 && shapeOf(ratioOf(sh.it)) === "tall");
     if (sh.kind === "board") { tiles.forEach((t) => t.classList.add("is-in")); return; }
     const d = document.createElement("div");
     d.className = "pl-page cg-full is-front" + (sh.group ? " cg-group" : "") + (first || (back && sameGroup) ? " is-in" : "") + (st.paused ? " is-paused" : "");
     d.style.setProperty("--dir", back ? -1 : 1);
-    d.innerHTML = sh.group ? groupLayerHtml(sh.items) : pageHtml({ items: sh.items }, { alt: st.pi % 2, centred: true });
+    d.innerHTML = sh.group ? groupLayerHtml(sh.items) : pageHtml({ items: sh.items }, { alt: st.pi % 2, full: true });
     if (!wrap.isConnected || wrap.dataset.tok !== tok) return;
     wrap.appendChild(d); void d.offsetWidth; d.classList.add("is-in"); // the first photo is simply there; the next ones slide in
     const v = $("video", d);
