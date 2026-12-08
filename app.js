@@ -1216,12 +1216,16 @@
       '<div class="tl-tilt"><div class="tiles tl-tiles"><div class="tl-line"><i class="tl-fill" id="tlFill"></i></div>' + html + "</div></div>" + pin + "</section>";
   }
   // 8 Dec (May): only one story: its own state instead of the timeline, a framed print (see TLV.few). One focusable thing; OK
-  // plays the story. Under it the month and year (Months) or the year (Years): the same one frame either way.
+  // plays the story. Under it the timeline's own line, in the same place: one dot (the story's), the 3 months' names with
+  // nothing on the empty ones, and the pinned year (Months); in Years, one dot and the year. The same one frame either way.
   function oneRowHtml(r, ri, at) {
-    const it = r.items[0], s = TLmap[it.id], y = s.m.slice(0, 4);
-    const when = TLV.view === "years" ? y : MONTHS[+s.m.slice(5) - 1] + " " + y;
-    return '<section class="row row-timeline is-one" data-row="' + ri + '"><div class="one-frame"><div' + at(it, 0, "frame-print") + '><div class="frame-photo" style="background-image:url(' + storyCover(s) + ')"></div></div>' +
-      '<p class="frame-when">' + when + '</p></div></section>'; // (8 Dec: the line under it came off, it sat on the More below arrow)
+    const it = r.items[0], s = TLmap[it.id], y = s.m.slice(0, 4), yrs = TLV.view === "years";
+    const stops = yrs ? [{ lbl: y, on: true }] : tlMonths().slice(-3).map((mo) => ({ lbl: MONTHS[+mo.slice(5) - 1].slice(0, 3), on: mo === s.m }));
+    const at0 = stops.findIndex((x) => x.on), x0 = 960 + (at0 - (stops.length - 1) / 2) * 380; // the story's stop sits under the frame, in the middle
+    const line = '<div class="one-line"><i class="one-fill" style="width:' + (x0 - 380) + 'px"></i>' +
+      stops.map((x, k) => '<div class="one-stop' + (x.on ? " is-on" : "") + '" style="left:' + (x0 + (k - at0) * 380) + 'px">' + (x.on ? "<i></i>" : "") + "<span>" + x.lbl + "</span></div>").join("") + "</div>";
+    return '<section class="row row-timeline is-one" data-row="' + ri + '"><div class="one-frame"><div' + at(it, 0, "frame-print") + '><div class="frame-photo" style="background-image:url(' + storyCover(s) + ')"></div></div></div>' +
+      line + (yrs ? "" : '<div class="tl-pinyear"><span>' + y + "</span></div>") + "</section>";
   }
   // The strip's real length (the last month's right edge; scrollWidth would include the line running off-screen)
   const tlWidth = (tiles) => { const last = tiles.lastElementChild; return last ? last.offsetLeft + last.offsetWidth : 0; };
