@@ -66,6 +66,9 @@
   const COUNTRY = { au: { name: "Australia", flag: "flag-au.svg" }, nz: { name: "New Zealand", flag: "flag-nz.svg" } };
   const PLACE_IN = { Daylesford: "au", Torquay: "au", Anglesea: "au", "Box Hill": "au", "Lake Wendouree": "au", Queenstown: "nz" };
   const countryOf = (place) => COUNTRY[PLACE_IN[place]] || null;
+  // 8 Dec (May): every story with a place carries its country: "Queenstown, New Zealand" with the flag, in the hero
+  // (on Home and in the rails) and on the title card when it plays. The cards themselves stay clean.
+  const placeHtml = (place) => { const k = countryOf(place); return k ? '<span class="in-land"><img class="flag" src="' + A(k.flag) + '" alt="">' + place + ", " + k.name + "</span>" : place || ""; };
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const monthLabel = (m) => MONTHS[+m.slice(5) - 1] + " " + m.slice(0, 4);
   const phSrc = (id) => A(PH[id].src);
@@ -256,7 +259,7 @@
   const launch = false; // the "launch version" (no AI: no People, no Events) was a review-panel option until 26 Nov; removed
   TV = TVS[q.get("tv") === "care" || (!q.has("tv") && store.get("tv", "home") === "care") ? "care" : "home"];
   // Home is the family timeline (25 Nov: the Classic immersive-list Home was removed; its rails live on under the timeline, Show → All).
-  const TLV = { view: "months", filter: "all" }; // timeline: Months or Years; which rails the Show chips picked
+  const TLV = { view: "months", filter: "all", land: "all" }; // timeline: Months or Years; which rails the Show chips picked
   // The timeline's look: Playhead + Depth (2 Dec, Ed; the only one since 3 Dec). Tried and removed along the way: Line, Month
   // mosaic, Film reel, Tea vine, Photo string, Scrapbook (with its photo diary), Playhead carousel, Depth corridor (git history).
   // Where the Show filters live (26 Nov, to compare): chips under the timeline, or buttons at the top (each button its own page)
@@ -666,7 +669,7 @@
       return { bg: m.photos.map(phSrc), portrait: PH[m.photos[0]].o === "p", preview: true,
         eyebrow: eyebrow(m.isNew ? NEWTAG("New memory") : it.t === "featured" ? "A memory for you" : "", m.label),
         who: '<span class="hero-title">' + m.title + "</span>",
-        meta: [whenOf(m), m.photos.length + " photos", m.from.length ? "from " + names(m.from) : ""].filter(Boolean).join(DOT),
+        meta: [m.place ? placeHtml(m.place) : "", whenOf(m), m.photos.length + " photos", m.from.length ? "from " + names(m.from) : ""].filter(Boolean).join(DOT),
         quote: m.kind === "person" ? "Every photo with " + (PEOPLE[m.person].you ? "you" : PEOPLE[m.person].name) + ", from everyone in the family." : m.chapters ? "Told month by month." : "" };
     }
     if (it.t === "person") {
@@ -938,9 +941,15 @@
       scr.lastHero = null;
       return redraw(it.key);
     }
+    if (it.t === "chip" && it.land) { // a country chip (Show → Places)
+      if (TLV.land === it.land) return;
+      TLV.land = it.land;
+      Object.keys(st.cols).forEach((k) => { if (+k > 3) { delete st.cols[k]; delete st.offs[k]; } });
+      return redraw(it.key);
+    }
     if (it.t === "chip") {
       if (TLV.filter === it.f) return;
-      TLV.filter = it.f;
+      TLV.filter = it.f; TLV.land = "all";
       Object.keys(st.cols).forEach((k) => { if (+k > 2) { delete st.cols[k]; delete st.offs[k]; } }); // new rails start at their first card
       return redraw(it.key);
     }
@@ -1121,14 +1130,11 @@
     if (f === "month") return [R("Month recaps", memIds("timeline").filter((id) => MEM[id].label === "Month recap").map(MC), "each month’s best photos")]
       .concat([...new Set(ss.map((s) => s.m))].map((m) => R(monthLabel(m), ss.filter((s) => s.m === m).map((s) => ST(s.id)), "stories")));
     if (f === "events") return [R("Named stories", ss.filter((s) => s.title).map((s) => ST(s.id)), "named on the phone")].concat(launch ? [] : [R("Events", memIds("event").map(MM), "made by TeaTime")]);
-    // 8 Dec (Ed: browse places more easily): the Places memories first, then a rail of stories for each country, the most
-    // recent country first, its flag beside its name
+    // 8 Dec (Ed: browse places more easily; May: no rail per country): the country chips under Show (All · Australia ·
+    // New Zealand) pick which places the two rails show
     if (f === "places") {
-      const placed = ss.filter((s) => countryOf(s.place)), lands = [...new Set(placed.map((s) => PLACE_IN[s.place]))];
-      return [R("Places", memIds("place").map(MM), "made by TeaTime")].concat(lands.map((k) => {
-        const list = placed.filter((s) => PLACE_IN[s.place] === k);
-        return R('<img class="flag" src="' + A(COUNTRY[k].flag) + '" alt="">' + COUNTRY[k].name, list.map((s) => ST(s.id)), list.length + (list.length === 1 ? " story" : " stories"));
-      }));
+      const inLand = (place) => TLV.land === "all" || PLACE_IN[place] === TLV.land;
+      return [R("Stories with a place", ss.filter((s) => s.place && inLand(s.place)).map((s) => ST(s.id))), R("Places", memIds("place").filter((id) => inLand(MEM[id].place)).map(MM), "made by TeaTime")];
     }
     if (f === "lastyear") return [R("This time last year", ss.filter((s) => s.m === "2025-11" || s.m === "2025-12").map((s) => ST(s.id)), "November – December 2025"),
       R("A year ago", memIds("timeline").filter((id) => MEM[id].label === "This time last year").map(MC)), members.find((r) => r.title === "Last Christmas")].filter(Boolean);
@@ -1150,7 +1156,10 @@
       { type: "timeline", title: "Timeline", items: timeline },
     ];
     // Buttons at the top: Timeline is the timeline + every rail; each other button is a page of its own rails (no timeline)
-    return head.concat([{ type: "chips", title: "Show", items: SHOW.map(([f, label]) => ({ t: "chip", f, label, key: "chip:" + f })) }], showRows(TLV.filter).filter(ok));
+    const lands = [...new Set(ss.filter((s) => countryOf(s.place)).reverse().map((s) => PLACE_IN[s.place]))]; // countries, most recent first
+    const landChips = TLV.filter === "places" && lands.length > 1 ? [{ type: "chips", title: "Country", items: [{ t: "chip", land: "all", label: "All", key: "land:all" }]
+      .concat(lands.map((k) => ({ t: "chip", land: k, label: '<img class="flag" src="' + A(COUNTRY[k].flag) + '" alt="">' + COUNTRY[k].name, key: "land:" + k }))) }] : [];
+    return head.concat([{ type: "chips", title: "Show", items: SHOW.map(([f, label]) => ({ t: "chip", f, label, key: "chip:" + f })) }], landChips, showRows(TLV.filter).filter(ok));
   }
   const TL_IDX = () => 1; // where the timeline sits on the Timeline page: right after its controls
   const tlRowOf = (scr) => (scr && scr.rows ? scr.rows.findIndex((r) => r.type === "timeline") : -1); // -1 on a top-button page without the timeline
@@ -1163,8 +1172,8 @@
         "</div></div></section>";
     }
     if (r.type === "chips") {
-      return '<section class="row row-chips" data-row="' + ri + '"><div class="show-chips"><span class="show-lbl">Show</span>' +
-        r.items.map((it, c) => "<span" + at(it, c, "show-chip" + (TLV.filter === it.f ? " is-on" : "")) + ">" + it.label + "</span>").join("") + "</div></section>";
+      return '<section class="row row-chips" data-row="' + ri + '"><div class="show-chips"><span class="show-lbl">' + r.title + "</span>" +
+        r.items.map((it, c) => "<span" + at(it, c, "show-chip" + ((it.land ? TLV.land === it.land : TLV.filter === it.f) ? " is-on" : "")) + ">" + it.label + "</span>").join("") + "</div></section>";
     }
     if (r.type !== "timeline") return null;
     let c = 0, html = "";
@@ -1523,7 +1532,7 @@
   // story's title card). "New from Kate" stays, in pink, at the start of the quiet line.
   function storyCopy(s) {
     const from = storyFrom(s), care = s.fam === "community", nf = storyNewFrom(s);
-    const when = [s.title ? storyDate(s, s.m.slice(0, 4) !== thisYear) : s.m.slice(0, 4) !== thisYear ? s.m.slice(0, 4) : "", s.place].filter(Boolean);
+    const when = [s.title ? storyDate(s, s.m.slice(0, 4) !== thisYear) : s.m.slice(0, 4) !== thisYear ? s.m.slice(0, 4) : "", placeHtml(s.place)].filter(Boolean);
     const who = care ? TV.community : "From " + names(from);
     return '<div class="hero-title tl-title">' + storyTitle(s) + "</div>" +
       '<div class="tl-meta">' + (care ? '<div class="stack"><img src="' + A("avatar-community.svg") + '" alt=""></div>' : avStack(from)) +
@@ -1772,7 +1781,7 @@
       const photos = this.photos(), m = MEM[PL.id], prev = phaseChange(this, p, PL.phase + PL.id);
       if (PL.phase === "title") {
         p.innerHTML = '<div class="pl-photo kb kb-a" style="background-image:url(' + phSrc(photos[0]) + ')"></div><div class="pl-title-dim"></div>' +
-          '<div class="pl-title">' + kindChip(m) + "<h1>" + m.title + "</h1><p>" + [whenOf(m), photos.length + " photos", m.from.length ? "from " + names(m.from) : ""].filter(Boolean).join(DOT) + "</p></div>";
+          '<div class="pl-title">' + kindChip(m) + "<h1>" + m.title + "</h1><p>" + [m.place ? placeHtml(m.place) : "", whenOf(m), photos.length + " photos", m.from.length ? "from " + names(m.from) : ""].filter(Boolean).join(DOT) + "</p></div>";
         handoff(p, prev); return;
       }
       const ctrls = '<div class="ctrls"><div class="ring" data-f data-act="prev"><img src="' + A("icon-chev-left-39.svg") + '" alt="Previous"></div>' +
@@ -2098,7 +2107,7 @@
       if (SP.phase === "title") {
         const pill = care ? '<span class="tl-pill is-care">From ' + TV.community + "</span>" : from.length > 1 ? '<span class="tl-pill">Shared story · ' + from.length + " of the family</span>" : "";
         p.innerHTML = '<div class="pl-photo kb kb-a" style="background-image:url(' + storyCover(s) + ')"></div><div class="pl-title-dim"></div>' +
-          '<div class="pl-title tl-titlecard">' + pill + "<h1>" + storyTitle(s) + "</h1><p>" + [s.title ? storyDate(s, s.m.slice(0, 4) !== thisYear) : s.m.slice(0, 4) !== thisYear ? s.m.slice(0, 4) : "", s.tod, s.place].filter(Boolean).join(DOT) + "</p>" +
+          '<div class="pl-title tl-titlecard">' + pill + "<h1>" + storyTitle(s) + "</h1><p>" + [s.title ? storyDate(s, s.m.slice(0, 4) !== thisYear) : s.m.slice(0, 4) !== thisYear ? s.m.slice(0, 4) : "", s.tod, placeHtml(s.place)].filter(Boolean).join(DOT) + "</p>" +
           '<q class="tc-cap">' + esc(shortCap(tlParts(s)[0].cap, 90)) + "</q>" + // 29 Nov: when, where and who — and the sender's own words
           '<div class="tc-from">' + (care ? '<div class="stack"><img src="' + A("avatar-community.svg") + '" alt=""></div>' : avStack(from)) + "<span>" + (care ? TV.community : "From " + names(from)) + DOT + countLabel({ items: storyItems(s) }) + "</span></div></div>";
         handoff(p, prev); return;

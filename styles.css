@@ -352,9 +352,15 @@ body.panel-hidden .viewport { left: 0; }
 .kind { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 999px; font: 500 22px/25px Rubik, sans-serif; color: #fff; background: linear-gradient(90deg, var(--pink-deep), var(--pink)); white-space: nowrap; }
 .kind.big { font-size: 24px; line-height: 28px; padding: 6px 18px; }
 .kind-door { background: var(--dark-glass); border: 2px solid rgba(255,255,255,.3); backdrop-filter: blur(20px); }
-/* 8 Dec (Ed): Show → Places has a rail for each country, its flag beside its name (the flag on the cards was removed, May) */
+/* the country's flag, drawn small (assets/flag-*.svg)  */
 .flag { flex: none; width: 36px; height: 18px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(255,255,255,.35); object-fit: cover; }
-.row h2 .flag { width: 54px; height: 27px; margin-right: 14px; vertical-align: -2px; border-radius: 4px; }
+/* 8 Dec (May): Show → Places has country chips (All · Australia · New Zealand), each with its flag; a story's place shows its
+   country and flag in the hero and on the title card ("Queenstown, New Zealand"), the flag waving in as it plays. */
+.show-chip .flag { width: 40px; height: 20px; margin: 0 12px -2px 0; vertical-align: 0; }
+.in-land { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+.in-land .flag { width: 40px; height: 20px; }
+.pl-title .in-land .flag { width: 52px; height: 26px; transform-origin: left center; animation: flag-in 1.4s .5s var(--ease) both; }
+@keyframes flag-in { 0% { opacity: 0; transform: perspective(300px) rotateY(70deg) skewY(6deg); } 45% { opacity: 1; transform: perspective(300px) rotateY(-14deg) skewY(-3deg); } 70% { transform: perspective(300px) rotateY(8deg) skewY(2deg); } 100% { transform: none; } }
 .pill-new.static { position: static; }
 .pill-count { position: absolute; right: 15px; top: 15px; padding: 6px 16px; border-radius: 999px; background: var(--dark-glass); border: 2px solid rgba(255,255,255,.3); backdrop-filter: blur(20px); font: 500 22px/25px Rubik, sans-serif; }
 .card.is-focus .pill-count { right: 10px; top: 10px; }
