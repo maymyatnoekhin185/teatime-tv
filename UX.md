@@ -52,7 +52,7 @@ The first upload covers the last 3 months, and the timeline has to work the same
 
 **One story is its own state, not a timeline: the Frame** (8 Dec, May: "show only one story case in another unique UI"; Frame chosen). The rule for the engineers: **1 story → the Frame; 2 or more → the timeline.**
 - Where the timeline sits: one framed print of the story's cover, a thin cream border (6 px), slightly tilted like a photo on the mantel; it straightens and lifts with the glow when picked. OK plays the story. The words above and the photos behind are the story's, as on the timeline.
-- Under it, in pink, **the month and year** ("October 2026"); then "Your first story. More arrive as your family shares."
+- Under it, in pink, **the month and year** ("October 2026"). (A line under it, "Your first story. More arrive as your family shares.", came off: it sat on the More below arrow.)
 - **Months · Years stay.** Either one shows the same single frame: Months says "October 2026", Years says "2026".
 
 Tried and removed (8 Dec):

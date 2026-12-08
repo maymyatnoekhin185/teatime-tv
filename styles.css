@@ -1202,5 +1202,4 @@ body.bare .viewport { left: 0 !important; }
   transition: transform .25s var(--ease), box-shadow .2s; }
 .frame-photo { width: 340px; height: 212px; background: center/cover no-repeat; border-radius: 2px; }
 .frame-print.is-focus { transform: rotate(0) scale(1.05); box-shadow: 0 30px 60px rgba(0,0,0,.65), var(--glow); }
-.frame-when { margin: 22px 0 0; font: 600 30px/34px Outfit, sans-serif; color: #ff7ab8; }
-.is-one .one-note { margin: 6px 0 0; text-align: center; font: 500 24px/30px Outfit, sans-serif; color: rgba(255,255,255,.66); }
+.frame-when { margin: 18px 0 0; font: 600 30px/34px Outfit, sans-serif; color: #ff7ab8; }

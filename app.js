@@ -1221,7 +1221,7 @@
     const it = r.items[0], s = TLmap[it.id], y = s.m.slice(0, 4);
     const when = TLV.view === "years" ? y : MONTHS[+s.m.slice(5) - 1] + " " + y;
     return '<section class="row row-timeline is-one" data-row="' + ri + '"><div class="one-frame"><div' + at(it, 0, "frame-print") + '><div class="frame-photo" style="background-image:url(' + storyCover(s) + ')"></div></div>' +
-      '<p class="frame-when">' + when + '</p><p class="one-note">Your first story. More arrive as your family shares.</p></div></section>';
+      '<p class="frame-when">' + when + '</p></div></section>'; // (8 Dec: the line under it came off, it sat on the More below arrow)
   }
   // The strip's real length (the last month's right edge; scrollWidth would include the line running off-screen)
   const tlWidth = (tiles) => { const last = tiles.lastElementChild; return last ? last.offsetLeft + last.offsetWidth : 0; };
