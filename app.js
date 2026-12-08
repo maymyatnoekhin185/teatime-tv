@@ -300,12 +300,13 @@
   // 8 Dec (May): the first upload covers the last 3 months, and it must work the same however much the family has, so the
   // engineers have one rule. Two cases to compare (Design options → Stories): "off", lots of stories (the usual 100 photos);
   // "one", a single story in the 3 months (5 photos, Lily's 6th birthday, 25 Oct). Either way the line shows the 3 months
-  // (September, October, November), the empty ones dim, spread across the line. A single card on its own isn't good (May,
-  // 8 Dec: the plain "card" look was removed), so two looks for it ("onelook"): "stack" the story's other photos fanned out
-  // behind its card; "collage" one wider card with all its photos in it.
+  // (September, October, November), the empty ones dim. May, 8 Dec: one card on its own isn't good; photos fanned out behind
+  // it (Stack) looked like more stories you can't reach, and one card with all the photos in it (Collage) didn't work either.
+  // So the rule: when the whole timeline has only one story, its photos are the cards (tlOne), each one selectable, all
+  // under the one dot. Left / Right go photo by photo; OK plays the story.
   TLV.few = pick("few", "tlfew", "off", ["off", "one"]);
-  TLV.onelook = pick("onelook", "tlonelook", "stack", ["stack", "collage"]);
-  const fewOn = () => TLV.few !== "off", oneLook = () => (fewOn() ? TLV.onelook : "");
+  const fewOn = () => TLV.few !== "off";
+  const tlOne = () => TLV.view !== "years" && tlAll().length === 1; // the whole timeline (not just what has arrived) is one story
   Object.defineProperty(FIRST, "total", { get: () => (fewOn() ? 5 : 100) });
   TLV.play = PRINTS_ON ? pick("play", "tlplay", "into", ["into", "prints"]) : "into";
   // 7 Dec (client: "confirm how long each photo stays on screen"; May chose after testing 6–12 s and 10–20 s): a story's or a
@@ -818,7 +819,7 @@
           if (this.lastHero || !cfg.idleHero) return;
           it = cfg.idleHero(this); if (!it) return;
         }
-        const k = it.t + ":" + (it.id || it.idx || it.key);
+        const k = it.t + ":" + (it.id || it.idx || it.key) + (it.pi != null ? ":" + it.pi : "");
         if (k === this.lastHero) return;
         this.lastHero = k;
         clearInterval(this.pv); clearTimeout(this.pvT); this.stopStoryHero();
@@ -888,6 +889,7 @@
         let i = 0, prevPg = null;
         const show = (first) => {
           if (!yr) { pages = pagesOf(storyItems(s)); i = i % pages.length; }
+          if (first && !yr && it.pi != null) { const x = storyItems(s)[it.pi]; i = Math.max(0, pages.findIndex((pg) => pg.items.some((y) => y.src === x.src))); } // one story's photo card: start on that photo
           const pg = pages[i]; if (!pg) return;
           const name = first ? txForStory() : txForPage(prevPg, pg);
           prevPg = pg;
@@ -1154,6 +1156,7 @@
   function tlHomeRows() {
     const ss = tlStories();
     const timeline = TLV.view === "years" ? tlYears().map((y) => ({ t: "year", y, key: "yr:" + y }))
+      : tlOne() ? storyItems(ss[0]).map((x, i) => ({ t: "story", id: ss[0].id, pi: i, key: "st:" + ss[0].id + (i ? ":" + i : "") })) // one story: a card for each photo (the first keeps the story's key, so Back lands on it)
       : ss.map((s) => ST(s.id));
     const n = ss.length, people = [...new Set(ss.flatMap(storyFrom))].filter((p) => !["activities", "priya"].includes(p)).length;
     const ok = (r) => r && r.items && r.items.length;
@@ -1190,16 +1193,15 @@
           '><div class="scrim"></div><b>' + it.y + "</b><span>" + list.length + (list.length === 1 ? " story" : " stories") + '</span></div><i class="tl-dot"></i></div></div><div class="tl-mlabel">' + it.y + "</div></div>";
       }).join("");
     } else {
-      const ss = tlStories(), months = tlMonths(), look = oneLook();
+      const ss = tlStories(), months = tlMonths(), one = tlOne();
       const groups = months.map((mo) => ({ m: mo, list: ss.filter((s) => s.m === mo), lbl: MONTHS[+mo.slice(5) - 1].slice(0, 3) }));
       html = groups.map((g, gi) => {
         const mo = g.m, inMonth = g.list; // (30 Nov: the "Sarah and Ed joined" markers on the line were removed)
         const cards = inMonth.map((s) => {
           const shared = storyFrom(s).length > 1, nf = storyNewFrom(s), vid = storyItems(s).some((x) => x.type === "video");
-          const cover = storyCover(s), rest = storyItems(s).map((x) => x.poster || x.src).filter((u) => u !== cover);
-          const mosaic = look === "collage" ? '<div class="tl-mosaic">' + [cover, ...rest].slice(0, 5).map((u) => '<i style="background-image:url(' + u + ')"></i>').join("") + "</div>" : "";
-          const peeks = look === "stack" ? rest.slice(0, 4).map((u, i) => '<div class="tl-thumb tl-peek" data-pk="' + [-1, 1, -2, 2][i] + '" style="background-image:url(' + u + ')"></div>').join("") : ""; // behind the card, not focusable
-          return '<div class="tl-story' + (shared ? " is-shared" : "") + '">' + peeks + '<div' + at(ST(s.id), c++, "tl-thumb" + (mosaic ? " is-mosaic" : ""), ' style="background-image:url(' + cover + ')"') + ">" + mosaic +
+          if (one) return '<div class="tl-story' + (shared ? " is-shared" : "") + '">' + r.items.map((it) => { const x = storyItems(s)[it.pi]; // one story: its photos are the cards, one dot under them all
+            return "<div" + at(it, c++, "tl-thumb", ' style="background-image:url(' + (x.poster || x.src) + ')"') + ">" + (x.type === "video" ? '<span class="tl-vid"><img src="' + A("icon-play.svg") + '" alt=""></span>' : "") + "</div>"; }).join("") + '<i class="tl-dot"></i></div>';
+          return '<div class="tl-story' + (shared ? " is-shared" : "") + '"><div' + at(ST(s.id), c++, "tl-thumb", ' style="background-image:url(' + storyCover(s) + ')"') + ">" +
             (nf ? '<span class="pill-new">New</span>' : "") + (vid ? '<span class="tl-vid"><img src="' + A("icon-play.svg") + '" alt=""></span>' : "") + '</div><i class="tl-dot"></i></div>';
         }).join("");
         const yr = mo.slice(0, 4), newYear = gi > 0 && mo.endsWith("-01") && groups[gi - 1].m !== mo; // a marker only where the year changes: the pinned year already names the start (8 Dec: with one story the line is short, and "2026" showed twice)
@@ -1210,7 +1212,7 @@
     }
     const pin = TLV.view !== "years" ?'<div class="tl-pinyear" id="tlPinYear"></div>' : ""; // the year you're on, pinned at the far left
     // the month's name huge and faint behind; no playhead arrow (3 Dec, May: it pointed into the centre card; the big pink dot marks the place)
-    return '<section class="row row-timeline look-playdepth' + (oneLook() ? " is-one one-" + oneLook() : "") + '" data-row="' + ri + '"><div class="tl-ghost" id="tlGhost"></div>' +
+    return '<section class="row row-timeline look-playdepth' + (tlOne() ? " is-one" : "") + '" data-row="' + ri + '"><div class="tl-ghost" id="tlGhost"></div>' +
       '<div class="tl-tilt"><div class="tiles tl-tiles"><div class="tl-line"><i class="tl-fill" id="tlFill"></i></div>' + html + "</div></div>" + pin + "</section>";
   }
   // The strip's real length (the last month's right edge; scrollWidth would include the line running off-screen)
@@ -1247,9 +1249,6 @@
     const first = !tiles.dataset.pd; tiles.dataset.pd = "1";
     $$(".tl-thumb", tiles).forEach((t) => {
       const st = t.closest(".tl-story"), home = st.offsetLeft + st.offsetWidth / 2; // where it would sit, over its dot
-      if (t.dataset.pk) { const k = +t.dataset.pk, ak = Math.abs(k); // one story's own photos, fanned out behind its card (8 Dec)
-        t.style.setProperty("--dx", Math.round(fx - home + k * 120) + "px"); t.style.setProperty("--tz", -110 * ak + "px"); t.style.setProperty("--ry", -Math.sign(k) * 22 + "deg");
-        t.style.setProperty("--op", String(1 - ak * 0.2)); t.style.zIndex = 30 - ak; if (first) t.style.transition = "none"; return; }
       const d = +t.dataset.c - fc, a = Math.abs(d), s = Math.sign(d);
       const x = a ? s * (250 + (a - 1) * 96) : 0; // Depth's spacing, opened up a little (3 Dec, May): 250 to the first neighbour, then 96 a step
       t.style.setProperty("--dx", Math.round(fx + x - home) + "px");
@@ -1326,7 +1325,7 @@
     if (next) { AUTO.moving = true; setFocus(next); AUTO.moving = false; }
   }
   const TL_HOME = railScreen("home", { chip: true, home: true, tl: true, pin: (scr) => tlRowOf(scr), base: 554, rows: tlHomeRows, rowHtml: tlRowHtml, afterLayout: tlAfterLayout,
-    land(scr, st) { const tr = tlRowOf(scr); if (tr < 0) return; st.row = tr; st.cols[tr] = scr.rows[tr].items.length - 1; // land on the newest story, at the right end of the line
+    land(scr, st) { const tr = tlRowOf(scr); if (tr < 0) return; st.row = tr; st.cols[tr] = tlOne() ? 0 : scr.rows[tr].items.length - 1; // land on the newest story, at the right end of the line (one story: on its first photo)
       if (FIRST.greet) { st.row = 0; st.cols[0] = 0; } }, // first use: on the one button ("Watch while you wait"), so OK plays straight away
     copyTop: () => (FIRST.t0 && TLV.arrpos === "title" && arrHtml() ? arrBox() : ""), // option: the arriving status above the title
     // First use: the newest story plays behind "Welcome, Lisa." until you move to another story (or leave Home)
@@ -1557,7 +1556,7 @@
     const shared = list.filter((x) => storyFrom(x).length > 1).length;
     return '<div class="hero-title tl-title tl-year">' + y + "</div>" +
       '<div class="tl-meta">' + avStack(from) + '<span class="sep">The ' + (isCare() ? "family’s" : "Johnsons’") + " year" + DOT + "from " + names(from) + "</span></div>" +
-      '<div class="hero-quote is-caption tw" data-text="' + esc(list.length + (list.length === 1 ? " story" : " stories") + (shared ? ", " + shared + " of them shared by more than one of you." : ".")) + '"></div>';
+      '<div class="hero-quote is-caption tw" data-text="' + esc(list.length === 1 ? "1 story" + (shared ? ", shared by more than one of you." : ".") : list.length + " stories" + (shared ? ", " + shared + " of them shared by more than one of you." : ".")) + '"></div>';
   }
 
   /* ----- 7 Dec (client feedback): the title card → the first photo felt abrupt. Now a soft crossfade with a slight zoom ----- */
@@ -2842,7 +2841,7 @@
   setInterval(() => $$("[data-clock]", stage).forEach((el) => (el.textContent = timeLabel(new Date()) + DOT + TV.name)), 10000);
 
   /* ================= Review panel ================= */
-  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.play !== "into" ? "play=" + TLV.play : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : "", fewOn() ? "few=one&onelook=" + TLV.onelook : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
+  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.play !== "into" ? "play=" + TLV.play : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : "", fewOn() ? "few=one" : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
   // This TV: two side-by-side buttons, Home (Lisa's TV) and Care Home (Margaret's TV)
   const tvSeg = $("#tvkind");
   const showTv = () => $$("#tvkind [data-tv]").forEach((b) => { const on = b.dataset.tv === TV.kind; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); });
@@ -2867,10 +2866,7 @@
   ] : [], [
     { key: "few", store: "tlfew", title: "Stories in the last 3 months (May, 8 Dec)", to: "arriving", items: [
       ["off", "Lots of stories", "The usual first use: 100 photos, many stories over the 3 months.", "Lots"],
-      ["one", "Only one story", "5 photos from one afternoon (Lily’s 6th birthday, 25 Oct), nothing else in the 3 months. The line still shows September, October and November.", "One"]] },
-    { key: "onelook", store: "tlonelook", when: fewOn, title: "How one story looks", to: "arriving", items: [
-      ["stack", "Stack", "Its other photos fanned out behind the card, so you can see there’s more inside.", "Stack"],
-      ["collage", "Collage", "One wider card with all 5 photos in it.", "Collage"]] },
+      ["one", "Only one story", "5 photos from one afternoon (Lily’s 6th birthday, 25 Oct), nothing else in the 3 months. The line still shows September, October and November; the story’s 5 photos are the cards, each one selectable, under October’s one dot.", "One"]] },
   ]); // 8 Dec (May): the Places flag badge and background removed (neither liked). 8 Dec (May): the year on the timeline chosen (Pinned left), its switch removed. 7 Dec (May): story timing chosen (8 s / 15 s), its switches removed. 3 Dec (May): the Timeline look option is gone (Playhead + Depth is the timeline), and Prints is hidden for now
   const optsEl = $("#opts"), optsPanel = $("#optsPanel");
   // 30 Nov: the pill shows one small button per group (what's picked now). A button opens just that group above it;
@@ -2884,7 +2880,7 @@
         g.items.map(([v, name, sub, short]) => '<button type="button" class="opts-chip" role="radio" title="' + esc(name + ": " + sub) + '" aria-checked="' + (TLV[g.key] === v) + '" data-opt="' + g.key + '" data-v="' + v + '">' + (short || name) + "</button>").join("") +
         '</div><p class="opts-desc">' + on[2] + "</p>"; }).join("");
     $("#optsNow").innerHTML = OPTS.filter((g) => !g.when || g.when()).map((g) => { const on = g.items.find(([v]) => v === TLV[g.key]) || g.items[0];
-      const label = g.key === "photo" ? "Photo: " + on[3] : g.key === "collage" ? "Collage: " + on[3] : g.key === "look" ? "Timeline look" : g.key === "play" ? "Story: " + on[3] : g.key === "few" ? "Stories: " + on[3] : g.key === "onelook" ? "Look: " + on[3] : on[3] || on[1]; // the first button names its group (the looks are less obvious than the rest)
+      const label = g.key === "photo" ? "Photo: " + on[3] : g.key === "collage" ? "Collage: " + on[3] : g.key === "look" ? "Timeline look" : g.key === "play" ? "Story: " + on[3] : g.key === "few" ? "Stories: " + on[3] : on[3] || on[1]; // the first button names its group (the looks are less obvious than the rest)
       return '<button type="button" class="opts-pick" data-group="' + g.key + '" aria-pressed="' + (!optsPanel.hidden && optsOnly === g.key) + '" title="' + esc(g.title + ": " + on[1]) + '">' + label + "</button>"; }).join("");
   }
   const showOpts = (on, only = null) => { if (!optsEl) return; optsOnly = on ? only : null; optsPanel.hidden = !on; optsEl.classList.toggle("is-open", on); drawOpts(); };
