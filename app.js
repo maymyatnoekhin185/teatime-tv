@@ -63,8 +63,18 @@
     "nz-path": { src: "photo-kids-path.jpg", date: "19 Apr 2026", m: "2026-04", place: "Queenstown", people: ["leo"] },
   };
   // Places → the country each is in (from the photo's location). 8 Dec (Ed): the Places rail shows the country's flag and name.
-  const COUNTRY = { au: { name: "Australia", flag: "flag-au.svg" }, nz: { name: "New Zealand", flag: "flag-nz.svg" } };
+  // shape: the country's outline, simplified (longitude, latitude pairs; one list per island), for the Map pin
+  const COUNTRY = {
+    au: { name: "Australia", flag: "flag-au.svg", shape: [
+      [142.5,-10.7,143.5,-14,145.3,-15,146.3,-19,149,-21,150.8,-23,153.2,-25.5,153.6,-28.2,153,-31,152,-33,150.8,-35,150,-37.5,147.5,-38,146.3,-39.1,144.9,-37.9,143.5,-38.8,141,-38.1,139.7,-37.2,139.5,-35.8,138.5,-35.6,138,-34.2,137.5,-35.1,136.8,-35.3,137.8,-33,135.9,-34.8,135,-33,133.8,-32.1,131,-31.5,128,-32.2,125,-32.8,123.5,-33.9,119.8,-34,117.8,-35.1,115.1,-34.3,115.7,-31.8,114.9,-29.5,113.4,-26.2,113.8,-22.5,114.6,-21.8,116.7,-20.6,119,-20,121,-19.5,122.3,-17.5,123.6,-16.2,125,-14.5,127,-13.8,128.6,-14.8,129.7,-15,130.2,-13,131,-12.2,132.6,-12.1,132.7,-11.5,135.2,-12.2,136.8,-12.2,136,-13.5,135.5,-15,137,-16,139.3,-17.5,140.8,-17.4,141.6,-15,141.5,-12.6],
+      [144.6,-40.7,146,-41.1,148.3,-40.9,148.3,-42.2,147.8,-43.2,146.6,-43.6,145.2,-42.2]] },
+    nz: { name: "New Zealand", flag: "flag-nz.svg", shape: [
+      [172.7,-34.4,174.3,-35.3,174.8,-36.8,175.9,-36.7,176,-37.6,177,-37.9,178.5,-37.7,178,-39.2,176.9,-39.6,176,-41.2,175.2,-41.6,174.6,-41.3,175.1,-40.2,174,-39.6,173.8,-39.1,174.6,-38.8,174.8,-37.8,174.2,-36.5,173,-35.2],
+      [172.7,-40.5,174.3,-41.2,174.2,-41.8,173.3,-43,172.8,-43.8,171.2,-44.4,170.8,-45.9,169.3,-46.6,166.5,-46,166.5,-45.3,167.8,-44.5,168.8,-43.9,170.8,-42.9,171.5,-41.8,172.1,-40.9]] },
+  };
+  // each place: its country and where it is (longitude, latitude), from the photos' location
   const PLACE_IN = { Daylesford: "au", Torquay: "au", Anglesea: "au", "Box Hill": "au", "Lake Wendouree": "au", Queenstown: "nz" };
+  const PLACE_AT = { Daylesford: [144.14, -37.35], Torquay: [144.32, -38.33], Anglesea: [144.19, -38.41], "Box Hill": [145.12, -37.82], "Lake Wendouree": [143.84, -37.55], Queenstown: [168.66, -45.03] };
   const countryOf = (place) => COUNTRY[PLACE_IN[place]] || null;
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const monthLabel = (m) => MONTHS[+m.slice(5) - 1] + " " + m.slice(0, 4);
@@ -286,6 +296,9 @@
   // 3 Dec (May): Prints is hidden for now: everything you choose to watch plays Into the collage. Its code stays; PRINTS_ON = true
   // brings back the choice (review panel → Story, ?play=prints).
   const PRINTS_ON = false;
+  // 8 Dec (Ed: show the country on the Places rail; May liked neither the flag badge nor the flag behind the title): two
+  // more ideas to compare, a postcard stamp with the flag ("stamp") or the country's outline with a pin ("map"). Places rails only.
+  TLV.geo = pick("geo", "tlgeo", "stamp", ["stamp", "map"]);
   TLV.play = PRINTS_ON ? pick("play", "tlplay", "into", ["into", "prints"]) : "into";
   // 7 Dec (client: "confirm how long each photo stays on screen"; May chose after testing 6–12 s and 10–20 s): a story's or a
   // memory's photo 8 s, the finished collage 15 s. The switches to try others are gone.
@@ -608,6 +621,29 @@
   const lstate = (key) => (LSTATE[key] = LSTATE[key] || { row: 0, cols: {}, offs: {}, onChip: false, focusId: null });
 
   const kindChip = (m) => '<span class="kind kind-' + m.kind + '">' + m.label + "</span>";
+  // The country on a Places card, top right (in place of the play badge). "stamp": a postage stamp with the country's flag,
+  // a round postmark over its edge with the place and the month ("QUEENSTOWN · APR 2026"). "map": the country's outline
+  // with a pink pin where the place is. The caption line starts with the country's name either way.
+  const SHORT_MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+  function geoHtml(it, place, ym) {
+    const k = it.geo && countryOf(place); if (!k) return "";
+    if (TLV.geo === "map") {
+      const pts = k.shape.flat().reduce((a, v, i) => (i % 2 ? a.lat.push(v) : a.lon.push(v), a), { lon: [], lat: [] });
+      const cos = Math.cos((((Math.min(...pts.lat) + Math.max(...pts.lat)) / 2) * Math.PI) / 180), x0 = Math.min(...pts.lon), y0 = -Math.max(...pts.lat);
+      const w = (Math.max(...pts.lon) - x0) * cos, h = -Math.min(...pts.lat) - y0, s = Math.min(104 / w, 84 / h), ox = (120 - w * s) / 2, oy = (100 - h * s) / 2;
+      const P = (lon, lat) => [(ox + (lon - x0) * cos * s).toFixed(1), (oy + (-lat - y0) * s).toFixed(1)];
+      const d = k.shape.map((isl) => "M" + isl.reduce((a, v, i) => (i % 2 ? a.concat(P(isl[i - 1], v).join(",")) : a), []).join("L") + "Z").join("");
+      const [px, py] = P(...PLACE_AT[place]);
+      return '<div class="geo geo-map"><svg viewBox="0 0 120 100" aria-hidden="true"><path d="' + d + '"/><circle class="pin-glow" cx="' + px + '" cy="' + py + '" r="9"/><circle class="pin" cx="' + px + '" cy="' + py + '" r="5.5"/></svg></div>';
+    }
+    const name = place.toUpperCase(), date = SHORT_MON[+ym.slice(5) - 1] + " " + ym.slice(0, 4), fit = (t, w) => (t.length > 6 ? ' textLength="' + w + '" lengthAdjust="spacingAndGlyphs"' : "");
+    let perf = ""; for (let x = 0; x <= 96; x += 8) perf += '<circle cx="' + x + '" cy="0" r="3"/><circle cx="' + x + '" cy="70" r="3"/>'; for (let y = 6; y <= 64; y += 8) perf += '<circle cx="0" cy="' + y + '" r="3"/><circle cx="96" cy="' + y + '" r="3"/>';
+    return '<div class="geo geo-stamp"><svg viewBox="0 0 190 120" aria-hidden="true"><defs><mask id="perf-' + it.key.replace(/\W/g, "") + '"><rect width="96" height="70" fill="#fff"/><g fill="#000">' + perf + "</g></mask></defs>" +
+      '<g transform="translate(84 18) rotate(5 48 35)"><g mask="url(#perf-' + it.key.replace(/\W/g, "") + ')"><rect width="96" height="70" fill="#f6f1e7"/><image href="' + A(k.flag) + '" x="9" y="9" width="78" height="39" preserveAspectRatio="none"/>' +
+      '<text x="48" y="61" text-anchor="middle" class="st-name"' + fit(k.name.toUpperCase(), 76) + ">" + k.name.toUpperCase() + "</text></g></g>" +
+      '<g class="postmark"><circle cx="52" cy="64" r="36"/><circle cx="52" cy="64" r="30"/><text x="52" y="62" text-anchor="middle" class="pm-name"' + fit(name, 48) + ">" + name + '</text><text x="52" y="78" text-anchor="middle" class="pm-date">' + date + "</text>" +
+      '<path d="M-22 52q6-5 12 0t12 0M-22 64q6-5 12 0t12 0M-22 76q6-5 12 0t12 0"/></g></svg></div>';
+  }
   function cardHtml(it, r, c) {
     const at = ' data-f data-act="open" data-r="' + r + '" data-c="' + c + '" data-key="' + it.key + '"';
     if (it.t === "moment") {
@@ -618,22 +654,22 @@
         '<div class="cap"><b>' + PEOPLE[m.by].name + "</b><span>" + (m.bulk ? m.range : m.date) + "</span></div></div>";
     }
     if (it.t === "memory") {
-      const m = MEM[it.id];
-      return '<div class="mcard"' + at + ' style="background-image:url(' + phSrc(m.photos[0]) + ')"><div class="scrim"></div>' +
+      const m = MEM[it.id], geo = geoHtml(it, m.place, m.photos.map((id) => PH[id].m).sort().pop()), land = geo ? countryOf(m.place).name : "";
+      return '<div class="mcard' + (geo ? " has-geo" : "") + '"' + at + ' style="background-image:url(' + phSrc(m.photos[0]) + ')"><div class="scrim"></div>' + geo +
         '<div class="mtags">' + kindChip(m) + (m.isNew ? '<span class="pill-new static">New</span>' : "") + "</div>" +
         '<div class="badge-video"><img src="' + A("icon-play.svg") + '" alt=""></div>' +
-        '<div class="cap"><b>' + m.title + "</b><span>" + memSub(m).slice(0, 2).join(" · ") + "</span></div></div>";
+        '<div class="cap"><b>' + m.title + "</b><span>" + [land].concat(memSub(m)).filter(Boolean).slice(0, 2).join(" · ") + "</span></div></div>";
     }
     if (it.t === "person") {
       const m = MEM[it.id];
       return '<div class="pcard"' + at + '><div class="face" style="' + faceStyle(m.person) + '"></div><b>' + m.title + "</b><span>" + m.photos.length + " photos</span></div>";
     }
     if (it.t === "story") { // a timeline story in a rail (Show chips on the Timeline Home)
-      const s = TLmap[it.id], from = storyFrom(s);
-      return '<div class="mcard"' + at + ' style="background-image:url(' + storyCover(s) + ')"><div class="scrim"></div>' +
+      const s = TLmap[it.id], from = storyFrom(s), geo = geoHtml(it, s.place, s.m), land = geo ? countryOf(s.place).name + " · " : "";
+      return '<div class="mcard' + (geo ? " has-geo" : "") + '"' + at + ' style="background-image:url(' + storyCover(s) + ')"><div class="scrim"></div>' + geo +
         '<div class="mtags">' + (from.length > 1 ? '<span class="kind tl-shared">Shared</span>' : '<span class="kind kind-door">Story</span>') + (storyNewFrom(s) ? '<span class="pill-new static">New</span>' : "") + "</div>" +
         '<div class="badge-video"><img src="' + A("icon-play.svg") + '" alt=""></div>' +
-        '<div class="cap"><b>' + storyTitle(s) + "</b><span>" + (s.title ? storyDate(s, s.m < THIS_MONTH.slice(0, 4)) + " · " : "") + countLabel({ items: storyItems(s) }) + "</span></div></div>";
+        '<div class="cap"><b>' + storyTitle(s) + "</b><span>" + land + (s.title ? storyDate(s, s.m < THIS_MONTH.slice(0, 4)) + " · " : "") + countLabel({ items: storyItems(s) }) + "</span></div></div>";
     }
     if (it.t === "photo") {
       const ph = MOMENTS["m-bulk"].items[it.idx];
@@ -997,7 +1033,7 @@
       { title: "New memories", items: fresh.map(MC), hint: "made by TeaTime from the family’s photos" },
       { title: "People", items: memIds("person").map(MM) },
       { title: "Events", items: memIds("event").map(MM) },
-      { title: "Places", items: memIds("place").map(MM) },
+      { title: "Places", items: memIds("place").map((id) => Object.assign(MM(id), { geo: true })) },
       { title: "Looking back", items: memIds("timeline").map(MM) },
     ]; // 1 Dec: Memory channels removed (May chose Live instead: the family say hi while you watch)
   }
@@ -1125,9 +1161,9 @@
     // recent country first, its flag beside its name
     if (f === "places") {
       const placed = ss.filter((s) => countryOf(s.place)), lands = [...new Set(placed.map((s) => PLACE_IN[s.place]))];
-      return [R("Places", memIds("place").map(MM), "made by TeaTime")].concat(lands.map((k) => {
+      return [R("Places", memIds("place").map((id) => Object.assign(MM(id), { geo: true })), "made by TeaTime")].concat(lands.map((k) => {
         const list = placed.filter((s) => PLACE_IN[s.place] === k);
-        return R('<img class="flag" src="' + A(COUNTRY[k].flag) + '" alt="">' + COUNTRY[k].name, list.map((s) => ST(s.id)), list.length + (list.length === 1 ? " story" : " stories"));
+        return R('<img class="flag" src="' + A(COUNTRY[k].flag) + '" alt="">' + COUNTRY[k].name, list.map((s) => Object.assign(ST(s.id), { geo: true })), list.length + (list.length === 1 ? " story" : " stories"));
       }));
     }
     if (f === "lastyear") return [R("This time last year", ss.filter((s) => s.m === "2025-11" || s.m === "2025-12").map((s) => ST(s.id)), "November – December 2025"),
@@ -2820,7 +2856,7 @@
   setInterval(() => $$("[data-clock]", stage).forEach((el) => (el.textContent = timeLabel(new Date()) + DOT + TV.name)), 10000);
 
   /* ================= Review panel ================= */
-  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.play !== "into" ? "play=" + TLV.play : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
+  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.play !== "into" ? "play=" + TLV.play : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : "", TLV.geo !== "stamp" ? "geo=" + TLV.geo : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
   // This TV: two side-by-side buttons, Home (Lisa's TV) and Care Home (Margaret's TV)
   const tvSeg = $("#tvkind");
   const showTv = () => $$("#tvkind [data-tv]").forEach((b) => { const on = b.dataset.tv === TV.kind; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); });
@@ -2842,7 +2878,11 @@
     { key: "play", store: "tlplay", title: "How a story plays", to: "story/tl-xmas", items: [
       ["into", "Zoom into the collage", "Stories, Play the timeline and memories (not a single moment): each photo comes in full screen (portraits two or three side by side), then zooms out into its place in a collage that fills the screen; the whole collage holds at the end. Ed and Peter, 3 Dec.", "Into the collage"],
       ["prints", "Prints", "Stories, Play the timeline and memories (not a single moment): the first photo comes in full screen, the second, third… land as prints over it; a collage at the end.", "Prints"]] },
-  ] : []); // 8 Dec (May): the Places flag badge and background removed (neither liked). 8 Dec (May): the year on the timeline chosen (Pinned left), its switch removed. 7 Dec (May): story timing chosen (8 s / 15 s), its switches removed. 3 Dec (May): the Timeline look option is gone (Playhead + Depth is the timeline), and Prints is hidden for now
+  ] : [], [
+    { key: "geo", store: "tlgeo", title: "Places: the country (Ed, 8 Dec)", to: "home", filter: "places", items: [
+      ["stamp", "Postcard stamp", "A postage stamp with the country's flag, top right, and a round postmark over its edge with the place and the month. The country's name starts the line under the title.", "Stamp"],
+      ["map", "Map pin", "The country's outline, top right, with a pink pin where the place is. The country's name starts the line under the title.", "Map pin"]] },
+  ]); // 8 Dec (May): the Places flag badge and background removed (neither liked). 8 Dec (May): the year on the timeline chosen (Pinned left), its switch removed. 7 Dec (May): story timing chosen (8 s / 15 s), its switches removed. 3 Dec (May): the Timeline look option is gone (Playhead + Depth is the timeline), and Prints is hidden for now
   const optsEl = $("#opts"), optsPanel = $("#optsPanel");
   // 30 Nov: the pill shows one small button per group (what's picked now). A button opens just that group above it;
   // Pressing the same one again closes it (the "Design options" button that opened every group was removed 30 Nov).
@@ -2855,7 +2895,7 @@
         g.items.map(([v, name, sub, short]) => '<button type="button" class="opts-chip" role="radio" title="' + esc(name + ": " + sub) + '" aria-checked="' + (TLV[g.key] === v) + '" data-opt="' + g.key + '" data-v="' + v + '">' + (short || name) + "</button>").join("") +
         '</div><p class="opts-desc">' + on[2] + "</p>"; }).join("");
     $("#optsNow").innerHTML = OPTS.map((g) => { const on = g.items.find(([v]) => v === TLV[g.key]) || g.items[0];
-      const label = g.key === "photo" ? "Photo: " + on[3] : g.key === "collage" ? "Collage: " + on[3] : g.key === "look" ? "Timeline look" : g.key === "play" ? "Story: " + on[3] : on[3] || on[1]; // the first button names its group (the looks are less obvious than the rest)
+      const label = g.key === "photo" ? "Photo: " + on[3] : g.key === "collage" ? "Collage: " + on[3] : g.key === "look" ? "Timeline look" : g.key === "play" ? "Story: " + on[3] : g.key === "geo" ? "Places: " + on[3] : on[3] || on[1]; // the first button names its group (the looks are less obvious than the rest)
       return '<button type="button" class="opts-pick" data-group="' + g.key + '" aria-pressed="' + (!optsPanel.hidden && optsOnly === g.key) + '" title="' + esc(g.title + ": " + on[1]) + '">' + label + "</button>"; }).join("");
   }
   const showOpts = (on, only = null) => { if (!optsEl) return; optsOnly = on ? only : null; optsPanel.hidden = !on; optsEl.classList.toggle("is-open", on); drawOpts(); };
