@@ -280,7 +280,7 @@
   // First use, the words (3 Dec, May chose A, Ed's line; B "on their way" and C "big screen" were the other options). Home
   // greets the person by name; a neutral line, never "Sarah sent Ed…" (whoever uploads may be the one watching, testing their
   // own TV first). The button plays what has arrived.
-  const FIRST_WORDS = { cta: "Watch while you wait", quote: (n) => "You’ve got " + n + " family moments from " + (fewOn() && TLV.few !== "window" ? MONTHS[+FEW_MONTH.slice(5) - 1] : "the last 3 months") + "." };
+  const FIRST_WORDS = { cta: "Watch While You Wait", quote: (n) => "You’ve got " + n + " family moments from " + (fewOn() && TLV.few !== "window" ? MONTHS[+FEW_MONTH.slice(5) - 1] : "the last 3 months") + "." };
   // 3 Dec (May): the arriving status sits above the title (chosen over the top-bar pill; ?arr=top still shows the pill)
   TLV.arrpos = q.get("arr") === "top" ? "top" : "title";
   // 8 Dec (client: in Months, you should always know which year you're in; May chose "Pinned left"): a year marker sits on
@@ -556,7 +556,7 @@
       '<div class="setup-copy" style="width:1000px;gap:56px">' +
       '<div><div class="t-hero" style="width:860px">Scan to send photos to this TV</div>' +
       '<p class="t-body muted" style="font-size:36px;line-height:44px;margin:28px 0 0">Point your phone camera at the code.</p></div>' +
-      '<div><span class="btn" data-f data-act="code" id="first">Got a code from family?</span></div></div></div>',
+      '<div><span class="btn" data-f data-act="code" id="first">Got a Code from Family?</span></div></div></div>',
     act(a) { if (a === "code") go("code"); },
     key(k) { return k === "back"; }, // first screen: Back does nothing
   };
@@ -577,7 +577,7 @@
         '<div><div class="t-title">Enter the code from your family</div><p class="t-body muted" style="width:900px;margin:24px 0 0;line-height:44px">It’s in the set-up message your family sent from the TeaTime app. At a care home, staff can help type it in.</p></div>' +
         '<div style="display:flex;flex-direction:column;gap:16px"><div class="pin-boxes" id="boxes"></div><div class="pin-msg" id="pinmsg"></div>' +
         '<div class="keypad">' + keys.map((k) => '<div class="key" data-f data-act="key" data-k="' + k + '"' + (k === "5" ? ' id="first"' : "") + ">" + k + "</div>").join("") + "</div></div></div>" +
-        '<div class="btn-row"><span class="btn" data-f data-act="back">' + chev + "Back to the QR code</span></div></div></div>";
+        '<div class="btn-row"><span class="btn" data-f data-act="back">' + chev + "Back to the QR Code</span></div></div></div>";
     },
     mount() { this.digits = ""; this.error = false; this.paint(); },
     paint(msg, isErr) {
@@ -1025,7 +1025,7 @@
 
   /* ----- Timeline Home (25 Nov): the family timeline first, then Show chips and the rails ----- */
   const ST = (id) => ({ t: "story", id, key: "st:" + id });
-  const SHOW = [["all", "All"], ["people", "People"], ["years", "Years"], ["month", "Month"], ["events", "Events"], ["places", "Places"], ["lastyear", "This time last year"], ["fav", "Favourites"]];
+  const SHOW = [["all", "All"], ["people", "People"], ["years", "Years"], ["month", "Month"], ["events", "Events"], ["places", "Places"], ["lastyear", "This Time Last Year"], ["fav", "Favourites"]];
   /* ----- For you (30 Nov, an option): what matters to the person watching, right now ----- */
   // Up to three stories (two on a care TV), each with its reason instead of a rank (family moments are never numbered).
   // In order: new and not watched yet → a family date coming up → a year ago this month → a favourite. Nothing worth
@@ -1156,7 +1156,7 @@
     // 30 Nov (calmer, after Netflix's thinking): one obvious button under the story. 1 Dec (May): Months · Years sits beside it,
     // quieter (a small two-way switch), instead of at the end of the month names.
     const head = [
-      { type: "tlbar", map: false, title: tlTitle(), hint: n + " stories" + DOT + "from " + people + " of the family", items: [{ t: "tlbtn", act: "playtl", label: arriving() ? FIRST_WORDS.cta : "Play the timeline", key: "tl:playtl" },
+      { type: "tlbar", map: false, title: tlTitle(), hint: n + " stories" + DOT + "from " + people + " of the family", items: [{ t: "tlbtn", act: "playtl", label: arriving() ? FIRST_WORDS.cta : "Play the Timeline", key: "tl:playtl" },
         { t: "tlbtn", act: "months", label: "Months", key: "tl:months" }, { t: "tlbtn", act: "years", label: "Years", key: "tl:years" }] },
       { type: "timeline", title: "Timeline", items: timeline },
     ];
@@ -1349,7 +1349,7 @@
     back: "home",
     rows(id) {
       const m = MOMENTS[id] || MOMENTS["m-bulk"];
-      const rows = [{ type: "buttons", items: [{ t: "btn", act: "playall", label: "Play all " + m.items.length, key: "btn:playall" }] },
+      const rows = [{ type: "buttons", items: [{ t: "btn", act: "playall", label: "Play All " + m.items.length, key: "btn:playall" }] },
         { title: "Memories from this upload", items: (m.memories || []).filter(visibleMem).map(MC) }];
       BULK_MONTHS.forEach(([mo]) => {
         const items = m.items.filter((x) => x.m === mo);
@@ -2339,11 +2339,11 @@
   applyViewer();
 
   // Who's watching? The person in front of the TV types their first name with big keys (or a keyboard). It names the TV
-  // everywhere ("Lisa’s TV": on the phones, in notifications, in the greeting). Skip → the name the family gave it on the phone.
+  // everywhere ("Lisa’s TV": on the phones, in notifications, in the greeting). Later (was Skip, 8 Dec) → the name the family gave it on the phone.
   // 1 Dec: the keyboard, after looking at how TVs do it. Netflix, YouTube, Roku and Samsung's "ABC" keyboard are alphabetical
   // grids (fewest presses with a remote; Samsung's own guidance: ABC for ordinary text, QWERTY for email and passwords);
   // Google TV's Gboard and Samsung's QWERTY put a number row on top like a phone. 2 Dec (May): QWERTY it is (A–Z removed),
-  // 10 columns × 5 rows: numbers, Q–P, A–L and a hyphen, Shift · Z–M · apostrophe · Delete, then Space, Done and Skip, so
+  // 10 columns × 5 rows: numbers, Q–P, A–L and a hyphen, Shift · Z–M · apostrophe · Delete, then Space, Done and Later (was Skip), so
   // everything shares one width. Shift works like a phone: a capital comes by itself at the start and after a space,
   // hyphen or apostrophe (Mary-Anne, D'Arcy); pressing Shift locks capitals on (all capitals) until pressed again. The
   // letters on the keys always show which you'll get. 2 Dec (May): no name suggestion above the keys ("Is this you?"): the
@@ -2360,7 +2360,7 @@
       : '<span class="kb-key" data-f data-act="k" data-k="' + k + '"' + (k === "Q" ? ' id="first"' : "") + ">" + k + "</span>";
     return '<div class="kb kb-qwerty">' + KB_ROWS.map((row) => [...row].map(key).join("")).join("") +
       '<span class="kb-key kb-icon kb-w4" data-f data-act="space" aria-label="Space" title="Space">' + KB_ICON.space + "</span>" +
-      '<span class="kb-key kb-done kb-w4" data-f data-act="done">Done</span><span class="kb-key kb-skip kb-w2" data-f data-act="skip">Skip</span></div>';
+      '<span class="kb-key kb-done kb-w4" data-f data-act="done">Done</span><span class="kb-key kb-skip kb-w2" data-f data-act="skip">Later</span></div>';
   }
   // 2 Dec: the right side of Who's watching? is the phone of whoever connected the TV, showing where the name goes: their
   // notification ("Lisa’s TV is ready"), the TV chip on their TeaTime Home, and "Seen on Lisa’s TV" under a moment. Dark, like
@@ -2385,7 +2385,7 @@
         '<div class="fr-copy"><div class="fr-g"><p class="fr-eye">Connected to ' + famName((isCare() ? CARE_FAMILIES() : FAMILIES)[0]) + '</p><div class="t-hero">Who’s watching?</div>' +
         '<p class="fr-sub">Type your first name, so your family knows whose TV this is.</p></div>' +
         '<div class="fr-g"><div class="fr-field"><span id="frName"></span><i class="tw-caret"></i><span class="fr-suf" id="frSuf">’s TV</span><span class="fr-ph" id="frPh">Your first name</span></div></div>' +
-        '<div class="fr-g">' + kbHtml() + '<p class="fr-hint">Skip, and your family can name this TV from their phone.</p></div></div></div>';
+        '<div class="fr-g">' + kbHtml() + '<p class="fr-hint">Later lets your family name this TV from their phone.</p></div></div></div>';
     },
     mount() { this.v = ""; this.caps = false; this.paint(); },
     upper() { return this.caps || !this.v || /[ '-]$/.test(this.v); }, // Caps on, or the start of a name / word
@@ -2638,7 +2638,7 @@
     setTimeout(() => { liveBegin(); setTimeout(send, 1500); }, 1200);
   }
 
-  const liveRow = () => '<span class="ic"><i class="live-ic' + (LIVE_ON ? " is-on" : "") + '"></i></span><span class="row-txt">Live: family can say hi<small>When you choose to watch, they can send a message</small></span><b class="row-state">' + (LIVE_ON ? "On" : "Off") + "</b>";
+  const liveRow = () => '<span class="ic"><i class="live-ic' + (LIVE_ON ? " is-on" : "") + '"></i></span><span class="row-txt">Live: Family Can Say Hi<small>When you choose to watch, they can send a message</small></span><b class="row-state">' + (LIVE_ON ? "On" : "Off") + "</b>";
 
   /* ================= This TV / family ================= */
   S.thistv = {
@@ -2655,7 +2655,7 @@
         '<div><p class="section-label">Families on this TV</p><div class="fam-cards">' + fams.map((f, i) =>
           '<div class="fam" data-f data-act="family" data-fam="' + f.id + '"' + (i === 0 ? ' id="first"' : "") + '><div class="stack">' + f.members.map((m) => '<img src="' + PEOPLE[m[0]].avatar + '" alt="">').join("") + "</div>" +
           '<div><div class="t-headline">' + famName(f) + '</div><div class="meta">' + f.members.length + " members" + DOT + f.moments + " moments</div></div></div>").join("") + "</div></div>" + careCard +
-        '<div><p class="section-label">Manage</p><div class="manage"><div class="row-btn is-switch" data-f data-act="live" id="liveRow">' + liveRow() + '</div><div class="row-btn" data-f data-act="signout"><span class="ic"><img src="' + A("icon-log-out.svg") + '" alt=""></span>Sign out of this TV</div></div></div></div></div>';
+        '<div><p class="section-label">Manage</p><div class="manage"><div class="row-btn is-switch" data-f data-act="live" id="liveRow">' + liveRow() + '</div><div class="row-btn" data-f data-act="signout"><span class="ic"><img src="' + A("icon-log-out.svg") + '" alt=""></span>Sign Out of This TV</div></div></div></div></div>';
     },
     mount() { if (this.lastFam) { const el = $('[data-fam="' + this.lastFam + '"]', stage); if (el) setFocus(el); } },
     act(a, el) {
@@ -2678,7 +2678,7 @@
     const d = document.createElement("div");
     d.className = "dialog-back";
     d.innerHTML = '<div class="dialog"><div class="t-title">Sign out of ' + TV.name + '?</div><p class="t-body muted">Moments stop playing on this TV. Families keep everything on their phones, and can connect again with a new code.</p>' +
-      '<div class="btn-row"><span class="btn" data-f data-act="cancel" id="cancel">Cancel</span><span class="btn" data-f data-act="dosignout">Sign out</span></div></div>';
+      '<div class="btn-row"><span class="btn" data-f data-act="cancel" id="cancel">Cancel</span><span class="btn" data-f data-act="dosignout">Sign Out</span></div></div>';
     stage.appendChild(d);
     S.thistv.returnFocus = focused;
     setFocus($("#cancel", d));
