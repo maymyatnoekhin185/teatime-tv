@@ -1194,18 +1194,9 @@ body.bare .viewport { left: 0 !important; }
 
 /* ---------- 7 Dec (client): from the title card to the first photo, a soft crossfade with a slight zoom (stories, memories, moments) ---------- */
 .pl-handoff { position: absolute; inset: 0; z-index: 40; pointer-events: none; transform-origin: 50% 50%; } /* the fades are script animations (handoff in app.js) */
-/* 8 Dec (May): only one story is its own state, not a timeline: one framed print (May chose it over Calendar and Spotlight),
-   the month and year under it. Same height as the timeline row, so everything under it stays put. */
-.tlhome .row-timeline.is-one { height: 406px; margin-top: -120px; } /* the timeline row's own height: the line, dot and names sit where the timeline's do */
-.one-frame { position: absolute; left: 0; right: 0; top: 70px; display: flex; justify-content: center; }
-.frame-print { padding: 6px; background: #f4efe6; border-radius: 4px; box-shadow: 0 24px 50px rgba(0,0,0,.6); transform: rotate(-1.5deg);
-  transition: transform .25s var(--ease), box-shadow .2s; }
-.frame-photo { width: 340px; height: 212px; background: center/cover no-repeat; border-radius: 2px; }
-.frame-print.is-focus { transform: rotate(0) scale(1.05); box-shadow: 0 30px 60px rgba(0,0,0,.65), var(--glow); }
-/* 8 Dec (May): under the frame, the timeline's line: one dot (the story's), the 3 months' names, nothing on the empty ones */
-.one-line { position: absolute; left: 380px; width: 1160px; top: 338px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.22); }
-.one-fill { position: absolute; left: 0; top: 0; height: 4px; border-radius: 2px; background: linear-gradient(90deg, rgba(246,58,144,0), var(--pink)); }
-.one-stop { position: absolute; top: 2px; transform: translateX(-380px); }
-.one-stop i { position: absolute; left: 0; top: 0; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 0 6px rgba(246,58,144,.28); }
-.one-stop span { position: absolute; left: 0; top: 32px; transform: translateX(-50%); font: 500 28px/34px Outfit, sans-serif; color: rgba(255,255,255,.4); white-space: nowrap; }
-.one-stop.is-on span { color: #ff7ab8; font-weight: 600; }
+/* 8 Dec (May): only one story: the timeline itself (so it moves exactly the same), styled: the card is a framed print (a thin
+   cream border), the 3 months spread out, nothing on the empty months. */
+.row-timeline.is-one .tl-month { min-width: 380px; }
+.row-timeline.is-one .tl-gap .tl-dot { visibility: hidden; }
+.tlhome .row-timeline.look-playdepth.is-one .tl-story .tl-thumb { border: 6px solid #f4efe6; border-radius: 4px; box-shadow: 0 24px 50px rgba(0,0,0,.6); }
+.tlhome .row-timeline.look-playdepth.is-one .tl-thumb.is-focus { border: 6px solid #f4efe6; box-shadow: 0 30px 70px rgba(0,0,0,.7), var(--glow); }

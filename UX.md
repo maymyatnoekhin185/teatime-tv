@@ -50,10 +50,12 @@ The first upload covers the last 3 months, and the timeline has to work the same
 - **One card and one dot per story.** A story is everything taken on the same day (and place), so 30 photos from 3 days make 3 cards; 5 photos from one afternoon make 1 card. The greeting counts photos, not cards.
 - A marker for the year shows on the line only where the year changes; the pinned year names the start.
 
-**One story is its own state, not a timeline: the Frame** (8 Dec, May: "show only one story case in another unique UI"; Frame chosen). The rule for the engineers: **1 story → the Frame; 2 or more → the timeline.**
-- Where the timeline sits: one framed print of the story's cover, a thin cream border (6 px), slightly tilted like a photo on the mantel; it straightens and lifts with the glow when picked. OK plays the story. The words above and the photos behind are the story's, as on the timeline.
-- Under it, **the timeline's own line**, in exactly the same place as on the usual timeline: **one dot** (pink, the story's), the 3 months' names (Sep · **Oct** · Nov) with nothing on the empty ones, the line pink up to the dot, and the pinned year ("2026") at the left. (8 Dec: "October 2026" under the frame, and a line "Your first story. More arrive as your family shares.", came off: too close to the More below arrow.)
-- **Months · Years stay.** Either one shows the same single frame: Months with Sep · Oct · Nov, Years with one dot and "2026".
+**One story: the Frame, on the timeline itself** (8 Dec, May; Frame chosen over Calendar and Spotlight). The rule for the engineers: **the motion is the same whatever the family has** (lots of stories or one, Months or Years): the same cards, line, playhead, month name behind, pinned year, Depth lift and slide. Only the look changes with one story:
+- The story's card is a **framed print**: a thin cream border (6 px) instead of the usual light edge or pink ring.
+- **Months:** the 3 months spread across the line (Sep · **Oct** · Nov), one dot (the story's), nothing on the empty months; the pinned year at the left.
+- **Years:** the same card on its year ("2026"), one dot.
+- OK plays the story; the words above and the photos behind are the story's.
+- (Built first as its own row with its own focus animation: May, 8 Dec: "the card moving animation should be consistent… even if it's lots of stories or one story".)
 
 Tried and removed (8 Dec):
 - **Calendar** (the 3 months as small calendars, the story's day its photo) and **Spotlight** (no line, one panel with Play Story and a dot per photo): built to compare with the Frame; May chose the Frame.

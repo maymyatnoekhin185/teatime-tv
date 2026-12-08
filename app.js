@@ -304,9 +304,10 @@
   // it has worked yet: Stack (photos fanned out behind the card) looked like more stories you can't reach, Collage didn't
   // work, and its photos as the cards broke the rule (May, 8 Dec: lots of stories show one card
   // each, so one story must too); a Today card with a code at the end of the line wasn't liked either. So (May, 8 Dec): one
-  // story is its own state, not a timeline. The rule for the engineers: 1 story → this state; 2 or more → the timeline.
-  // May chose the Frame (8 Dec; Calendar and Spotlight were tried): one big framed print with the month and year under it.
-  // Months · Years stay: either way it's the one frame ("October 2026" or "2026"). OK plays the story.
+  // story looks like a framed print (May chose the Frame, 8 Dec; Calendar and Spotlight were tried). 8 Dec (May): the motion must
+  // be the same as with lots of stories, in Months and Years, so it IS the timeline (the same cards, line, playhead, month
+  // name behind, pinned year, Depth lift), only styled: the card a framed print, the 3 months spread out, nothing on the
+  // empty months. Years: the same card on its year. tlOne() marks the row "is-one".
   TLV.few = pick("few", "tlfew", "off", ["off", "one"]);
   const fewOn = () => TLV.few !== "off";
   const tlOne = () => tlAll().length === 1; // the whole timeline (not just what has arrived) is one story
@@ -1175,7 +1176,6 @@
   const tlRowOf = (scr) => (scr && scr.rows ? scr.rows.findIndex((r) => r.type === "timeline") : -1); // -1 on a top-button page without the timeline
   function tlRowHtml(r, ri) {
     const at = (it, c, cls, extra) => ' class="' + cls + '" data-f data-act="open" data-r="' + ri + '" data-c="' + c + '" data-key="' + it.key + '"' + (extra || "");
-    if (r.type === "timeline" && tlOne()) return oneRowHtml(r, ri, at);
     if (r.type === "tlbar") { // the one button in the hero, solid white: you always know what to press; Months · Years beside it, quiet
       const play = r.items[0], seg = r.items.slice(1);
       return '<section class="row row-tlbar" data-row="' + ri + '"><div class="tlbar"><div class="tlbar-btns"><span' + at(play, 0, "btn is-play") + ">" + playIc + play.label + "</span>" +
@@ -1188,7 +1188,7 @@
     }
     if (r.type !== "timeline") return null;
     let c = 0, html = "";
-    if (TLV.view === "years") {
+    if (TLV.view === "years" && !tlOne()) {
       html = r.items.map((it) => {
         const list = tlStories().filter((s) => s.m.startsWith(it.y)), cover = storyCover(list.slice().sort((a, b) => storyFrom(b).length - storyFrom(a).length)[0]);
         return '<div class="tl-month tl-yearcol" data-m="' + it.y + '"><div class="tl-stories"><div class="tl-story"><div' + at(it, c++, "tl-thumb tl-yearcard", ' style="background-image:url(' + cover + ')"') +
@@ -1196,7 +1196,8 @@
       }).join("");
     } else {
       const ss = tlStories(), months = tlMonths();
-      const groups = months.map((mo) => ({ m: mo, list: ss.filter((s) => s.m === mo), lbl: MONTHS[+mo.slice(5) - 1].slice(0, 3) }));
+      const groups = tlOne() && TLV.view === "years" ? [{ m: ss[0].m.slice(0, 4), list: ss, lbl: ss[0].m.slice(0, 4) }] // one story, Years: its card on the year
+        : months.map((mo) => ({ m: mo, list: ss.filter((s) => s.m === mo), lbl: MONTHS[+mo.slice(5) - 1].slice(0, 3) }));
       html = groups.map((g, gi) => {
         const mo = g.m, inMonth = g.list; // (30 Nov: the "Sarah and Ed joined" markers on the line were removed)
         const cards = inMonth.map((s) => {
@@ -1212,20 +1213,8 @@
     }
     const pin = TLV.view !== "years" ?'<div class="tl-pinyear" id="tlPinYear"></div>' : ""; // the year you're on, pinned at the far left
     // the month's name huge and faint behind; no playhead arrow (3 Dec, May: it pointed into the centre card; the big pink dot marks the place)
-    return '<section class="row row-timeline look-playdepth" data-row="' + ri + '"><div class="tl-ghost" id="tlGhost"></div>' +
+    return '<section class="row row-timeline look-playdepth' + (tlOne() ? " is-one" : "") + '" data-row="' + ri + '"><div class="tl-ghost" id="tlGhost"></div>' +
       '<div class="tl-tilt"><div class="tiles tl-tiles"><div class="tl-line"><i class="tl-fill" id="tlFill"></i></div>' + html + "</div></div>" + pin + "</section>";
-  }
-  // 8 Dec (May): only one story: its own state instead of the timeline, a framed print (see TLV.few). One focusable thing; OK
-  // plays the story. Under it the timeline's own line, in the same place: one dot (the story's), the 3 months' names with
-  // nothing on the empty ones, and the pinned year (Months); in Years, one dot and the year. The same one frame either way.
-  function oneRowHtml(r, ri, at) {
-    const it = r.items[0], s = TLmap[it.id], y = s.m.slice(0, 4), yrs = TLV.view === "years";
-    const stops = yrs ? [{ lbl: y, on: true }] : tlMonths().slice(-3).map((mo) => ({ lbl: MONTHS[+mo.slice(5) - 1].slice(0, 3), on: mo === s.m }));
-    const at0 = stops.findIndex((x) => x.on), x0 = 960 + (at0 - (stops.length - 1) / 2) * 380; // the story's stop sits under the frame, in the middle
-    const line = '<div class="one-line"><i class="one-fill" style="width:' + (x0 - 380) + 'px"></i>' +
-      stops.map((x, k) => '<div class="one-stop' + (x.on ? " is-on" : "") + '" style="left:' + (x0 + (k - at0) * 380) + 'px">' + (x.on ? "<i></i>" : "") + "<span>" + x.lbl + "</span></div>").join("") + "</div>";
-    return '<section class="row row-timeline is-one" data-row="' + ri + '"><div class="one-frame"><div' + at(it, 0, "frame-print") + '><div class="frame-photo" style="background-image:url(' + storyCover(s) + ')"></div></div></div>' +
-      line + (yrs ? "" : '<div class="tl-pinyear"><span>' + y + "</span></div>") + "</section>";
   }
   // The strip's real length (the last month's right edge; scrollWidth would include the line running off-screen)
   const tlWidth = (tiles) => { const last = tiles.lastElementChild; return last ? last.offsetLeft + last.offsetWidth : 0; };
