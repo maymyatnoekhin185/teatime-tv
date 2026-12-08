@@ -2344,7 +2344,7 @@
     wallMount() {
       const fresh = {}; Object.values(MOMENTS).forEach((m) => { if (m.isNew && !m.hidden && m.by && (m.fam !== "community" || isCare())) fresh[m.by] = (fresh[m.by] || 0) + 1; });
       const top = Object.entries(fresh).sort((x, y) => y[1] - x[1])[0];
-      this.newLine = top ? top[1] + " new from " + PEOPLE[top[0]].name : "All caught up";
+      this.newLine = top ? top[1] + " new from " + PEOPLE[top[0]].name : "All caught up. Pop the kettle on.";
       const s = this.src, n = this.wallPhotos().length; // a memory's or a big upload's wall names itself instead
       if (s && MEM[s]) this.newLine = MEM[s].title + DOT + n + " photos";
       else if (s && MOMENTS[s]) this.newLine = "From " + PEOPLE[MOMENTS[s].by].name + DOT + (n === 1 ? "1 photo" : n + " photos");
@@ -2371,11 +2371,11 @@
   applyViewer();
 
   // Who's watching? The person in front of the TV types their first name with big keys (or a keyboard). It names the TV
-  // everywhere ("Lisa’s TV": on the phones, in notifications, in the greeting). Later (was Skip, 8 Dec) → the name the family gave it on the phone.
+  // everywhere ("Lisa’s TV": on the phones, in notifications, in the greeting). Stay a Mystery (was Later, was Skip, 8 Dec) → the name the family gave it on the phone.
   // 1 Dec: the keyboard, after looking at how TVs do it. Netflix, YouTube, Roku and Samsung's "ABC" keyboard are alphabetical
   // grids (fewest presses with a remote; Samsung's own guidance: ABC for ordinary text, QWERTY for email and passwords);
   // Google TV's Gboard and Samsung's QWERTY put a number row on top like a phone. 2 Dec (May): QWERTY it is (A–Z removed),
-  // 10 columns × 5 rows: numbers, Q–P, A–L and a hyphen, Shift · Z–M · apostrophe · Delete, then Space, Done and Later (was Skip), so
+  // 10 columns × 5 rows: numbers, Q–P, A–L and a hyphen, Shift · Z–M · apostrophe · Delete, then Space, Done and Stay a Mystery (Done and it share the last 6 columns, 8 Dec: the copy rule's "a little fun"), so
   // everything shares one width. Shift works like a phone: a capital comes by itself at the start and after a space,
   // hyphen or apostrophe (Mary-Anne, D'Arcy); pressing Shift locks capitals on (all capitals) until pressed again. The
   // letters on the keys always show which you'll get. 2 Dec (May): no name suggestion above the keys ("Is this you?"): the
@@ -2392,7 +2392,7 @@
       : '<span class="kb-key" data-f data-act="k" data-k="' + k + '"' + (k === "Q" ? ' id="first"' : "") + ">" + k + "</span>";
     return '<div class="kb kb-qwerty">' + KB_ROWS.map((row) => [...row].map(key).join("")).join("") +
       '<span class="kb-key kb-icon kb-w4" data-f data-act="space" aria-label="Space" title="Space">' + KB_ICON.space + "</span>" +
-      '<span class="kb-key kb-done kb-w4" data-f data-act="done">Done</span><span class="kb-key kb-skip kb-w2" data-f data-act="skip">Later</span></div>';
+      '<span class="kb-key kb-done kb-w3" data-f data-act="done">Done</span><span class="kb-key kb-skip kb-w3" data-f data-act="skip">Stay a Mystery</span></div>';
   }
   // 2 Dec: the right side of Who's watching? is the phone of whoever connected the TV, showing where the name goes: their
   // notification ("Lisa’s TV is ready"), the TV chip on their TeaTime Home, and "Seen on Lisa’s TV" under a moment. Dark, like
@@ -2417,7 +2417,7 @@
         '<div class="fr-copy"><div class="fr-g"><p class="fr-eye">Connected to ' + famName((isCare() ? CARE_FAMILIES() : FAMILIES)[0]) + '</p><div class="t-hero">Who’s watching?</div>' +
         '<p class="fr-sub">Type your first name, so your family knows whose TV this is.</p></div>' +
         '<div class="fr-g"><div class="fr-field"><span id="frName"></span><i class="tw-caret"></i><span class="fr-suf" id="frSuf">’s TV</span><span class="fr-ph" id="frPh">Your first name</span></div></div>' +
-        '<div class="fr-g">' + kbHtml() + '<p class="fr-hint">Later lets your family name this TV from their phone.</p></div></div></div>';
+        '<div class="fr-g">' + kbHtml() + '<p class="fr-hint">Stay a mystery, and your family can name this TV from their phone.</p></div></div></div>';
     },
     mount() { this.v = ""; this.caps = false; this.paint(); },
     upper() { return this.caps || !this.v || /[ '-]$/.test(this.v); }, // Caps on, or the start of a name / word
