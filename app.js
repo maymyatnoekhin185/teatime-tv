@@ -286,10 +286,6 @@
   // 3 Dec (May): Prints is hidden for now: everything you choose to watch plays Into the collage. Its code stays; PRINTS_ON = true
   // brings back the choice (review panel → Story, ?play=prints).
   const PRINTS_ON = false;
-  // 8 Dec (Ed: tell the Places rail apart with the country's flag). "badge": a small flag and the country's name in a pill
-  // beside the card's tag, off the photo's subject (ours). "wash": the flag faint across the bottom of the card, behind the
-  // title, with the country's name under it (Ed's option A). Only in the Places rails (Show → Places, Memories → Places).
-  TLV.flag = pick("flag", "tlflag", "badge", ["badge", "wash"]);
   TLV.play = PRINTS_ON ? pick("play", "tlplay", "into", ["into", "prints"]) : "into";
   // 7 Dec (client: "confirm how long each photo stays on screen"; May chose after testing 6–12 s and 10–20 s): a story's or a
   // memory's photo 8 s, the finished collage 15 s. The switches to try others are gone.
@@ -612,12 +608,6 @@
   const lstate = (key) => (LSTATE[key] = LSTATE[key] || { row: 0, cols: {}, offs: {}, onChip: false, focusId: null });
 
   const kindChip = (m) => '<span class="kind kind-' + m.kind + '">' + m.label + "</span>";
-  // The country on a Places card: [badge in the tags, wash behind the title, name for the caption line]
-  const flagParts = (it, place) => {
-    const k = it.flag && countryOf(place); if (!k) return ["", "", ""];
-    const img = '<img class="flag" src="' + A(k.flag) + '" alt="">';
-    return TLV.flag === "wash" ? ["", '<div class="flag-wash" style="background-image:url(' + A(k.flag) + ')"></div>', k.name] : ['<span class="kind kind-country">' + img + k.name + "</span>", "", ""];
-  };
   function cardHtml(it, r, c) {
     const at = ' data-f data-act="open" data-r="' + r + '" data-c="' + c + '" data-key="' + it.key + '"';
     if (it.t === "moment") {
@@ -628,22 +618,22 @@
         '<div class="cap"><b>' + PEOPLE[m.by].name + "</b><span>" + (m.bulk ? m.range : m.date) + "</span></div></div>";
     }
     if (it.t === "memory") {
-      const m = MEM[it.id], [fb, fw, fn] = flagParts(it, m.place);
-      return '<div class="mcard"' + at + ' style="background-image:url(' + phSrc(m.photos[0]) + ')"><div class="scrim"></div>' + fw +
-        '<div class="mtags">' + kindChip(m) + fb + (m.isNew ? '<span class="pill-new static">New</span>' : "") + "</div>" +
+      const m = MEM[it.id];
+      return '<div class="mcard"' + at + ' style="background-image:url(' + phSrc(m.photos[0]) + ')"><div class="scrim"></div>' +
+        '<div class="mtags">' + kindChip(m) + (m.isNew ? '<span class="pill-new static">New</span>' : "") + "</div>" +
         '<div class="badge-video"><img src="' + A("icon-play.svg") + '" alt=""></div>' +
-        '<div class="cap"><b>' + m.title + "</b><span>" + [fn].concat(memSub(m)).filter(Boolean).slice(0, 2).join(" · ") + "</span></div></div>";
+        '<div class="cap"><b>' + m.title + "</b><span>" + memSub(m).slice(0, 2).join(" · ") + "</span></div></div>";
     }
     if (it.t === "person") {
       const m = MEM[it.id];
       return '<div class="pcard"' + at + '><div class="face" style="' + faceStyle(m.person) + '"></div><b>' + m.title + "</b><span>" + m.photos.length + " photos</span></div>";
     }
     if (it.t === "story") { // a timeline story in a rail (Show chips on the Timeline Home)
-      const s = TLmap[it.id], from = storyFrom(s), [fb, fw, fn] = flagParts(it, s.place);
-      return '<div class="mcard"' + at + ' style="background-image:url(' + storyCover(s) + ')"><div class="scrim"></div>' + fw +
-        '<div class="mtags">' + (from.length > 1 ? '<span class="kind tl-shared">Shared</span>' : '<span class="kind kind-door">Story</span>') + fb + (storyNewFrom(s) ? '<span class="pill-new static">New</span>' : "") + "</div>" +
+      const s = TLmap[it.id], from = storyFrom(s);
+      return '<div class="mcard"' + at + ' style="background-image:url(' + storyCover(s) + ')"><div class="scrim"></div>' +
+        '<div class="mtags">' + (from.length > 1 ? '<span class="kind tl-shared">Shared</span>' : '<span class="kind kind-door">Story</span>') + (storyNewFrom(s) ? '<span class="pill-new static">New</span>' : "") + "</div>" +
         '<div class="badge-video"><img src="' + A("icon-play.svg") + '" alt=""></div>' +
-        '<div class="cap"><b>' + storyTitle(s) + "</b><span>" + (fn ? fn + " · " : "") + (s.title ? storyDate(s, s.m < THIS_MONTH.slice(0, 4)) + " · " : "") + countLabel({ items: storyItems(s) }) + "</span></div></div>";
+        '<div class="cap"><b>' + storyTitle(s) + "</b><span>" + (s.title ? storyDate(s, s.m < THIS_MONTH.slice(0, 4)) + " · " : "") + countLabel({ items: storyItems(s) }) + "</span></div></div>";
     }
     if (it.t === "photo") {
       const ph = MOMENTS["m-bulk"].items[it.idx];
@@ -1007,7 +997,7 @@
       { title: "New memories", items: fresh.map(MC), hint: "made by TeaTime from the family’s photos" },
       { title: "People", items: memIds("person").map(MM) },
       { title: "Events", items: memIds("event").map(MM) },
-      { title: "Places", items: memIds("place").map((id) => Object.assign(MM(id), { flag: true })) },
+      { title: "Places", items: memIds("place").map(MM) },
       { title: "Looking back", items: memIds("timeline").map(MM) },
     ]; // 1 Dec: Memory channels removed (May chose Live instead: the family say hi while you watch)
   }
@@ -1135,9 +1125,9 @@
     // recent country first, its flag beside its name
     if (f === "places") {
       const placed = ss.filter((s) => countryOf(s.place)), lands = [...new Set(placed.map((s) => PLACE_IN[s.place]))];
-      return [R("Places", memIds("place").map((id) => Object.assign(MM(id), { flag: true })), "made by TeaTime")].concat(lands.map((k) => {
+      return [R("Places", memIds("place").map(MM), "made by TeaTime")].concat(lands.map((k) => {
         const list = placed.filter((s) => PLACE_IN[s.place] === k);
-        return R('<img class="flag" src="' + A(COUNTRY[k].flag) + '" alt="">' + COUNTRY[k].name, list.map((s) => Object.assign(ST(s.id), { flag: true })), list.length + (list.length === 1 ? " story" : " stories"));
+        return R('<img class="flag" src="' + A(COUNTRY[k].flag) + '" alt="">' + COUNTRY[k].name, list.map((s) => ST(s.id)), list.length + (list.length === 1 ? " story" : " stories"));
       }));
     }
     if (f === "lastyear") return [R("This time last year", ss.filter((s) => s.m === "2025-11" || s.m === "2025-12").map((s) => ST(s.id)), "November – December 2025"),
@@ -2830,7 +2820,7 @@
   setInterval(() => $$("[data-clock]", stage).forEach((el) => (el.textContent = timeLabel(new Date()) + DOT + TV.name)), 10000);
 
   /* ================= Review panel ================= */
-  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.play !== "into" ? "play=" + TLV.play : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : "", TLV.flag !== "badge" ? "flag=" + TLV.flag : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
+  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.play !== "into" ? "play=" + TLV.play : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
   // This TV: two side-by-side buttons, Home (Lisa's TV) and Care Home (Margaret's TV)
   const tvSeg = $("#tvkind");
   const showTv = () => $$("#tvkind [data-tv]").forEach((b) => { const on = b.dataset.tv === TV.kind; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); });
@@ -2852,11 +2842,7 @@
     { key: "play", store: "tlplay", title: "How a story plays", to: "story/tl-xmas", items: [
       ["into", "Zoom into the collage", "Stories, Play the timeline and memories (not a single moment): each photo comes in full screen (portraits two or three side by side), then zooms out into its place in a collage that fills the screen; the whole collage holds at the end. Ed and Peter, 3 Dec.", "Into the collage"],
       ["prints", "Prints", "Stories, Play the timeline and memories (not a single moment): the first photo comes in full screen, the second, third… land as prints over it; a collage at the end.", "Prints"]] },
-  ] : [], [
-    { key: "flag", store: "tlflag", title: "Places: the country (Ed, 8 Dec)", to: "home", filter: "places", items: [
-      ["badge", "Flag badge", "A small flag and the country's name in a pill beside the card's tag, so the photo stays clear (ours, Ed's option B).", "Badge"],
-      ["wash", "Flag in the background", "The flag faint across the bottom of the card, behind the title, with the country's name under it (Ed's option A).", "Background"]] },
-  ]); // 8 Dec (May): the year on the timeline chosen (Pinned left), its switch removed. 7 Dec (May): story timing chosen (8 s / 15 s), its switches removed. 3 Dec (May): the Timeline look option is gone (Playhead + Depth is the timeline), and Prints is hidden for now
+  ] : []); // 8 Dec (May): the Places flag badge and background removed (neither liked). 8 Dec (May): the year on the timeline chosen (Pinned left), its switch removed. 7 Dec (May): story timing chosen (8 s / 15 s), its switches removed. 3 Dec (May): the Timeline look option is gone (Playhead + Depth is the timeline), and Prints is hidden for now
   const optsEl = $("#opts"), optsPanel = $("#optsPanel");
   // 30 Nov: the pill shows one small button per group (what's picked now). A button opens just that group above it;
   // Pressing the same one again closes it (the "Design options" button that opened every group was removed 30 Nov).
@@ -2869,7 +2855,7 @@
         g.items.map(([v, name, sub, short]) => '<button type="button" class="opts-chip" role="radio" title="' + esc(name + ": " + sub) + '" aria-checked="' + (TLV[g.key] === v) + '" data-opt="' + g.key + '" data-v="' + v + '">' + (short || name) + "</button>").join("") +
         '</div><p class="opts-desc">' + on[2] + "</p>"; }).join("");
     $("#optsNow").innerHTML = OPTS.map((g) => { const on = g.items.find(([v]) => v === TLV[g.key]) || g.items[0];
-      const label = g.key === "photo" ? "Photo: " + on[3] : g.key === "collage" ? "Collage: " + on[3] : g.key === "look" ? "Timeline look" : g.key === "play" ? "Story: " + on[3] : g.key === "flag" ? "Places: " + on[3] : on[3] || on[1]; // the first button names its group (the looks are less obvious than the rest)
+      const label = g.key === "photo" ? "Photo: " + on[3] : g.key === "collage" ? "Collage: " + on[3] : g.key === "look" ? "Timeline look" : g.key === "play" ? "Story: " + on[3] : on[3] || on[1]; // the first button names its group (the looks are less obvious than the rest)
       return '<button type="button" class="opts-pick" data-group="' + g.key + '" aria-pressed="' + (!optsPanel.hidden && optsOnly === g.key) + '" title="' + esc(g.title + ": " + on[1]) + '">' + label + "</button>"; }).join("");
   }
   const showOpts = (on, only = null) => { if (!optsEl) return; optsOnly = on ? only : null; optsPanel.hidden = !on; optsEl.classList.toggle("is-open", on); drawOpts(); };

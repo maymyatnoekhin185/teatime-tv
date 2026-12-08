@@ -352,11 +352,8 @@ body.panel-hidden .viewport { left: 0; }
 .kind { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 999px; font: 500 22px/25px Rubik, sans-serif; color: #fff; background: linear-gradient(90deg, var(--pink-deep), var(--pink)); white-space: nowrap; }
 .kind.big { font-size: 24px; line-height: 28px; padding: 6px 18px; }
 .kind-door { background: var(--dark-glass); border: 2px solid rgba(255,255,255,.3); backdrop-filter: blur(20px); }
-/* 8 Dec (Ed): the country on a Places card. Badge: a small flag and the name in a dark glass pill beside the tag. Background:
-   the flag faint across the bottom of the card, behind the title. The rail title of a country carries its flag too. */
+/* 8 Dec (Ed): Show → Places has a rail for each country, its flag beside its name (the flag on the cards was removed, May) */
 .flag { flex: none; width: 36px; height: 18px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(255,255,255,.35); object-fit: cover; }
-.kind-country { gap: 10px; padding-left: 10px; background: var(--dark-glass); border: 2px solid rgba(255,255,255,.3); backdrop-filter: blur(20px); }
-.flag-wash { position: absolute; inset: 0; background: center bottom/100% auto no-repeat; opacity: .5; -webkit-mask-image: linear-gradient(to top, #000, rgba(0,0,0,.55) 55%, transparent 95%); mask-image: linear-gradient(to top, #000, rgba(0,0,0,.55) 55%, transparent 95%); }
 .row h2 .flag { width: 54px; height: 27px; margin-right: 14px; vertical-align: -2px; border-radius: 4px; }
 .pill-new.static { position: static; }
 .pill-count { position: absolute; right: 15px; top: 15px; padding: 6px 16px; border-radius: 999px; background: var(--dark-glass); border: 2px solid rgba(255,255,255,.3); backdrop-filter: blur(20px); font: 500 22px/25px Rubik, sans-serif; }
