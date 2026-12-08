@@ -1194,9 +1194,3 @@ body.bare .viewport { left: 0 !important; }
 
 /* ---------- 7 Dec (client): from the title card to the first photo, a soft crossfade with a slight zoom (stories, memories, moments) ---------- */
 .pl-handoff { position: absolute; inset: 0; z-index: 40; pointer-events: none; transform-origin: 50% 50%; } /* the fades are script animations (handoff in app.js) */
-/* 8 Dec (May): when the whole timeline is one story, its photos are the cards (each selectable), all under the one dot; the
-   3 months spread across the line. The cards sit on top of each other in the story's slot and the corridor spreads them out. */
-.row-timeline.is-one .tl-month { min-width: 380px; }
-.row-timeline.is-one .tl-story { position: relative; padding-top: 176px; }
-.row-timeline.is-one .tl-story > .tl-thumb { position: absolute; left: 50%; top: 0; margin-left: -132px; }
-.row-timeline.is-one .tl-story:has(> .tl-thumb.is-focus) .tl-dot { width: 24px; height: 24px; margin: 32px 0 8px; background: var(--pink); box-shadow: 0 0 0 6px rgba(246,58,144,.28); }

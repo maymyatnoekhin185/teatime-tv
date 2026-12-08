@@ -300,13 +300,12 @@
   // 8 Dec (May): the first upload covers the last 3 months, and it must work the same however much the family has, so the
   // engineers have one rule. Two cases to compare (Design options → Stories): "off", lots of stories (the usual 100 photos);
   // "one", a single story in the 3 months (5 photos, Lily's 6th birthday, 25 Oct). Either way the line shows the 3 months
-  // (September, October, November), the empty ones dim. May, 8 Dec: one card on its own isn't good; photos fanned out behind
-  // it (Stack) looked like more stories you can't reach, and one card with all the photos in it (Collage) didn't work either.
-  // So the rule: when the whole timeline has only one story, its photos are the cards (tlOne), each one selectable, all
-  // under the one dot. Left / Right go photo by photo; OK plays the story.
+  // (September, October, November), the empty ones dim. May, 8 Dec: one card on its own isn't good, but nothing tried for
+  // it has worked yet: Stack (photos fanned out behind the card) looked like more stories you can't reach, Collage didn't
+  // work, and its photos as the cards broke the rule (May, 8 Dec: lots of stories show one card
+  // each, so one story must too). The timeline stays one card per story in both cases until a way that works for both is chosen.
   TLV.few = pick("few", "tlfew", "off", ["off", "one"]);
   const fewOn = () => TLV.few !== "off";
-  const tlOne = () => TLV.view !== "years" && tlAll().length === 1; // the whole timeline (not just what has arrived) is one story
   Object.defineProperty(FIRST, "total", { get: () => (fewOn() ? 5 : 100) });
   TLV.play = PRINTS_ON ? pick("play", "tlplay", "into", ["into", "prints"]) : "into";
   // 7 Dec (client: "confirm how long each photo stays on screen"; May chose after testing 6–12 s and 10–20 s): a story's or a
@@ -819,7 +818,7 @@
           if (this.lastHero || !cfg.idleHero) return;
           it = cfg.idleHero(this); if (!it) return;
         }
-        const k = it.t + ":" + (it.id || it.idx || it.key) + (it.pi != null ? ":" + it.pi : "");
+        const k = it.t + ":" + (it.id || it.idx || it.key);
         if (k === this.lastHero) return;
         this.lastHero = k;
         clearInterval(this.pv); clearTimeout(this.pvT); this.stopStoryHero();
@@ -889,7 +888,6 @@
         let i = 0, prevPg = null;
         const show = (first) => {
           if (!yr) { pages = pagesOf(storyItems(s)); i = i % pages.length; }
-          if (first && !yr && it.pi != null) { const x = storyItems(s)[it.pi]; i = Math.max(0, pages.findIndex((pg) => pg.items.some((y) => y.src === x.src))); } // one story's photo card: start on that photo
           const pg = pages[i]; if (!pg) return;
           const name = first ? txForStory() : txForPage(prevPg, pg);
           prevPg = pg;
@@ -1156,7 +1154,6 @@
   function tlHomeRows() {
     const ss = tlStories();
     const timeline = TLV.view === "years" ? tlYears().map((y) => ({ t: "year", y, key: "yr:" + y }))
-      : tlOne() ? storyItems(ss[0]).map((x, i) => ({ t: "story", id: ss[0].id, pi: i, key: "st:" + ss[0].id + (i ? ":" + i : "") })) // one story: a card for each photo (the first keeps the story's key, so Back lands on it)
       : ss.map((s) => ST(s.id));
     const n = ss.length, people = [...new Set(ss.flatMap(storyFrom))].filter((p) => !["activities", "priya"].includes(p)).length;
     const ok = (r) => r && r.items && r.items.length;
@@ -1193,14 +1190,12 @@
           '><div class="scrim"></div><b>' + it.y + "</b><span>" + list.length + (list.length === 1 ? " story" : " stories") + '</span></div><i class="tl-dot"></i></div></div><div class="tl-mlabel">' + it.y + "</div></div>";
       }).join("");
     } else {
-      const ss = tlStories(), months = tlMonths(), one = tlOne();
+      const ss = tlStories(), months = tlMonths();
       const groups = months.map((mo) => ({ m: mo, list: ss.filter((s) => s.m === mo), lbl: MONTHS[+mo.slice(5) - 1].slice(0, 3) }));
       html = groups.map((g, gi) => {
         const mo = g.m, inMonth = g.list; // (30 Nov: the "Sarah and Ed joined" markers on the line were removed)
         const cards = inMonth.map((s) => {
           const shared = storyFrom(s).length > 1, nf = storyNewFrom(s), vid = storyItems(s).some((x) => x.type === "video");
-          if (one) return '<div class="tl-story' + (shared ? " is-shared" : "") + '">' + r.items.map((it) => { const x = storyItems(s)[it.pi]; // one story: its photos are the cards, one dot under them all
-            return "<div" + at(it, c++, "tl-thumb", ' style="background-image:url(' + (x.poster || x.src) + ')"') + ">" + (x.type === "video" ? '<span class="tl-vid"><img src="' + A("icon-play.svg") + '" alt=""></span>' : "") + "</div>"; }).join("") + '<i class="tl-dot"></i></div>';
           return '<div class="tl-story' + (shared ? " is-shared" : "") + '"><div' + at(ST(s.id), c++, "tl-thumb", ' style="background-image:url(' + storyCover(s) + ')"') + ">" +
             (nf ? '<span class="pill-new">New</span>' : "") + (vid ? '<span class="tl-vid"><img src="' + A("icon-play.svg") + '" alt=""></span>' : "") + '</div><i class="tl-dot"></i></div>';
         }).join("");
@@ -1212,7 +1207,7 @@
     }
     const pin = TLV.view !== "years" ?'<div class="tl-pinyear" id="tlPinYear"></div>' : ""; // the year you're on, pinned at the far left
     // the month's name huge and faint behind; no playhead arrow (3 Dec, May: it pointed into the centre card; the big pink dot marks the place)
-    return '<section class="row row-timeline look-playdepth' + (tlOne() ? " is-one" : "") + '" data-row="' + ri + '"><div class="tl-ghost" id="tlGhost"></div>' +
+    return '<section class="row row-timeline look-playdepth" data-row="' + ri + '"><div class="tl-ghost" id="tlGhost"></div>' +
       '<div class="tl-tilt"><div class="tiles tl-tiles"><div class="tl-line"><i class="tl-fill" id="tlFill"></i></div>' + html + "</div></div>" + pin + "</section>";
   }
   // The strip's real length (the last month's right edge; scrollWidth would include the line running off-screen)
@@ -1325,7 +1320,7 @@
     if (next) { AUTO.moving = true; setFocus(next); AUTO.moving = false; }
   }
   const TL_HOME = railScreen("home", { chip: true, home: true, tl: true, pin: (scr) => tlRowOf(scr), base: 554, rows: tlHomeRows, rowHtml: tlRowHtml, afterLayout: tlAfterLayout,
-    land(scr, st) { const tr = tlRowOf(scr); if (tr < 0) return; st.row = tr; st.cols[tr] = tlOne() ? 0 : scr.rows[tr].items.length - 1; // land on the newest story, at the right end of the line (one story: on its first photo)
+    land(scr, st) { const tr = tlRowOf(scr); if (tr < 0) return; st.row = tr; st.cols[tr] = scr.rows[tr].items.length - 1; // land on the newest story, at the right end of the line
       if (FIRST.greet) { st.row = 0; st.cols[0] = 0; } }, // first use: on the one button ("Watch while you wait"), so OK plays straight away
     copyTop: () => (FIRST.t0 && TLV.arrpos === "title" && arrHtml() ? arrBox() : ""), // option: the arriving status above the title
     // First use: the newest story plays behind "Welcome, Lisa." until you move to another story (or leave Home)
@@ -2866,7 +2861,7 @@
   ] : [], [
     { key: "few", store: "tlfew", title: "Stories in the last 3 months (May, 8 Dec)", to: "arriving", items: [
       ["off", "Lots of stories", "The usual first use: 100 photos, many stories over the 3 months.", "Lots"],
-      ["one", "Only one story", "5 photos from one afternoon (Lily’s 6th birthday, 25 Oct), nothing else in the 3 months. The line still shows September, October and November; the story’s 5 photos are the cards, each one selectable, under October’s one dot.", "One"]] },
+      ["one", "Only one story", "5 photos from one afternoon (Lily’s 6th birthday, 25 Oct), nothing else in the 3 months. The line still shows September, October and November; one card, as for any story.", "One"]] },
   ]); // 8 Dec (May): the Places flag badge and background removed (neither liked). 8 Dec (May): the year on the timeline chosen (Pinned left), its switch removed. 7 Dec (May): story timing chosen (8 s / 15 s), its switches removed. 3 Dec (May): the Timeline look option is gone (Playhead + Depth is the timeline), and Prints is hidden for now
   const optsEl = $("#opts"), optsPanel = $("#optsPanel");
   // 30 Nov: the pill shows one small button per group (what's picked now). A button opens just that group above it;

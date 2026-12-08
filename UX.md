@@ -50,12 +50,11 @@ The first upload covers the last 3 months, and the timeline has to work the same
 - **One card and one dot per story.** A story is everything taken on the same day (and place), so 30 photos from 3 days make 3 cards; 5 photos from one afternoon make 1 card. The greeting counts photos, not cards.
 - A marker for the year shows on the line only where the year changes; the pinned year names the start.
 
-**When the whole timeline is one story, its photos are the cards** (8 Dec, May). A single card on its own looked lost, so:
-- The 3 months spread across the width of the line.
-- Each of the story's photos is its own card in the corridor, **every one selectable** (the same cards, turn and fade as the usual timeline), all under October's **one dot** (it's still one story). The timeline lands on the first photo; **Left / Right** go photo by photo and the background shows the photo you're on; **OK** plays the story; Back lands on its first photo. Play the Timeline moves through the photos the same way it moves through stories.
-- Years view is unchanged: one year card, "1 story".
-- **When it applies:** only when the whole timeline (not just what has arrived so far) has one story. From two stories it's the usual one card per story.
-- **Tried and removed** (May, 8 Dec): the plain card ("showing one card is not good"); **Stack**, the other photos fanned out behind the card ("feels like they have a lot of stories but the user cannot hover the other cards"); **Collage**, one wider card with all the photos in it.
+**One story on its own: still open** (8 Dec, May). The timeline must look the same in both cases (one card per story), so whatever makes one story look less lost has to be a rule that also holds when there are lots. For now the one-story case is the usual timeline with one card. Tried and removed:
+- **The plain card on a short line** ("showing one card is not good").
+- **Stack**: the story's other photos fanned out behind its card ("feels like they have a lot of stories but the user cannot hover the other cards").
+- **Collage**: one wider card with all the photos in it.
+- **Its photos as the cards**, each selectable, under one dot: not consistent ("lots: we are not showing each photo from each story; one: we are showing each photo").
 
 In the demo the rails under the timeline don't follow the case.
 
