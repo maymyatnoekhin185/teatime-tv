@@ -119,8 +119,8 @@
   const CLIP_SECS = { "clip-lunch-l.mp4": 13, "clip-presents-l.mp4": 14, "clip-drawing-p.mp4": 7, "clip-tom-p.mp4": 19, "clip-dog-l.mp4": 18 };
   const VID = (clip, poster, o) => ({ type: "video", src: A(clip), poster: A(poster), o: o || "l", dur: CLIP_SECS[clip] || 10 });
   const MOMENTS = {
-    "m-bulk": { by: "sarah", date: "Yesterday", caption: "Six months of us, in one go.", isNew: true, bulk: true, range: "May – Oct 2026",
-      memories: ["tl-six", "pl-daylesford", "ev-lily", "ev-out"], items: [] },
+    "m-bulk": { by: "sarah", date: "Yesterday", caption: "Three months of us, in one go.", isNew: true, bulk: true, range: "Aug – Oct 2026",
+      memories: ["tl-six", "ev-lily"], items: [] }, // 8 Dec: only memories with photos from Aug – Oct (the upload is the last 3 months)
     "m-may": { by: "may", date: "12 Oct 2026", caption: "We always enjoy regular visits from Leckie — the kids love the lake!",
       items: [P("photo-kids-path.jpg"), P("photo-autumn-dog.jpg"), P("photo-sarah-3.jpg", "p"), P("photo-beach.jpg"), P("photo-ed-1.jpg")] },
     "m-ed-video": { by: "ed", date: "11 Oct 2026", caption: "Sunday lunch at ours — Lisa, you were missed! Here’s the toast.",
@@ -161,8 +161,8 @@
     "m-grace-1": { fam: "wilsons", by: "grace", date: "3 Nov 2026", caption: "The garden is finally blooming.", items: [P("photo-autumn-dog.jpg")] },
     "m-henry-video": { fam: "wilsons", by: "henry", date: "24 Oct 2026", caption: "Grandpa’s famous card trick, filmed at last.", items: [VID("clip-lunch-l.mp4", "poster-lunch.jpg")] },
   };
-  // Sarah's 100 photos, May – Oct 2026 (placeholder photos repeat). Grouped by month for the opened view.
-  const BULK_MONTHS = [["2026-10", 18], ["2026-09", 21], ["2026-08", 17], ["2026-07", 16], ["2026-06", 14], ["2026-05", 14]];
+  // Sarah's 100 photos, Aug – Oct 2026 (8 Dec: the first upload is the best 100 from the last 3 months; placeholder photos repeat). Grouped by month for the opened view.
+  const BULK_MONTHS = [["2026-10", 36], ["2026-09", 34], ["2026-08", 30]];
   (function () {
     const pool = ["beach", "autumn-dog", "dinner", "sofa-dog", "birthday", "kids-path", "drawing", "newborn"];
     let k = 0;
@@ -230,7 +230,7 @@
   // there straight away and older ones fill in to the left of the timeline (the story you're on never moves). Until they're all
   // here, the timeline, and everything built from it, shows only what has arrived.
   const FIRST = { by: "may", total: 100, t0: 0, greet: false, greetId: null, doneAt: 0 }; // who connected the TV, how many moments are coming
-  // about 40 s for 100 in the prototype (8 Dec: the first upload is the best 100 photos from the last 6 months, was 128 from 12), fast at first
+  // about 40 s for 100 in the prototype (8 Dec: the first upload is the best 100 photos from the last 3 months; it was 128 from 12, then 100 from 6), fast at first
   const q = new URLSearchParams(location.search);
   // ?arrive=0.4 holds the arrival at 40% (the review page shows the loading state this way)
   const ARRIVE_AT = q.has("arrive") ? Math.min(1, Math.max(0, parseFloat(q.get("arrive")) || 0)) : null;
@@ -280,7 +280,7 @@
   // First use, the words (3 Dec, May chose A, Ed's line; B "on their way" and C "big screen" were the other options). Home
   // greets the person by name; a neutral line, never "Sarah sent Ed…" (whoever uploads may be the one watching, testing their
   // own TV first). The button plays what has arrived.
-  const FIRST_WORDS = { cta: "Watch while you wait", quote: (n) => "You’ve got " + n + " family moments from the last 6 months." };
+  const FIRST_WORDS = { cta: "Watch while you wait", quote: (n) => "You’ve got " + n + " family moments from the last 3 months." };
   // 3 Dec (May): the arriving status sits above the title (chosen over the top-bar pill; ?arr=top still shows the pill)
   TLV.arrpos = q.get("arr") === "top" ? "top" : "title";
   // 8 Dec (client: in Months, you should always know which year you're in; May chose "Pinned left"): a year marker sits on
