@@ -83,7 +83,6 @@ button { font: inherit; color: inherit; }
 .flow-sec > a, .flow-sec > button { padding-left: 38px; }
 .flow-sec > a[hidden], .flow-sec > button[hidden] { display: none; }
 .flow-sec .review-keys, .flow-sec .review-note { margin-left: 38px; }
-.review a.review-ext { margin-top: 12px; color: #9b8fab; }
 body.panel-hidden .review { transform: translateX(-100%); }
 body.panel-hidden .review-show { display: block; }
 @media (max-width: 1100px) {
