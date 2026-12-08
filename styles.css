@@ -579,13 +579,11 @@ body.panel-hidden .viewport { left: 0; }
 .tl-mlabel { margin-top: 12px; font: 500 28px/34px Outfit, sans-serif; color: rgba(255,255,255,.82); white-space: nowrap; transition: color .2s; }
 .tl-month.is-empty .tl-mlabel { color: rgba(255,255,255,.4); }
 .tl-month.is-cur .tl-mlabel { color: #ff7ab8; font-weight: 600; }
-/* 8 Dec (client: which year am I in?): a year marker on the line where each year starts; the month you're on shows its
-   year under its name ("Under the month"), or the year is pinned at the far left ("Pinned left") */
+/* 8 Dec (client: which year am I in?; May chose Pinned left): a year marker on the line where each year starts, and the
+   year you're on pinned at the far left of the line */
 .tl-ymark { flex: none; position: relative; width: 132px; height: 240px; }
 .tl-ymark span { position: absolute; left: 50%; top: 220px; transform: translate(-50%, -50%); z-index: 2; padding: 6px 18px; border-radius: 999px;
   font: 600 26px/30px Outfit, sans-serif; color: #fff; background: #1d1428; border: 2px solid rgba(255,255,255,.4); white-space: nowrap; }
-.tl-myear { display: none; margin-left: .3em; } /* the month you're on reads "Jun 2026" (its column is a story wide, so the year never reaches the next month) */
-.tl-month.is-cur .tl-myear { display: inline; }
 .tl-pinyear { position: absolute; left: 56px; top: 314px; z-index: 3; height: 52px; min-width: 120px; overflow: hidden; pointer-events: none; border-radius: 999px;
   background: #1d1428; border: 2px solid var(--pink); box-shadow: 0 0 0 6px rgba(246,58,144,.16); }
 .tl-pinyear span { position: absolute; inset: 0; display: grid; place-items: center; font: 700 32px/1 Outfit, sans-serif; color: #fff; }
