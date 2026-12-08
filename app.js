@@ -212,8 +212,8 @@
   // First use (2 Dec, Ed): right after connecting, the moments arrive from the phone. They come newest first, so the latest are
   // there straight away and older ones fill in to the left of the timeline (the story you're on never moves). Until they're all
   // here, the timeline, and everything built from it, shows only what has arrived.
-  const FIRST = { by: "may", total: 128, t0: 0, greet: false, greetId: null, doneAt: 0 }; // who connected the TV, how many moments are coming
-  // about 40 s for 128 in the prototype, fast at first
+  const FIRST = { by: "may", total: 100, t0: 0, greet: false, greetId: null, doneAt: 0 }; // who connected the TV, how many moments are coming
+  // about 40 s for 100 in the prototype (8 Dec: the first upload is the best 100 photos from the last 6 months, was 128 from 12), fast at first
   const q = new URLSearchParams(location.search);
   // ?arrive=0.4 holds the arrival at 40% (the review page shows the loading state this way)
   const ARRIVE_AT = q.has("arrive") ? Math.min(1, Math.max(0, parseFloat(q.get("arrive")) || 0)) : null;
@@ -263,7 +263,7 @@
   // First use, the words (3 Dec, May chose A, Ed's line; B "on their way" and C "big screen" were the other options). Home
   // greets the person by name; a neutral line, never "Sarah sent Ed…" (whoever uploads may be the one watching, testing their
   // own TV first). The button plays what has arrived.
-  const FIRST_WORDS = { cta: "Watch while you wait", quote: (n) => "You’ve got " + n + " family moments from the last 12 months." };
+  const FIRST_WORDS = { cta: "Watch while you wait", quote: (n) => "You’ve got " + n + " family moments from the last 6 months." };
   // 3 Dec (May): the arriving status sits above the title (chosen over the top-bar pill; ?arr=top still shows the pill)
   TLV.arrpos = q.get("arr") === "top" ? "top" : "title";
   // 8 Dec (client: in Months, you should always know which year you're in; May chose "Pinned left"): a year marker sits on
@@ -2404,8 +2404,8 @@
   // The arriving status (2 Dec, May: not beside Months · Years; it goes away when done, so it belongs with the TV's own status).
   // Default: a small pill in the top bar, beside "Lisa's TV", where a TV shows what the device itself is doing. It stays put on
   // every story, never covers the photos, and is gone when everything is here. Option to compare: above the title, where the
-  // eye starts (review panel → Arriving). The pill: a ring filling up · "Still arriving" · "54 of 128"; then a tick and
-  // "All 128 moments are here" for 5 s, then it fades away. No toast: the progress lasts minutes, a toast would cover the photos.
+  // eye starts (review panel → Arriving). The pill: a ring filling up · "Still arriving" · "54 of 100"; then a tick and
+  // "All 100 moments are here" for 5 s, then it fades away. No toast: the progress lasts minutes, a toast would cover the photos.
   const arrBox = () => '<div class="arr-st arr-' + TLV.arrpos + (arrHtml() ? "" : " is-empty") + '" id="tlArr">' + arrHtml() + "</div>";
   function arrHtml() {
     if (!FIRST.t0) return "";

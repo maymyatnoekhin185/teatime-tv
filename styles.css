@@ -815,7 +815,7 @@ body.bare .viewport { left: 0 !important; }
 .fr-hint { margin: 22px 0 0; font: 400 26px/32px Rubik, sans-serif; color: rgba(255,255,255,.6); }
 
 /* First use on Home (2 Dec): the arriving bar beside Months · Years, and stories joining the line as they arrive */
-/* the arriving status: a ring that fills · "Still arriving" · "54 of 128"; done: a tick, then it fades away */
+/* the arriving status: a ring that fills · "Still arriving" · "54 of 100"; done: a tick, then it fades away */
 .arr-st { display: flex; align-items: center; gap: 12px; white-space: nowrap; font: 500 26px/32px Outfit, sans-serif; color: rgba(255,255,255,.8); transition: opacity .6s ease; }
 .arr-st b { font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
 .arr-st.is-empty { opacity: 0; }
