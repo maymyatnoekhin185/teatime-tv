@@ -66,6 +66,9 @@
   const COUNTRY = { au: { name: "Australia", flag: "flag-au.svg" }, nz: { name: "New Zealand", flag: "flag-nz.svg" } };
   const PLACE_IN = { Daylesford: "au", Torquay: "au", Anglesea: "au", "Box Hill": "au", "Lake Wendouree": "au", Queenstown: "nz" };
   const countryOf = (place) => COUNTRY[PLACE_IN[place]] || null;
+  // 8 Dec (May): the country flags are hidden for now. FLAGS_ON = true brings back the flag on the Places cards and the
+  // Queenstown trip added to show a second country (its photos, story and Places memory).
+  const FLAGS_ON = false;
   // 8 Dec (May, after trying flags in many places): the country's flag only on the Places cards, small, before the place
   // and its country in the line under the card's title ("[flag] Queenstown, New Zealand · April 2026"). Nothing over the photo.
   const placeHtml = (place) => { const k = countryOf(place); return k ? '<span class="in-land"><img class="flag" src="' + A(k.flag) + '" alt="">' + place + ", " + k.name + "</span>" : place || ""; };
@@ -88,6 +91,7 @@
     "tl-xmas": { kind: "timeline", label: "This time last year", title: "This time last year", when: "December 2025", photos: ["xmas-tree", "xmas-baking", "xmas-presents", "xmas-beach"], from: ["sarah", "ed"] },
     "tl-six": { kind: "timeline", label: "Story", title: "Six months with the Johnsons", when: "May – Oct 2026", photos: ["autumn-dog", "kids-path", "newborn", "sofa-dog", "beach", "drawing", "dinner", "birthday"], from: ["sarah"], isNew: true, chapters: true },
   };
+  if (!FLAGS_ON) { delete PH["nz-lake"]; delete PH["nz-path"]; delete MEM["pl-queenstown"]; } // hidden with the flags (above)
   // A Month memory for every finished month with 2+ photos, newest first. The current month (November 2026) gets one once it ends; quiet months are skipped.
   const THIS_MONTH = "2026-11", MONTH_FROM = { "2026-10": ["ed", "sarah"], "2025-12": ["sarah", "ed"] };
   [...new Set(Object.values(PH).map((p) => p.m))].filter((m) => m < THIS_MONTH).sort().reverse().forEach((m) => {
@@ -181,7 +185,7 @@
       { by: "kate", later: true, cap: "Thanks for having us, Mum! The kids haven’t stopped talking about it.", items: [P("xmas-presents.jpg"), P("photo-drawing.jpg", "p"), P("photo-sarah-3.jpg", "p")] }] },
     { id: "tl-boxing", tod: "Morning", m: "2025-12", d: 26, title: "Boxing Day swim", place: "Torquay", c: [
       { by: "tom", cap: "Boxing Day swim at Torquay — freezing!", items: [P("xmas-beach.jpg")] }] },
-    { id: "tl-queenstown", tod: "Morning", m: "2026-04", d: 18, title: "Queenstown in autumn", place: "Queenstown", c: [
+    { id: "tl-queenstown", flagsDemo: true, tod: "Morning", m: "2026-04", d: 18, title: "Queenstown in autumn", place: "Queenstown", c: [
       { by: "ed", cap: "Our first family trip overseas! The lake was freezing, but Leo and Mia walked all the way round it.", items: [P("shape-43.jpg"), P("photo-kids-path.jpg")] }] },
     { id: "tl-daylesford", tod: "Afternoon", m: "2026-05", d: 10, title: "A weekend in Daylesford", place: "Daylesford", c: [
       { by: "sarah", cap: "Leaves everywhere and two very happy kids.", items: [P("photo-autumn-dog.jpg"), P("photo-kids-path.jpg")] },
@@ -221,7 +225,7 @@
   // Every photo/video in a story, in order, each knowing who sent it and which part (caption) it belongs to.
   const storyItems = (s) => tlParts(s).flatMap((p, ci) => p.items.map((it) => Object.assign({}, it, { by: p.by, ci })));
   const storyFrom = (s) => [...new Set(tlParts(s).map((p) => p.by))];
-  const tlAll = () => TL_RAW.filter((s) => tlParts(s).length && (s.fam !== "community" || isCare())).sort((a, b) => (a.m + pad2(a.d)).localeCompare(b.m + pad2(b.d)));
+  const tlAll = () => TL_RAW.filter((s) => tlParts(s).length && (FLAGS_ON || !s.flagsDemo) && (s.fam !== "community" || isCare())).sort((a, b) => (a.m + pad2(a.d)).localeCompare(b.m + pad2(b.d)));
   // First use (2 Dec, Ed): right after connecting, the moments arrive from the phone. They come newest first, so the latest are
   // there straight away and older ones fill in to the left of the timeline (the story you're on never moves). Until they're all
   // here, the timeline, and everything built from it, shows only what has arrived.
@@ -621,7 +625,7 @@
         '<div class="cap"><b>' + PEOPLE[m.by].name + "</b><span>" + (m.bulk ? m.range : m.date) + "</span></div></div>";
     }
     if (it.t === "memory") {
-      const m = MEM[it.id], land = it.land && countryOf(m.place) ? placeHtml(m.place) : "";
+      const m = MEM[it.id], land = FLAGS_ON && it.land && countryOf(m.place) ? placeHtml(m.place) : "";
       return '<div class="mcard"' + at + ' style="background-image:url(' + phSrc(m.photos[0]) + ')"><div class="scrim"></div>' +
         '<div class="mtags">' + kindChip(m) + (m.isNew ? '<span class="pill-new static">New</span>' : "") + "</div>" +
         '<div class="badge-video"><img src="' + A("icon-play.svg") + '" alt=""></div>' +
@@ -632,7 +636,7 @@
       return '<div class="pcard"' + at + '><div class="face" style="' + faceStyle(m.person) + '"></div><b>' + m.title + "</b><span>" + m.photos.length + " photos</span></div>";
     }
     if (it.t === "story") { // a timeline story in a rail (Show chips on the Timeline Home)
-      const s = TLmap[it.id], from = storyFrom(s), land = it.land && countryOf(s.place) ? placeHtml(s.place) : "";
+      const s = TLmap[it.id], from = storyFrom(s), land = FLAGS_ON && it.land && countryOf(s.place) ? placeHtml(s.place) : "";
       return '<div class="mcard"' + at + ' style="background-image:url(' + storyCover(s) + ')"><div class="scrim"></div>' +
         '<div class="mtags">' + (from.length > 1 ? '<span class="kind tl-shared">Shared</span>' : '<span class="kind kind-door">Story</span>') + (storyNewFrom(s) ? '<span class="pill-new static">New</span>' : "") + "</div>" +
         '<div class="badge-video"><img src="' + A("icon-play.svg") + '" alt=""></div>' +

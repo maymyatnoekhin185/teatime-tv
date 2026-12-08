@@ -98,6 +98,8 @@ Until 25 Nov these rails were the whole Home ("Classic", the immersive list). Ho
 - New moments wear a pink **New** pill until watched.
 
 ## Places: the country's flag (8 Dec, Ed, client feedback)
+**Hidden for now (8 Dec, May).** Nothing below shows in the prototype: no flag on the Places cards, and the Queenstown trip (its photos, story and Places memory) is gone too. The code stays; `FLAGS_ON = true` in `app.js` brings it back.
+
 Ed: tell the Places rail apart with the national flag of the country where the photos were taken, keep the country recognisable, make places easier to browse, don't cover the photo, and consider the country's name beside the flag.
 - **On the cards: removed (8 Dec, May didn't like either).** Tried the same day: a flag badge with the country's name beside the card's tag (ours, Ed's option B), and the flag faint across the card behind the title (Ed's option A). Then two more, also removed the same day (May liked neither): a postcard stamp with the flag and a postmark ("QUEENSTOWN · APR 2026"), and the country's outline with a pink pin, each in the card's top right corner. The cards stay as they are; new ideas are with May.
 - **Chosen (8 Dec, May): the flag on the Places cards, and nowhere else.** On the cards in the Places rails (Show → Places: Stories with a place and Places; Memories → Places), the line under the title starts with a small flag, the place and its country, then the month: "🇳🇿 Queenstown, New Zealand · April 2026". One line; nothing over the photo. Elsewhere (the hero, the title card when it plays, other rails) the place shows as before, without a flag or country.
