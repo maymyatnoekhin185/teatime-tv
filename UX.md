@@ -50,8 +50,7 @@ The first upload covers the last 3 months, and the timeline has to work the same
 - **One card and one dot per story.** A story is everything taken on the same day (and place), so 30 photos from 3 days make 3 cards; 5 photos from one afternoon make 1 card. The greeting counts photos, not cards.
 - A marker for the year shows on the line only where the year changes; the pinned year names the start.
 
-**One story looked lost** (a small card on a stub of line), so with one story the 3 months spread across the width of the line, and three looks for its card (`?onelook=`; the switch shows only while the case is One):
-- **Card** (`card`): the usual card, nothing else.
+**One story looked lost** (a small card on a stub of line), so with one story the 3 months spread across the width of the line, and two looks for its card (`?onelook=`; the switch shows only while the case is One). The plain card on its own was tried and removed (May, 8 Dec: "showing one card is not good"):
 - **Stack** (`stack`, the default here): the story's other photos fan out behind its card, smaller, turned and fading, with no pink ring, so you can see there's more inside. They aren't stories: no dots of their own, and they can't be selected.
 - **Collage** (`collage`): one wider card with all its photos in it (the cover large on the left, up to four small on the right).
 

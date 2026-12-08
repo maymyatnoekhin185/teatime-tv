@@ -300,11 +300,11 @@
   // 8 Dec (May): the first upload covers the last 3 months, and it must work the same however much the family has, so the
   // engineers have one rule. Two cases to compare (Design options → Stories): "off", lots of stories (the usual 100 photos);
   // "one", a single story in the 3 months (5 photos, Lily's 6th birthday, 25 Oct). Either way the line shows the 3 months
-  // (September, October, November), the empty ones dim. A single small card on a short line looked lost, so three looks for
-  // it ("onelook"): "card" the usual card, the 3 months spread across the line; "stack" the story's other photos fanned out
+  // (September, October, November), the empty ones dim, spread across the line. A single card on its own isn't good (May,
+  // 8 Dec: the plain "card" look was removed), so two looks for it ("onelook"): "stack" the story's other photos fanned out
   // behind its card; "collage" one wider card with all its photos in it.
   TLV.few = pick("few", "tlfew", "off", ["off", "one"]);
-  TLV.onelook = pick("onelook", "tlonelook", "stack", ["card", "stack", "collage"]);
+  TLV.onelook = pick("onelook", "tlonelook", "stack", ["stack", "collage"]);
   const fewOn = () => TLV.few !== "off", oneLook = () => (fewOn() ? TLV.onelook : "");
   Object.defineProperty(FIRST, "total", { get: () => (fewOn() ? 5 : 100) });
   TLV.play = PRINTS_ON ? pick("play", "tlplay", "into", ["into", "prints"]) : "into";
@@ -2869,7 +2869,6 @@
       ["off", "Lots of stories", "The usual first use: 100 photos, many stories over the 3 months.", "Lots"],
       ["one", "Only one story", "5 photos from one afternoon (Lily’s 6th birthday, 25 Oct), nothing else in the 3 months. The line still shows September, October and November.", "One"]] },
     { key: "onelook", store: "tlonelook", when: fewOn, title: "How one story looks", to: "arriving", items: [
-      ["card", "Card", "The usual card; the 3 months spread across the line so it doesn’t look lost.", "Card"],
       ["stack", "Stack", "Its other photos fanned out behind the card, so you can see there’s more inside.", "Stack"],
       ["collage", "Collage", "One wider card with all 5 photos in it.", "Collage"]] },
   ]); // 8 Dec (May): the Places flag badge and background removed (neither liked). 8 Dec (May): the year on the timeline chosen (Pinned left), its switch removed. 7 Dec (May): story timing chosen (8 s / 15 s), its switches removed. 3 Dec (May): the Timeline look option is gone (Playhead + Depth is the timeline), and Prints is hidden for now
