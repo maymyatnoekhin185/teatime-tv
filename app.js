@@ -266,6 +266,12 @@
   const FIRST_WORDS = { cta: "Watch while you wait", quote: (n) => "You’ve got " + n + " family moments from the last 12 months." };
   // 3 Dec (May): the arriving status sits above the title (chosen over the top-bar pill; ?arr=top still shows the pill)
   TLV.arrpos = q.get("arr") === "top" ? "top" : "title";
+  // 8 Dec (client: in Months, you should always know which year you're in). Both new ways put a year marker on the line where
+  // each year starts (and one where the line begins), so the months keep their years as you walk back. "mark": the month
+  // you're on shows its year under its name, where you're looking. "left": the year you're on sits pinned at the far left
+  // of the line and rolls over when you cross into another year (the client's idea). "none": before (the year only on the
+  // first month and on January).
+  TLV.year = pick("year", "tlyear", "mark", ["mark", "left", "none"]);
   // 3 Dec (Ed, Peter): how a story plays. "into": each photo comes in full screen, then zooms out into its place in a collage
   // that fills the screen; the whole collage holds at the end. "prints": the earlier prints on a table, kept to compare.
   // 3 Dec (May): Prints is hidden for now: everything you choose to watch plays Into the collage. Its code stays; PRINTS_ON = true
@@ -1160,13 +1166,16 @@
           return '<div class="tl-story' + (shared ? " is-shared" : "") + '"><div' + at(ST(s.id), c++, "tl-thumb", ' style="background-image:url(' + storyCover(s) + ')"') + ">" +
             (nf ? '<span class="pill-new">New</span>' : "") + (vid ? '<span class="tl-vid"><img src="' + A("icon-play.svg") + '" alt=""></span>' : "") + '</div><i class="tl-dot"></i></div>';
         }).join("");
-        const lbl = MONTHS[+mo.slice(5) - 1].slice(0, 3) + (mo.endsWith("-01") || mo === months[0] ? " " + mo.slice(0, 4) : "");
-        return '<div class="tl-month' + (inMonth.length ? "" : " is-empty") + '" data-m="' + mo + '"><div class="tl-stories">' + (cards || '<div class="tl-story tl-gap"><i class="tl-dot"></i></div>') + '</div><div class="tl-mlabel">' + lbl + "</div></div>";
+        const yr = mo.slice(0, 4), newYear = mo.endsWith("-01") || mo === months[0];
+        const lbl = MONTHS[+mo.slice(5) - 1].slice(0, 3) + (TLV.year === "none" ? (newYear ? " " + yr : "") : TLV.year === "mark" ? '<span class="tl-myear">' + yr + "</span>" : "");
+        return (TLV.year !== "none" && newYear ? '<div class="tl-ymark" data-y="' + yr + '"><span>' + yr + "</span></div>" : "") + // the year marker on the line
+          '<div class="tl-month' + (inMonth.length ? "" : " is-empty") + '" data-m="' + mo + '"><div class="tl-stories">' + (cards || '<div class="tl-story tl-gap"><i class="tl-dot"></i></div>') + '</div><div class="tl-mlabel">' + lbl + "</div></div>";
       }).join("");
     }
+    const pin = TLV.view !== "years" && TLV.year === "left" ? '<div class="tl-pinyear" id="tlPinYear"></div>' : ""; // the year you're on, pinned at the far left
     // the month's name huge and faint behind; no playhead arrow (3 Dec, May: it pointed into the centre card; the big pink dot marks the place)
     return '<section class="row row-timeline look-playdepth" data-row="' + ri + '"><div class="tl-ghost" id="tlGhost"></div>' +
-      '<div class="tl-tilt"><div class="tiles tl-tiles"><div class="tl-line"><i class="tl-fill" id="tlFill"></i></div>' + html + "</div></div></section>";
+      '<div class="tl-tilt"><div class="tiles tl-tiles"><div class="tl-line"><i class="tl-fill" id="tlFill"></i></div>' + html + "</div></div>" + pin + "</section>";
   }
   // The strip's real length (the last month's right edge; scrollWidth would include the line running off-screen)
   const tlWidth = (tiles) => { const last = tiles.lastElementChild; return last ? last.offsetLeft + last.offsetWidth : 0; };
@@ -1183,6 +1192,12 @@
     playDepth(tiles, fc, el); // the cards gather around the playhead, turned and fading (below)
     const g = $("#tlGhost", stage), m = month && month.dataset.m; // the month's name sits huge behind
     if (g && m && g.dataset.m !== m) { g.dataset.m = m; g.classList.remove("is-in"); void g.offsetWidth; g.textContent = /^\d{4}$/.test(m) ? m : MONTHS[+m.slice(5) - 1]; g.classList.add("is-in"); }
+    const py = $("#tlPinYear", stage), y = m && m.slice(0, 4); // pinned year: rolls over when you cross into another year
+    if (py && y && py.dataset.y !== y) {
+      const was = py.dataset.y, dir = was ? (y > was ? "up" : "down") : ""; py.dataset.y = y;
+      const old = py.querySelector("span:not(.is-out)"); if (old && dir) { old.className = "is-out out-" + dir; setTimeout(() => old.remove(), 600); } else if (old) old.remove();
+      py.insertAdjacentHTML("beforeend", '<span class="' + (dir ? "in-" + dir : "") + '">' + y + "</span>");
+    }
     st.tlCol = fc;
     $$(".tl-thumb.is-cur", tiles).forEach((t) => t !== el && t.classList.remove("is-cur")); el.classList.add("is-cur"); // the others dim
   }
@@ -2788,7 +2803,7 @@
   setInterval(() => $$("[data-clock]", stage).forEach((el) => (el.textContent = timeLabel(new Date()) + DOT + TV.name)), 10000);
 
   /* ================= Review panel ================= */
-  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.play !== "into" ? "play=" + TLV.play : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
+  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.play !== "into" ? "play=" + TLV.play : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : "", TLV.year !== "mark" ? "year=" + TLV.year : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
   // This TV: two side-by-side buttons, Home (Lisa's TV) and Care Home (Margaret's TV)
   const tvSeg = $("#tvkind");
   const showTv = () => $$("#tvkind [data-tv]").forEach((b) => { const on = b.dataset.tv === TV.kind; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); });
@@ -2810,7 +2825,12 @@
     { key: "play", store: "tlplay", title: "How a story plays", to: "story/tl-xmas", items: [
       ["into", "Zoom into the collage", "Stories, Play the timeline and memories (not a single moment): each photo comes in full screen (portraits two or three side by side), then zooms out into its place in a collage that fills the screen; the whole collage holds at the end. Ed and Peter, 3 Dec.", "Into the collage"],
       ["prints", "Prints", "Stories, Play the timeline and memories (not a single moment): the first photo comes in full screen, the second, third… land as prints over it; a collage at the end.", "Prints"]] },
-  ] : []); // 7 Dec (May): story timing chosen (8 s / 15 s), its switches removed. 3 Dec (May): the Timeline look option is gone (Playhead + Depth is the timeline), and Prints is hidden for now
+  ] : [], [
+    { key: "year", store: "tlyear", title: "The year on the timeline (client, 8 Dec)", to: "home", items: [
+      ["mark", "Under the month you're on", "A year marker sits on the line where each year starts. The month you're on shows its year under its name, right where you're looking.", "Under the month"],
+      ["left", "Pinned on the left", "A year marker sits on the line where each year starts. The year you're on is pinned at the far left of the line and rolls over when you cross into another year (the client's idea).", "Pinned left"],
+      ["none", "Before", "As it was: the year only on the first month and on January.", "Before"]] },
+  ]); // 7 Dec (May): story timing chosen (8 s / 15 s), its switches removed. 3 Dec (May): the Timeline look option is gone (Playhead + Depth is the timeline), and Prints is hidden for now
   const optsEl = $("#opts"), optsPanel = $("#optsPanel");
   // 30 Nov: the pill shows one small button per group (what's picked now). A button opens just that group above it;
   // Pressing the same one again closes it (the "Design options" button that opened every group was removed 30 Nov).
@@ -2823,7 +2843,7 @@
         g.items.map(([v, name, sub, short]) => '<button type="button" class="opts-chip" role="radio" title="' + esc(name + ": " + sub) + '" aria-checked="' + (TLV[g.key] === v) + '" data-opt="' + g.key + '" data-v="' + v + '">' + (short || name) + "</button>").join("") +
         '</div><p class="opts-desc">' + on[2] + "</p>"; }).join("");
     $("#optsNow").innerHTML = OPTS.map((g) => { const on = g.items.find(([v]) => v === TLV[g.key]) || g.items[0];
-      const label = g.key === "photo" ? "Photo: " + on[3] : g.key === "collage" ? "Collage: " + on[3] : g.key === "look" ? "Timeline look" : g.key === "play" ? "Story: " + on[3] : on[3] || on[1]; // the first button names its group (the looks are less obvious than the rest)
+      const label = g.key === "photo" ? "Photo: " + on[3] : g.key === "collage" ? "Collage: " + on[3] : g.key === "look" ? "Timeline look" : g.key === "play" ? "Story: " + on[3] : g.key === "year" ? "Year: " + on[3] : on[3] || on[1]; // the first button names its group (the looks are less obvious than the rest)
       return '<button type="button" class="opts-pick" data-group="' + g.key + '" aria-pressed="' + (!optsPanel.hidden && optsOnly === g.key) + '" title="' + esc(g.title + ": " + on[1]) + '">' + label + "</button>"; }).join("");
   }
   const showOpts = (on, only = null) => { if (!optsEl) return; optsOnly = on ? only : null; optsPanel.hidden = !on; optsEl.classList.toggle("is-open", on); drawOpts(); };
