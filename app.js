@@ -2734,6 +2734,9 @@
     if (name === "thistv" && current && current !== "thistv" && current !== "family") S.thistv.backTo = currentRoute;
     current = name; screen = S[name]; currentRoute = location.hash.replace(/^#/, "");
     stage.innerHTML = screen.html(arg);
+    // 8 Dec: a page that slides (This TV, a family) sits in a window under the top bar, so as it slides up it fades out
+    // there instead of running under the TeaTime logo
+    $$(".scr > .page", stage).forEach((p) => { const v = document.createElement("div"); v.className = "page-view"; p.parentNode.insertBefore(v, p); v.appendChild(p); });
     focused = null;
     if (screen.mount) screen.mount(arg);
     if (!focused) { const f = $("#first", stage) || focusables()[0]; if (f) setFocus(f); }

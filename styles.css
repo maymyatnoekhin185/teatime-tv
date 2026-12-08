@@ -340,6 +340,9 @@ body.panel-hidden .viewport { left: 0; }
 .stack img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; margin-right: -12px; border: 0; }
 .fam .meta { margin-top: 4px; font: 400 28px/32px Rubik, sans-serif; color: rgba(255,255,255,.75); white-space: pre-wrap; } /* wraps to a 2nd line inside the card rather than spilling out of it */
 .page { transition: transform .3s var(--ease); }
+/* 8 Dec: the page slides inside a window that starts under the top bar and fades at its top edge, so nothing runs under the logo */
+.page-view { position: absolute; left: 0; top: 150px; width: 1920px; bottom: 0; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 46px); mask-image: linear-gradient(to bottom, transparent 0, #000 46px); }
+.page-view > .page { top: 46px; }
 /* Care TV: the care home card is wider and its text wraps instead of running out of the card */
 .fam.fam-care { width: 600px; }
 .fam.fam-care .meta { white-space: normal; }

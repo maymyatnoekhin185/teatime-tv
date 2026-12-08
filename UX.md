@@ -383,6 +383,9 @@ Everywhere a photo or video is watched — the Home timeline behind the text, a 
 
 **Transitions** (no setting): you press Left/Right → **Push**, from the side you moved towards. On to the next story or moment → **Push**, **Zoom through** and **Doors** take turns. A new person's photos in a shared story → **Iris**. Two or three photos together → **Blinds**. The next photo from the same person → **Fade**. In a memory, a new month → **Iris** and the next photo in the same month → **Fade**. In ambient, the next photo of the same moment → **Fade**, a different moment → Push / Zoom through / Doors in turn.
 
+## This TV and a family: the page under the top bar (8 Dec)
+These pages are taller than the screen, so Down slides the page up to keep the focused row in view. The page sits in a window that starts under the top bar and fades at its top edge (46 px), so what slides up fades out there instead of running under the TeaTime logo (before: “Lisa’s TV” sat on top of the logo when Sign Out of This TV was picked).
+
 ## Leaving and coming back
 - The connected state is remembered in this browser, so a reload (or TV restart) goes Splash → Home.
 - Sign out asks first ("Sign out of Lisa's TV?", Cancel is focused). Signing out returns to Welcome; families stay on their phones and can reconnect with a new code.
