@@ -50,7 +50,14 @@ The first upload covers the last 3 months, and the timeline has to work the same
 - **One card and one dot per story.** A story is everything taken on the same day (and place), so 30 photos from 3 days make 3 cards; 5 photos from one afternoon make 1 card. The greeting counts photos, not cards.
 - A marker for the year shows on the line only where the year changes; the pinned year names the start.
 
-**One story on its own: still open** (8 Dec, May). The timeline must look the same in both cases (one card per story), so whatever makes one story look less lost has to be a rule that also holds when there are lots. For now the one-story case is the usual timeline with one card. Tried and removed:
+**The line always ends with Today** (8 Dec, May chose it). The timeline must look the same in both cases (one card per story), so what keeps one story from looking lost is a rule that holds when there are lots too:
+- After the newest story, the last card on the line is **Today**: a small code and "Send photos to this TV", a dashed border, and a ring for its dot (it isn't a story). Its label under the line is "Today".
+- With lots of stories it sits at the right end, after the newest; with one story it sits beside it, so the story isn't alone. In Years it comes after the last year.
+- On it, the words above say "Today · {TV} · Send photos to this TV" and "Scan the code with your phone. New photos land right here." The newest story's photo stays behind.
+- **OK** opens **Send photos to this TV** (`#send`): the code big enough to scan from the sofa, "Point your phone camera at the code. Your photos land at the end of the timeline." and **Back to the Timeline**. Back returns to the Today card.
+- It isn't a story: Home still lands on the newest story (just before Today), and Play the Timeline stops at the newest story.
+
+Tried and removed before it:
 - **The plain card on a short line** ("showing one card is not good").
 - **Stack**: the story's other photos fanned out behind its card ("feels like they have a lot of stories but the user cannot hover the other cards").
 - **Collage**: one wider card with all the photos in it.
