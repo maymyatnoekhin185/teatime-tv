@@ -225,11 +225,11 @@
   // Every photo/video in a story, in order, each knowing who sent it and which part (caption) it belongs to.
   const storyItems = (s) => tlParts(s).flatMap((p, ci) => p.items.map((it) => Object.assign({}, it, { by: p.by, ci })));
   const storyFrom = (s) => [...new Set(tlParts(s).map((p) => p.by))];
-  const tlAll = () => TL_RAW.filter((s) => tlParts(s).length && (FLAGS_ON || !s.flagsDemo) && (s.fam !== "community" || isCare())).sort((a, b) => (a.m + pad2(a.d)).localeCompare(b.m + pad2(b.d)));
+  const tlAll = () => TL_RAW.filter((s) => tlParts(s).length && (FLAGS_ON || !s.flagsDemo) && (!fewOn() || s.m === FEW_MONTH) && (s.fam !== "community" || isCare())).sort((a, b) => (a.m + pad2(a.d)).localeCompare(b.m + pad2(b.d)));
   // First use (2 Dec, Ed): right after connecting, the moments arrive from the phone. They come newest first, so the latest are
   // there straight away and older ones fill in to the left of the timeline (the story you're on never moves). Until they're all
   // here, the timeline, and everything built from it, shows only what has arrived.
-  const FIRST = { by: "may", total: 100, t0: 0, greet: false, greetId: null, doneAt: 0 }; // who connected the TV, how many moments are coming
+  const FIRST = { by: "may", t0: 0, greet: false, greetId: null, doneAt: 0 }; // who connected the TV, how many moments are coming
   // about 40 s for 100 in the prototype (8 Dec: the first upload is the best 100 photos from the last 3 months; it was 128 from 12, then 100 from 6), fast at first
   const q = new URLSearchParams(location.search);
   // ?arrive=0.4 holds the arrival at 40% (the review page shows the loading state this way)
@@ -280,7 +280,7 @@
   // First use, the words (3 Dec, May chose A, Ed's line; B "on their way" and C "big screen" were the other options). Home
   // greets the person by name; a neutral line, never "Sarah sent Ed…" (whoever uploads may be the one watching, testing their
   // own TV first). The button plays what has arrived.
-  const FIRST_WORDS = { cta: "Watch while you wait", quote: (n) => "You’ve got " + n + " family moments from the last 3 months." };
+  const FIRST_WORDS = { cta: "Watch while you wait", quote: (n) => "You’ve got " + n + " family moments from " + (fewOn() && TLV.few !== "window" ? MONTHS[+FEW_MONTH.slice(5) - 1] : "the last 3 months") + "." };
   // 3 Dec (May): the arriving status sits above the title (chosen over the top-bar pill; ?arr=top still shows the pill)
   TLV.arrpos = q.get("arr") === "top" ? "top" : "title";
   // 8 Dec (client: in Months, you should always know which year you're in; May chose "Pinned left"): a year marker sits on
@@ -293,6 +293,15 @@
   // 3 Dec (May): Prints is hidden for now: everything you choose to watch plays Into the collage. Its code stays; PRINTS_ON = true
   // brings back the choice (review panel → Story, ?play=prints).
   const PRINTS_ON = false;
+  // 8 Dec (May): what if the family has only a few photos from the last 3 months, all in one month? The case to look at:
+  // 10 photos, all from October 2026 (first use and after). Three ways to show it, to compare (Design options → Few photos):
+  // "window": the whole 3 months on the line (August and September empty and dim, October with its stories), so it matches
+  // the words "from the last 3 months". "month": just October on the line, and the words say "from October". "days": just
+  // October, its stories spread out by day ("4 Oct", "12 Oct", "25 Oct"), and the words say "from October". "off": the usual
+  // 100 photos over 3 months.
+  TLV.few = pick("few", "tlfew", "off", ["off", "window", "month", "days"]);
+  const FEW_MONTH = "2026-10", fewOn = () => TLV.few !== "off";
+  Object.defineProperty(FIRST, "total", { get: () => (fewOn() ? 10 : 100) });
   TLV.play = PRINTS_ON ? pick("play", "tlplay", "into", ["into", "prints"]) : "into";
   // 7 Dec (client: "confirm how long each photo stays on screen"; May chose after testing 6–12 s and 10–20 s): a story's or a
   // memory's photo 8 s, the finished collage 15 s. The switches to try others are gone.
@@ -1111,8 +1120,10 @@
   const tlTitle = () => (isCare() ? "Margaret’s timeline" : "The Johnsons’ timeline");
   function tlMonths() { // every month from the first story to this month, so empty months still show on the line
     const ss = tlStories(); if (!ss.length) return [];
+    if (fewOn() && TLV.few !== "window") return [...new Set(ss.map((s) => s.m))]; // just the month(s) with photos
     const out = []; let [y, m] = ss[0].m.split("-").map(Number);
-    const [ey, em] = THIS_MONTH.split("-").map(Number);
+    if (fewOn()) [y, m] = [2026, 8]; // the whole 3 months (Aug – Oct), even before the first photo
+    const [ey, em] = fewOn() ? [2026, 10] : THIS_MONTH.split("-").map(Number);
     while (y < ey || (y === ey && m <= em)) { out.push(y + "-" + pad2(m)); m++; if (m > 12) { m = 1; y++; } }
     return out;
   }
@@ -1175,16 +1186,18 @@
           '><div class="scrim"></div><b>' + it.y + "</b><span>" + list.length + (list.length === 1 ? " story" : " stories") + '</span></div><i class="tl-dot"></i></div></div><div class="tl-mlabel">' + it.y + "</div></div>";
       }).join("");
     } else {
-      const ss = tlStories(), months = tlMonths();
-      html = months.map((mo) => {
-        const inMonth = ss.filter((s) => s.m === mo); // (30 Nov: the "Sarah and Ed joined" markers on the line were removed)
+      const ss = tlStories(), months = tlMonths(), dayKey = (s) => s.m + "-" + pad2(s.d);
+      const groups = TLV.few === "days" ? [...new Set(ss.map(dayKey))].map((k) => ({ m: k.slice(0, 7), list: ss.filter((s) => dayKey(s) === k), lbl: +k.slice(8) + " " + MONTHS[+k.slice(5, 7) - 1].slice(0, 3) }))
+        : months.map((mo) => ({ m: mo, list: ss.filter((s) => s.m === mo), lbl: MONTHS[+mo.slice(5) - 1].slice(0, 3) })); // "days": a stop for each day with photos
+      html = groups.map((g, gi) => {
+        const mo = g.m, inMonth = g.list; // (30 Nov: the "Sarah and Ed joined" markers on the line were removed)
         const cards = inMonth.map((s) => {
           const shared = storyFrom(s).length > 1, nf = storyNewFrom(s), vid = storyItems(s).some((x) => x.type === "video");
           return '<div class="tl-story' + (shared ? " is-shared" : "") + '"><div' + at(ST(s.id), c++, "tl-thumb", ' style="background-image:url(' + storyCover(s) + ')"') + ">" +
             (nf ? '<span class="pill-new">New</span>' : "") + (vid ? '<span class="tl-vid"><img src="' + A("icon-play.svg") + '" alt=""></span>' : "") + '</div><i class="tl-dot"></i></div>';
         }).join("");
-        const yr = mo.slice(0, 4), newYear = mo.endsWith("-01") || mo === months[0];
-        const lbl = MONTHS[+mo.slice(5) - 1].slice(0, 3);
+        const yr = mo.slice(0, 4), newYear = gi === 0 || (mo.endsWith("-01") && groups[gi - 1].m !== mo);
+        const lbl = g.lbl;
         return (newYear ? '<div class="tl-ymark" data-y="' + yr + '"><span>' + yr + "</span></div>" : "") + // the year marker on the line
           '<div class="tl-month' + (inMonth.length ? "" : " is-empty") + '" data-m="' + mo + '"><div class="tl-stories">' + (cards || '<div class="tl-story tl-gap"><i class="tl-dot"></i></div>') + '</div><div class="tl-mlabel">' + lbl + "</div></div>";
       }).join("");
@@ -2820,7 +2833,7 @@
   setInterval(() => $$("[data-clock]", stage).forEach((el) => (el.textContent = timeLabel(new Date()) + DOT + TV.name)), 10000);
 
   /* ================= Review panel ================= */
-  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.play !== "into" ? "play=" + TLV.play : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
+  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.play !== "into" ? "play=" + TLV.play : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : "", fewOn() ? "few=" + TLV.few : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
   // This TV: two side-by-side buttons, Home (Lisa's TV) and Care Home (Margaret's TV)
   const tvSeg = $("#tvkind");
   const showTv = () => $$("#tvkind [data-tv]").forEach((b) => { const on = b.dataset.tv === TV.kind; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); });
@@ -2842,7 +2855,13 @@
     { key: "play", store: "tlplay", title: "How a story plays", to: "story/tl-xmas", items: [
       ["into", "Zoom into the collage", "Stories, Play the timeline and memories (not a single moment): each photo comes in full screen (portraits two or three side by side), then zooms out into its place in a collage that fills the screen; the whole collage holds at the end. Ed and Peter, 3 Dec.", "Into the collage"],
       ["prints", "Prints", "Stories, Play the timeline and memories (not a single moment): the first photo comes in full screen, the second, third… land as prints over it; a collage at the end.", "Prints"]] },
-  ] : []); // 8 Dec (May): the Places flag badge and background removed (neither liked). 8 Dec (May): the year on the timeline chosen (Pinned left), its switch removed. 7 Dec (May): story timing chosen (8 s / 15 s), its switches removed. 3 Dec (May): the Timeline look option is gone (Playhead + Depth is the timeline), and Prints is hidden for now
+  ] : [], [
+    { key: "few", store: "tlfew", title: "Only 10 photos, all in October (May, 8 Dec)", to: "arriving", items: [
+      ["off", "The usual first use", "100 photos over the last 3 months.", "Off"],
+      ["window", "Whole 3 months", "10 photos, all in October. The line shows August, September and October: the empty months dim, October with its stories. Words: “10 family moments from the last 3 months.”", "3 months"],
+      ["month", "Just October", "10 photos, all in October. The line shows October only. Words: “10 family moments from October.”", "October"],
+      ["days", "October, day by day", "10 photos, all in October. The line shows October's days with photos (4 Oct, 12 Oct, 25 Oct). Words: “10 family moments from October.”", "Days"]] },
+  ]); // 8 Dec (May): the Places flag badge and background removed (neither liked). 8 Dec (May): the year on the timeline chosen (Pinned left), its switch removed. 7 Dec (May): story timing chosen (8 s / 15 s), its switches removed. 3 Dec (May): the Timeline look option is gone (Playhead + Depth is the timeline), and Prints is hidden for now
   const optsEl = $("#opts"), optsPanel = $("#optsPanel");
   // 30 Nov: the pill shows one small button per group (what's picked now). A button opens just that group above it;
   // Pressing the same one again closes it (the "Design options" button that opened every group was removed 30 Nov).
@@ -2855,7 +2874,7 @@
         g.items.map(([v, name, sub, short]) => '<button type="button" class="opts-chip" role="radio" title="' + esc(name + ": " + sub) + '" aria-checked="' + (TLV[g.key] === v) + '" data-opt="' + g.key + '" data-v="' + v + '">' + (short || name) + "</button>").join("") +
         '</div><p class="opts-desc">' + on[2] + "</p>"; }).join("");
     $("#optsNow").innerHTML = OPTS.map((g) => { const on = g.items.find(([v]) => v === TLV[g.key]) || g.items[0];
-      const label = g.key === "photo" ? "Photo: " + on[3] : g.key === "collage" ? "Collage: " + on[3] : g.key === "look" ? "Timeline look" : g.key === "play" ? "Story: " + on[3] : on[3] || on[1]; // the first button names its group (the looks are less obvious than the rest)
+      const label = g.key === "photo" ? "Photo: " + on[3] : g.key === "collage" ? "Collage: " + on[3] : g.key === "look" ? "Timeline look" : g.key === "play" ? "Story: " + on[3] : g.key === "few" ? "Few photos: " + on[3] : on[3] || on[1]; // the first button names its group (the looks are less obvious than the rest)
       return '<button type="button" class="opts-pick" data-group="' + g.key + '" aria-pressed="' + (!optsPanel.hidden && optsOnly === g.key) + '" title="' + esc(g.title + ": " + on[1]) + '">' + label + "</button>"; }).join("");
   }
   const showOpts = (on, only = null) => { if (!optsEl) return; optsOnly = on ? only : null; optsPanel.hidden = !on; optsEl.classList.toggle("is-open", on); drawOpts(); };
