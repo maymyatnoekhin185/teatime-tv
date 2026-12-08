@@ -50,12 +50,13 @@ The first upload covers the last 3 months, and the timeline has to work the same
 - **One card and one dot per story.** A story is everything taken on the same day (and place), so 30 photos from 3 days make 3 cards; 5 photos from one afternoon make 1 card. The greeting counts photos, not cards.
 - A marker for the year shows on the line only where the year changes; the pinned year names the start.
 
-**One story is its own state, not a timeline** (8 Dec, May: "show only one story case in another unique UI"). The rule for the engineers: **1 story → this state; 2 or more → the timeline.** In this state the Months · Years switch hides (nothing to switch), there's one thing to pick, and OK plays the story; the words above and the photos behind are the story's, as on the timeline. Three looks to compare (Design options → **Look**, `?onelook=`; shows while Stories is One):
-- **Calendar** (`calendar`, the default): September, October and November as three small calendars on a dark panel (weeks start on Monday, days faint). 25 October is the story's photo with a pink ring, the one thing to pick (it grows when picked). It shows we looked at all 3 months and this is the day there is, without words; with a few stories, each day with photos would light up the same way.
-- **Spotlight** (`spotlight`): no line yet. One pill-shaped panel: **Play Story**, "5 photos · From Sarah and Ed · 25 October", and a dot for each photo that follows the photo behind. Under it: "Your timeline starts here. More stories line up as your family shares."
-- **Frame** (`frame`): one big framed print, slightly tilted like a photo on the mantel (it straightens when picked), and under it "Your first story. More arrive as your family shares."
+**One story is its own state, not a timeline: the Frame** (8 Dec, May: "show only one story case in another unique UI"; Frame chosen). The rule for the engineers: **1 story → the Frame; 2 or more → the timeline.**
+- Where the timeline sits: one framed print of the story's cover, a thin cream border (6 px), slightly tilted like a photo on the mantel; it straightens and lifts with the glow when picked. OK plays the story. The words above and the photos behind are the story's, as on the timeline.
+- Under it, in pink, **the month and year** ("October 2026"); then "Your first story. More arrive as your family shares."
+- **Months · Years stay.** Either one shows the same single frame: Months says "October 2026", Years says "2026".
 
-Tried and removed:
+Tried and removed (8 Dec):
+- **Calendar** (the 3 months as small calendars, the story's day its photo) and **Spotlight** (no line, one panel with Play Story and a dot per photo): built to compare with the Frame; May chose the Frame.
 - **A Today card** at the end of the line in both cases (a small code, "Send photos to this TV"; OK opened the code big): May didn't like a QR card on the timeline.
 - **The plain card on a short line** ("showing one card is not good").
 - **Stack**: the story's other photos fanned out behind its card ("feels like they have a lot of stories but the user cannot hover the other cards").
