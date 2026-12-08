@@ -354,12 +354,10 @@ body.panel-hidden .viewport { left: 0; }
 .kind-door { background: var(--dark-glass); border: 2px solid rgba(255,255,255,.3); backdrop-filter: blur(20px); }
 /* the country's flag, drawn small (assets/flag-*.svg)  */
 .flag { flex: none; width: 36px; height: 18px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(255,255,255,.35); object-fit: cover; }
-/* 8 Dec (May): a story's place shows its
-   country and flag in the hero and on the title card ("Queenstown, New Zealand"), the flag waving in as it plays. */
-.in-land { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
-.in-land .flag { width: 40px; height: 20px; }
-.pl-title .in-land .flag { width: 52px; height: 26px; transform-origin: left center; animation: flag-in 1.4s .5s var(--ease) both; }
-@keyframes flag-in { 0% { opacity: 0; transform: perspective(300px) rotateY(70deg) skewY(6deg); } 45% { opacity: 1; transform: perspective(300px) rotateY(-14deg) skewY(-3deg); } 70% { transform: perspective(300px) rotateY(8deg) skewY(2deg); } 100% { transform: none; } }
+/* 8 Dec (May): on the Places cards only, a small flag before the place and its country, in the line under the title */
+.mcard .cap span.in-land { display: inline-flex; align-items: center; gap: 10px; margin: 0; vertical-align: -3px; color: inherit; }
+.mcard .cap span:has(> .in-land) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.in-land .flag { width: 36px; height: 18px; }
 .pill-new.static { position: static; }
 .pill-count { position: absolute; right: 15px; top: 15px; padding: 6px 16px; border-radius: 999px; background: var(--dark-glass); border: 2px solid rgba(255,255,255,.3); backdrop-filter: blur(20px); font: 500 22px/25px Rubik, sans-serif; }
 .card.is-focus .pill-count { right: 10px; top: 10px; }

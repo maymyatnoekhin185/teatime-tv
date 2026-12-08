@@ -66,8 +66,8 @@
   const COUNTRY = { au: { name: "Australia", flag: "flag-au.svg" }, nz: { name: "New Zealand", flag: "flag-nz.svg" } };
   const PLACE_IN = { Daylesford: "au", Torquay: "au", Anglesea: "au", "Box Hill": "au", "Lake Wendouree": "au", Queenstown: "nz" };
   const countryOf = (place) => COUNTRY[PLACE_IN[place]] || null;
-  // 8 Dec (May): every story with a place carries its country: "Queenstown, New Zealand" with the flag, in the hero
-  // (on Home and in the rails) and on the title card when it plays. The cards themselves stay clean.
+  // 8 Dec (May, after trying flags in many places): the country's flag only on the Places cards, small, before the place
+  // and its country in the line under the card's title ("[flag] Queenstown, New Zealand · April 2026"). Nothing over the photo.
   const placeHtml = (place) => { const k = countryOf(place); return k ? '<span class="in-land"><img class="flag" src="' + A(k.flag) + '" alt="">' + place + ", " + k.name + "</span>" : place || ""; };
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const monthLabel = (m) => MONTHS[+m.slice(5) - 1] + " " + m.slice(0, 4);
@@ -621,22 +621,22 @@
         '<div class="cap"><b>' + PEOPLE[m.by].name + "</b><span>" + (m.bulk ? m.range : m.date) + "</span></div></div>";
     }
     if (it.t === "memory") {
-      const m = MEM[it.id];
+      const m = MEM[it.id], land = it.land && countryOf(m.place) ? placeHtml(m.place) : "";
       return '<div class="mcard"' + at + ' style="background-image:url(' + phSrc(m.photos[0]) + ')"><div class="scrim"></div>' +
         '<div class="mtags">' + kindChip(m) + (m.isNew ? '<span class="pill-new static">New</span>' : "") + "</div>" +
         '<div class="badge-video"><img src="' + A("icon-play.svg") + '" alt=""></div>' +
-        '<div class="cap"><b>' + m.title + "</b><span>" + memSub(m).slice(0, 2).join(" · ") + "</span></div></div>";
+        '<div class="cap"><b>' + m.title + "</b><span>" + (land ? [land, whenOf(m)].filter(Boolean) : memSub(m).slice(0, 2)).join(" · ") + "</span></div></div>";
     }
     if (it.t === "person") {
       const m = MEM[it.id];
       return '<div class="pcard"' + at + '><div class="face" style="' + faceStyle(m.person) + '"></div><b>' + m.title + "</b><span>" + m.photos.length + " photos</span></div>";
     }
     if (it.t === "story") { // a timeline story in a rail (Show chips on the Timeline Home)
-      const s = TLmap[it.id], from = storyFrom(s);
+      const s = TLmap[it.id], from = storyFrom(s), land = it.land && countryOf(s.place) ? placeHtml(s.place) : "";
       return '<div class="mcard"' + at + ' style="background-image:url(' + storyCover(s) + ')"><div class="scrim"></div>' +
         '<div class="mtags">' + (from.length > 1 ? '<span class="kind tl-shared">Shared</span>' : '<span class="kind kind-door">Story</span>') + (storyNewFrom(s) ? '<span class="pill-new static">New</span>' : "") + "</div>" +
         '<div class="badge-video"><img src="' + A("icon-play.svg") + '" alt=""></div>' +
-        '<div class="cap"><b>' + storyTitle(s) + "</b><span>" + (s.title ? storyDate(s, s.m < THIS_MONTH.slice(0, 4)) + " · " : "") + countLabel({ items: storyItems(s) }) + "</span></div></div>";
+        '<div class="cap"><b>' + storyTitle(s) + "</b><span>" + (land ? land + " · " + MONTHS[+s.m.slice(5) - 1] + " " + s.m.slice(0, 4) : (s.title ? storyDate(s, s.m < THIS_MONTH.slice(0, 4)) + " · " : "") + countLabel({ items: storyItems(s) })) + "</span></div></div>";
     }
     if (it.t === "photo") {
       const ph = MOMENTS["m-bulk"].items[it.idx];
@@ -669,7 +669,7 @@
       return { bg: m.photos.map(phSrc), portrait: PH[m.photos[0]].o === "p", preview: true,
         eyebrow: eyebrow(m.isNew ? NEWTAG("New memory") : it.t === "featured" ? "A memory for you" : "", m.label),
         who: '<span class="hero-title">' + m.title + "</span>",
-        meta: [m.place ? placeHtml(m.place) : "", whenOf(m), m.photos.length + " photos", m.from.length ? "from " + names(m.from) : ""].filter(Boolean).join(DOT),
+        meta: [whenOf(m), m.photos.length + " photos", m.from.length ? "from " + names(m.from) : ""].filter(Boolean).join(DOT),
         quote: m.kind === "person" ? "Every photo with " + (PEOPLE[m.person].you ? "you" : PEOPLE[m.person].name) + ", from everyone in the family." : m.chapters ? "Told month by month." : "" };
     }
     if (it.t === "person") {
@@ -1000,7 +1000,7 @@
       { title: "New memories", items: fresh.map(MC), hint: "made by TeaTime from the family’s photos" },
       { title: "People", items: memIds("person").map(MM) },
       { title: "Events", items: memIds("event").map(MM) },
-      { title: "Places", items: memIds("place").map(MM) },
+      { title: "Places", items: memIds("place").map((id) => Object.assign(MM(id), { land: true })) },
       { title: "Looking back", items: memIds("timeline").map(MM) },
     ]; // 1 Dec: Memory channels removed (May chose Live instead: the family say hi while you watch)
   }
@@ -1125,7 +1125,7 @@
       .concat([...new Set(ss.map((s) => s.m))].map((m) => R(monthLabel(m), ss.filter((s) => s.m === m).map((s) => ST(s.id)), "stories")));
     if (f === "events") return [R("Named stories", ss.filter((s) => s.title).map((s) => ST(s.id)), "named on the phone")].concat(launch ? [] : [R("Events", memIds("event").map(MM), "made by TeaTime")]);
     // 8 Dec (May): no rail per country and no country chips; the country shows in the hero and on the title card
-    if (f === "places") return [R("Stories with a place", ss.filter((s) => s.place).map((s) => ST(s.id))), R("Places", memIds("place").map(MM), "made by TeaTime")];
+    if (f === "places") return [R("Stories with a place", ss.filter((s) => s.place).map((s) => Object.assign(ST(s.id), { land: true }))), R("Places", memIds("place").map((id) => Object.assign(MM(id), { land: true })), "made by TeaTime")];
     if (f === "lastyear") return [R("This time last year", ss.filter((s) => s.m === "2025-11" || s.m === "2025-12").map((s) => ST(s.id)), "November – December 2025"),
       R("A year ago", memIds("timeline").filter((id) => MEM[id].label === "This time last year").map(MC)), members.find((r) => r.title === "Last Christmas")].filter(Boolean);
     if (f === "fav") return [R("Favourites", FAVOURITES.map(M), "hearted on the phone")];
@@ -1519,7 +1519,7 @@
   // story's title card). "New from Kate" stays, in pink, at the start of the quiet line.
   function storyCopy(s) {
     const from = storyFrom(s), care = s.fam === "community", nf = storyNewFrom(s);
-    const when = [s.title ? storyDate(s, s.m.slice(0, 4) !== thisYear) : s.m.slice(0, 4) !== thisYear ? s.m.slice(0, 4) : "", placeHtml(s.place)].filter(Boolean);
+    const when = [s.title ? storyDate(s, s.m.slice(0, 4) !== thisYear) : s.m.slice(0, 4) !== thisYear ? s.m.slice(0, 4) : "", s.place].filter(Boolean);
     const who = care ? TV.community : "From " + names(from);
     return '<div class="hero-title tl-title">' + storyTitle(s) + "</div>" +
       '<div class="tl-meta">' + (care ? '<div class="stack"><img src="' + A("avatar-community.svg") + '" alt=""></div>' : avStack(from)) +
@@ -1768,7 +1768,7 @@
       const photos = this.photos(), m = MEM[PL.id], prev = phaseChange(this, p, PL.phase + PL.id);
       if (PL.phase === "title") {
         p.innerHTML = '<div class="pl-photo kb kb-a" style="background-image:url(' + phSrc(photos[0]) + ')"></div><div class="pl-title-dim"></div>' +
-          '<div class="pl-title">' + kindChip(m) + "<h1>" + m.title + "</h1><p>" + [m.place ? placeHtml(m.place) : "", whenOf(m), photos.length + " photos", m.from.length ? "from " + names(m.from) : ""].filter(Boolean).join(DOT) + "</p></div>";
+          '<div class="pl-title">' + kindChip(m) + "<h1>" + m.title + "</h1><p>" + [whenOf(m), photos.length + " photos", m.from.length ? "from " + names(m.from) : ""].filter(Boolean).join(DOT) + "</p></div>";
         handoff(p, prev); return;
       }
       const ctrls = '<div class="ctrls"><div class="ring" data-f data-act="prev"><img src="' + A("icon-chev-left-39.svg") + '" alt="Previous"></div>' +
@@ -2094,7 +2094,7 @@
       if (SP.phase === "title") {
         const pill = care ? '<span class="tl-pill is-care">From ' + TV.community + "</span>" : from.length > 1 ? '<span class="tl-pill">Shared story · ' + from.length + " of the family</span>" : "";
         p.innerHTML = '<div class="pl-photo kb kb-a" style="background-image:url(' + storyCover(s) + ')"></div><div class="pl-title-dim"></div>' +
-          '<div class="pl-title tl-titlecard">' + pill + "<h1>" + storyTitle(s) + "</h1><p>" + [s.title ? storyDate(s, s.m.slice(0, 4) !== thisYear) : s.m.slice(0, 4) !== thisYear ? s.m.slice(0, 4) : "", s.tod, placeHtml(s.place)].filter(Boolean).join(DOT) + "</p>" +
+          '<div class="pl-title tl-titlecard">' + pill + "<h1>" + storyTitle(s) + "</h1><p>" + [s.title ? storyDate(s, s.m.slice(0, 4) !== thisYear) : s.m.slice(0, 4) !== thisYear ? s.m.slice(0, 4) : "", s.tod, s.place].filter(Boolean).join(DOT) + "</p>" +
           '<q class="tc-cap">' + esc(shortCap(tlParts(s)[0].cap, 90)) + "</q>" + // 29 Nov: when, where and who — and the sender's own words
           '<div class="tc-from">' + (care ? '<div class="stack"><img src="' + A("avatar-community.svg") + '" alt=""></div>' : avStack(from)) + "<span>" + (care ? TV.community : "From " + names(from)) + DOT + countLabel({ items: storyItems(s) }) + "</span></div></div>";
         handoff(p, prev); return;
