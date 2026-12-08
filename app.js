@@ -208,11 +208,10 @@
       { by: "sarah", cap: "Six candles, one big breath — happy birthday, Lily!", items: [P("photo-birthday.jpg"), P("photo-sofa-dog.jpg")] },
       { by: "ed", cap: "Cake first, presents second. Lily’s rules.", items: [P("xmas-star.jpg", "p"), P("xmas-nan-hug.jpg", "p"), P("photo-ed-1.jpg")] },
       { by: "kate", later: true, cap: "Sorry we were late — we brought extra balloons!", items: [P("xmas-presents.jpg")] }] },
-    // 8 Dec (May): only for Design options → Few photos → "1 day": all 10 October photos from one afternoon, one story.
+    // 8 Dec (May): only for Design options → Stories → One: the family's only story in the last 3 months, 5 photos.
     { id: "tl-lily-all", fewOne: true, tod: "Afternoon", m: "2026-10", d: 25, title: "Lily’s 6th birthday", c: [
-      { by: "sarah", cap: "Six candles, one big breath — happy birthday, Lily!", items: [P("photo-birthday.jpg"), P("photo-sofa-dog.jpg"), P("xmas-baking.jpg"), P("xmas-tree.jpg")] },
-      { by: "ed", cap: "Cake first, presents second. Lily’s rules.", items: [P("xmas-star.jpg", "p"), P("xmas-nan-hug.jpg", "p"), P("photo-ed-1.jpg"), P("xmas-presents.jpg")] },
-      { by: "may", cap: "Then everyone out to the lake to run it off.", items: [P("photo-kids-path.jpg"), P("photo-autumn-dog.jpg")] }] },
+      { by: "sarah", cap: "Six candles, one big breath — happy birthday, Lily!", items: [P("photo-birthday.jpg"), P("photo-sofa-dog.jpg")] },
+      { by: "ed", cap: "Cake first, presents second. Lily’s rules.", items: [P("xmas-star.jpg", "p"), P("xmas-nan-hug.jpg", "p"), P("xmas-presents.jpg")] }] },
     { id: "tl-anglesea", tod: "Afternoon", m: "2026-11", d: 15, title: "Back to Anglesea", place: "Anglesea", c: [
       { by: "may", cap: "Mum, we finally made it back to the little beach near Anglesea where you used to take us every summer. The kids built a sandcastle with a moat, Ed fell asleep under the umbrella, and we all agreed the fish and chips are still the best on the coast!", items: [P("photo-beach.jpg"), P("xmas-beach.jpg")] }] },
     { id: "tl-prize", tod: "Morning", m: "2026-11", d: 16, title: "Tom’s science prize", c: [
@@ -230,7 +229,7 @@
   // Every photo/video in a story, in order, each knowing who sent it and which part (caption) it belongs to.
   const storyItems = (s) => tlParts(s).flatMap((p, ci) => p.items.map((it) => Object.assign({}, it, { by: p.by, ci })));
   const storyFrom = (s) => [...new Set(tlParts(s).map((p) => p.by))];
-  const tlAll = () => TL_RAW.filter((s) => tlParts(s).length && (FLAGS_ON || !s.flagsDemo) && (!fewOn() || s.m === FEW_MONTH) && (fewOneOn() ? s.fewOne : !s.fewOne) && (s.fam !== "community" || isCare())).sort((a, b) => (a.m + pad2(a.d)).localeCompare(b.m + pad2(b.d)));
+  const tlAll = () => TL_RAW.filter((s) => tlParts(s).length && (FLAGS_ON || !s.flagsDemo) && (fewOn() ? s.fewOne : !s.fewOne) && (s.fam !== "community" || isCare())).sort((a, b) => (a.m + pad2(a.d)).localeCompare(b.m + pad2(b.d)));
   // First use (2 Dec, Ed): right after connecting, the moments arrive from the phone. They come newest first, so the latest are
   // there straight away and older ones fill in to the left of the timeline (the story you're on never moves). Until they're all
   // here, the timeline, and everything built from it, shows only what has arrived.
@@ -285,7 +284,7 @@
   // First use, the words (3 Dec, May chose A, Ed's line; B "on their way" and C "big screen" were the other options). Home
   // greets the person by name; a neutral line, never "Sarah sent Ed…" (whoever uploads may be the one watching, testing their
   // own TV first). The button plays what has arrived.
-  const FIRST_WORDS = { cta: "Watch While You Wait", quote: (n) => "You’ve got " + n + " family moments from " + (fewOn() && TLV.few !== "window" ? MONTHS[+FEW_MONTH.slice(5) - 1] : "the last 3 months") + "." };
+  const FIRST_WORDS = { cta: "Watch While You Wait", quote: (n) => "You’ve got " + n + " family moments from the last 3 months." };
   // 3 Dec (May): the arriving status sits above the title (chosen over the top-bar pill; ?arr=top still shows the pill)
   TLV.arrpos = q.get("arr") === "top" ? "top" : "title";
   // 8 Dec (client: in Months, you should always know which year you're in; May chose "Pinned left"): a year marker sits on
@@ -298,17 +297,16 @@
   // 3 Dec (May): Prints is hidden for now: everything you choose to watch plays Into the collage. Its code stays; PRINTS_ON = true
   // brings back the choice (review panel → Story, ?play=prints).
   const PRINTS_ON = false;
-  // 8 Dec (May): what if the family has only a few photos from the last 3 months, all in one month? The case to look at:
-  // 10 photos, all from October 2026 (first use and after). Three ways to show it, to compare (Design options → Few photos):
-  // "window": the whole 3 months on the line (August and September empty and dim, October with its stories), so it matches
-  // the words "from the last 3 months". "month": just October on the line, and the words say "from October". "days": just
-  // October, its stories spread out by day ("4 Oct", "12 Oct", "25 Oct"), and the words say "from October". "off": the usual
-  // 100 photos over 3 months. And how many days the 10 photos come from ("fewn", May 8 Dec: "what if there is only one
-  // story?"): "three" (4, 12 and 25 Oct: three stories) or "one" (all on 25 Oct: one story, "tl-lily-all").
-  TLV.few = pick("few", "tlfew", "off", ["off", "window", "month", "days"]);
-  TLV.fewn = pick("fewn", "tlfewn", "three", ["three", "one"]);
-  const FEW_MONTH = "2026-10", fewOn = () => TLV.few !== "off", fewOneOn = () => fewOn() && TLV.fewn === "one";
-  Object.defineProperty(FIRST, "total", { get: () => (fewOn() ? 10 : 100) });
+  // 8 Dec (May): the first upload covers the last 3 months, and it must work the same however much the family has, so the
+  // engineers have one rule. Two cases to compare (Design options → Stories): "off", lots of stories (the usual 100 photos);
+  // "one", a single story in the 3 months (5 photos, Lily's 6th birthday, 25 Oct). Either way the line shows the 3 months
+  // (September, October, November), the empty ones dim. A single small card on a short line looked lost, so three looks for
+  // it ("onelook"): "card" the usual card, the 3 months spread across the line; "stack" the story's other photos fanned out
+  // behind its card; "collage" one wider card with all its photos in it.
+  TLV.few = pick("few", "tlfew", "off", ["off", "one"]);
+  TLV.onelook = pick("onelook", "tlonelook", "stack", ["card", "stack", "collage"]);
+  const fewOn = () => TLV.few !== "off", oneLook = () => (fewOn() ? TLV.onelook : "");
+  Object.defineProperty(FIRST, "total", { get: () => (fewOn() ? 5 : 100) });
   TLV.play = PRINTS_ON ? pick("play", "tlplay", "into", ["into", "prints"]) : "into";
   // 7 Dec (client: "confirm how long each photo stays on screen"; May chose after testing 6–12 s and 10–20 s): a story's or a
   // memory's photo 8 s, the finished collage 15 s. The switches to try others are gone.
@@ -1127,10 +1125,9 @@
   const tlTitle = () => (isCare() ? "Margaret’s timeline" : "The Johnsons’ timeline");
   function tlMonths() { // every month from the first story to this month, so empty months still show on the line
     const ss = tlStories(); if (!ss.length) return [];
-    if (fewOn() && TLV.few !== "window") return [...new Set(ss.map((s) => s.m))]; // just the month(s) with photos
     const out = []; let [y, m] = ss[0].m.split("-").map(Number);
-    if (fewOn()) [y, m] = [2026, 8]; // the whole 3 months (Aug – Oct), even before the first photo
-    const [ey, em] = fewOn() ? [2026, 10] : THIS_MONTH.split("-").map(Number);
+    if (fewOn()) [y, m] = [2026, 9]; // one story: still the whole 3 months (Sep – Nov), even before and after it
+    const [ey, em] = THIS_MONTH.split("-").map(Number);
     while (y < ey || (y === ey && m <= em)) { out.push(y + "-" + pad2(m)); m++; if (m > 12) { m = 1; y++; } }
     return out;
   }
@@ -1193,14 +1190,16 @@
           '><div class="scrim"></div><b>' + it.y + "</b><span>" + list.length + (list.length === 1 ? " story" : " stories") + '</span></div><i class="tl-dot"></i></div></div><div class="tl-mlabel">' + it.y + "</div></div>";
       }).join("");
     } else {
-      const ss = tlStories(), months = tlMonths(), dayKey = (s) => s.m + "-" + pad2(s.d);
-      const groups = TLV.few === "days" ? [...new Set(ss.map(dayKey))].map((k) => ({ m: k.slice(0, 7), list: ss.filter((s) => dayKey(s) === k), lbl: +k.slice(8) + " " + MONTHS[+k.slice(5, 7) - 1].slice(0, 3) }))
-        : months.map((mo) => ({ m: mo, list: ss.filter((s) => s.m === mo), lbl: MONTHS[+mo.slice(5) - 1].slice(0, 3) })); // "days": a stop for each day with photos
+      const ss = tlStories(), months = tlMonths(), look = oneLook();
+      const groups = months.map((mo) => ({ m: mo, list: ss.filter((s) => s.m === mo), lbl: MONTHS[+mo.slice(5) - 1].slice(0, 3) }));
       html = groups.map((g, gi) => {
         const mo = g.m, inMonth = g.list; // (30 Nov: the "Sarah and Ed joined" markers on the line were removed)
         const cards = inMonth.map((s) => {
           const shared = storyFrom(s).length > 1, nf = storyNewFrom(s), vid = storyItems(s).some((x) => x.type === "video");
-          return '<div class="tl-story' + (shared ? " is-shared" : "") + '"><div' + at(ST(s.id), c++, "tl-thumb", ' style="background-image:url(' + storyCover(s) + ')"') + ">" +
+          const cover = storyCover(s), rest = storyItems(s).map((x) => x.poster || x.src).filter((u) => u !== cover);
+          const mosaic = look === "collage" ? '<div class="tl-mosaic">' + [cover, ...rest].slice(0, 5).map((u) => '<i style="background-image:url(' + u + ')"></i>').join("") + "</div>" : "";
+          const peeks = look === "stack" ? rest.slice(0, 4).map((u, i) => '<div class="tl-thumb tl-peek" data-pk="' + [-1, 1, -2, 2][i] + '" style="background-image:url(' + u + ')"></div>').join("") : ""; // behind the card, not focusable
+          return '<div class="tl-story' + (shared ? " is-shared" : "") + '">' + peeks + '<div' + at(ST(s.id), c++, "tl-thumb" + (mosaic ? " is-mosaic" : ""), ' style="background-image:url(' + cover + ')"') + ">" + mosaic +
             (nf ? '<span class="pill-new">New</span>' : "") + (vid ? '<span class="tl-vid"><img src="' + A("icon-play.svg") + '" alt=""></span>' : "") + '</div><i class="tl-dot"></i></div>';
         }).join("");
         const yr = mo.slice(0, 4), newYear = gi > 0 && mo.endsWith("-01") && groups[gi - 1].m !== mo; // a marker only where the year changes: the pinned year already names the start (8 Dec: with one story the line is short, and "2026" showed twice)
@@ -1211,7 +1210,7 @@
     }
     const pin = TLV.view !== "years" ?'<div class="tl-pinyear" id="tlPinYear"></div>' : ""; // the year you're on, pinned at the far left
     // the month's name huge and faint behind; no playhead arrow (3 Dec, May: it pointed into the centre card; the big pink dot marks the place)
-    return '<section class="row row-timeline look-playdepth" data-row="' + ri + '"><div class="tl-ghost" id="tlGhost"></div>' +
+    return '<section class="row row-timeline look-playdepth' + (oneLook() ? " is-one one-" + oneLook() : "") + '" data-row="' + ri + '"><div class="tl-ghost" id="tlGhost"></div>' +
       '<div class="tl-tilt"><div class="tiles tl-tiles"><div class="tl-line"><i class="tl-fill" id="tlFill"></i></div>' + html + "</div></div>" + pin + "</section>";
   }
   // The strip's real length (the last month's right edge; scrollWidth would include the line running off-screen)
@@ -1248,6 +1247,9 @@
     const first = !tiles.dataset.pd; tiles.dataset.pd = "1";
     $$(".tl-thumb", tiles).forEach((t) => {
       const st = t.closest(".tl-story"), home = st.offsetLeft + st.offsetWidth / 2; // where it would sit, over its dot
+      if (t.dataset.pk) { const k = +t.dataset.pk, ak = Math.abs(k); // one story's own photos, fanned out behind its card (8 Dec)
+        t.style.setProperty("--dx", Math.round(fx - home + k * 120) + "px"); t.style.setProperty("--tz", -110 * ak + "px"); t.style.setProperty("--ry", -Math.sign(k) * 22 + "deg");
+        t.style.setProperty("--op", String(1 - ak * 0.2)); t.style.zIndex = 30 - ak; if (first) t.style.transition = "none"; return; }
       const d = +t.dataset.c - fc, a = Math.abs(d), s = Math.sign(d);
       const x = a ? s * (250 + (a - 1) * 96) : 0; // Depth's spacing, opened up a little (3 Dec, May): 250 to the first neighbour, then 96 a step
       t.style.setProperty("--dx", Math.round(fx + x - home) + "px");
@@ -2840,7 +2842,7 @@
   setInterval(() => $$("[data-clock]", stage).forEach((el) => (el.textContent = timeLabel(new Date()) + DOT + TV.name)), 10000);
 
   /* ================= Review panel ================= */
-  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.play !== "into" ? "play=" + TLV.play : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : "", fewOn() ? "few=" + TLV.few : "", fewOneOn() ? "fewn=one" : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
+  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.play !== "into" ? "play=" + TLV.play : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : "", fewOn() ? "few=one&onelook=" + TLV.onelook : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
   // This TV: two side-by-side buttons, Home (Lisa's TV) and Care Home (Margaret's TV)
   const tvSeg = $("#tvkind");
   const showTv = () => $$("#tvkind [data-tv]").forEach((b) => { const on = b.dataset.tv === TV.kind; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); });
@@ -2863,14 +2865,13 @@
       ["into", "Zoom into the collage", "Stories, Play the timeline and memories (not a single moment): each photo comes in full screen (portraits two or three side by side), then zooms out into its place in a collage that fills the screen; the whole collage holds at the end. Ed and Peter, 3 Dec.", "Into the collage"],
       ["prints", "Prints", "Stories, Play the timeline and memories (not a single moment): the first photo comes in full screen, the second, third… land as prints over it; a collage at the end.", "Prints"]] },
   ] : [], [
-    { key: "few", store: "tlfew", title: "Only 10 photos, all in October (May, 8 Dec)", to: "arriving", items: [
-      ["off", "The usual first use", "100 photos over the last 3 months.", "Off"],
-      ["window", "Whole 3 months", "10 photos, all in October. The line shows August, September and October: the empty months dim, October with its stories. Words: “10 family moments from the last 3 months.”", "3 months"],
-      ["month", "Just October", "10 photos, all in October. The line shows October only. Words: “10 family moments from October.”", "October"],
-      ["days", "October, day by day", "10 photos, all in October. The line shows October's days with photos (4 Oct, 12 Oct, 25 Oct). Words: “10 family moments from October.”", "Days"]] },
-    { key: "fewn", store: "tlfewn", when: fewOn, title: "How many days the 10 photos are from", to: "arriving", items: [
-      ["three", "3 days", "4, 12 and 25 October: three stories on the line.", "3 days"],
-      ["one", "1 day", "All 10 on 25 October (Lily’s birthday): one story on the line.", "1 day"]] },
+    { key: "few", store: "tlfew", title: "Stories in the last 3 months (May, 8 Dec)", to: "arriving", items: [
+      ["off", "Lots of stories", "The usual first use: 100 photos, many stories over the 3 months.", "Lots"],
+      ["one", "Only one story", "5 photos from one afternoon (Lily’s 6th birthday, 25 Oct), nothing else in the 3 months. The line still shows September, October and November.", "One"]] },
+    { key: "onelook", store: "tlonelook", when: fewOn, title: "How one story looks", to: "arriving", items: [
+      ["card", "Card", "The usual card; the 3 months spread across the line so it doesn’t look lost.", "Card"],
+      ["stack", "Stack", "Its other photos fanned out behind the card, so you can see there’s more inside.", "Stack"],
+      ["collage", "Collage", "One wider card with all 5 photos in it.", "Collage"]] },
   ]); // 8 Dec (May): the Places flag badge and background removed (neither liked). 8 Dec (May): the year on the timeline chosen (Pinned left), its switch removed. 7 Dec (May): story timing chosen (8 s / 15 s), its switches removed. 3 Dec (May): the Timeline look option is gone (Playhead + Depth is the timeline), and Prints is hidden for now
   const optsEl = $("#opts"), optsPanel = $("#optsPanel");
   // 30 Nov: the pill shows one small button per group (what's picked now). A button opens just that group above it;
@@ -2884,7 +2885,7 @@
         g.items.map(([v, name, sub, short]) => '<button type="button" class="opts-chip" role="radio" title="' + esc(name + ": " + sub) + '" aria-checked="' + (TLV[g.key] === v) + '" data-opt="' + g.key + '" data-v="' + v + '">' + (short || name) + "</button>").join("") +
         '</div><p class="opts-desc">' + on[2] + "</p>"; }).join("");
     $("#optsNow").innerHTML = OPTS.filter((g) => !g.when || g.when()).map((g) => { const on = g.items.find(([v]) => v === TLV[g.key]) || g.items[0];
-      const label = g.key === "photo" ? "Photo: " + on[3] : g.key === "collage" ? "Collage: " + on[3] : g.key === "look" ? "Timeline look" : g.key === "play" ? "Story: " + on[3] : g.key === "few" ? "Few photos: " + on[3] : g.key === "fewn" ? "From " + on[3] : on[3] || on[1]; // the first button names its group (the looks are less obvious than the rest)
+      const label = g.key === "photo" ? "Photo: " + on[3] : g.key === "collage" ? "Collage: " + on[3] : g.key === "look" ? "Timeline look" : g.key === "play" ? "Story: " + on[3] : g.key === "few" ? "Stories: " + on[3] : g.key === "onelook" ? "Look: " + on[3] : on[3] || on[1]; // the first button names its group (the looks are less obvious than the rest)
       return '<button type="button" class="opts-pick" data-group="' + g.key + '" aria-pressed="' + (!optsPanel.hidden && optsOnly === g.key) + '" title="' + esc(g.title + ": " + on[1]) + '">' + label + "</button>"; }).join("");
   }
   const showOpts = (on, only = null) => { if (!optsEl) return; optsOnly = on ? only : null; optsPanel.hidden = !on; optsEl.classList.toggle("is-open", on); drawOpts(); };

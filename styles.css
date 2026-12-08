@@ -1194,3 +1194,14 @@ body.bare .viewport { left: 0 !important; }
 
 /* ---------- 7 Dec (client): from the title card to the first photo, a soft crossfade with a slight zoom (stories, memories, moments) ---------- */
 .pl-handoff { position: absolute; inset: 0; z-index: 40; pointer-events: none; transform-origin: 50% 50%; } /* the fades are script animations (handoff in app.js) */
+/* 8 Dec (May): only one story in the last 3 months (Design options → Stories → One). The 3 months spread across the line, so
+   one card doesn't sit on a stub of line; "stack" fans the story's other photos out behind its card; "collage" is one wider
+   card with all its photos in it. */
+.row-timeline.is-one .tl-month { min-width: 380px; }
+.row-timeline.is-one .tl-story { position: relative; }
+.tlhome .row-timeline.look-playdepth .tl-peek { position: absolute; left: 50%; top: 0; margin-left: -132px; pointer-events: none; }
+.tlhome .row-timeline.look-playdepth .tl-thumb.is-mosaic { width: 440px; margin: 0 -145px; background: #1d1626; }
+.tl-mosaic { position: absolute; inset: 0; display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 3px; }
+.tl-mosaic i { background: center/cover no-repeat; }
+.tl-mosaic i:first-child { grid-row: span 2; }
+.tlhome .row-timeline.look-playdepth .tl-story.is-shared .tl-peek { border-color: rgba(255,255,255,.22); } /* the story's own photos: no pink ring, so they don't read as more stories */
