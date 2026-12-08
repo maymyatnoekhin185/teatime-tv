@@ -2738,9 +2738,47 @@
     if (screen.mount) screen.mount(arg);
     if (!focused) { const f = $("#first", stage) || focusables()[0]; if (f) setFocus(f); }
     if (pendingToast) { simpleToast.apply(null, pendingToast); pendingToast = null; }
-    $$(".review a").forEach((a) => a.classList.toggle("is-current", a.getAttribute("href") === location.hash));
+    markReviewNav();
     resetIdle();
   }
+  // 8 Dec (May): the review panel arranged like the mobile prototype's: journey sections that fold, a count on each, a search,
+  // Open All. The link for the screen you're on is marked and its section opens by itself (a screen without its own link
+  // keeps the last mark).
+  const reviewNav = document.querySelector(".review");
+  let reviewMarked = null;
+  function markReviewNav() {
+    if (!reviewNav) return;
+    const links = [...reviewNav.querySelectorAll(".flow-sec a")], cur = links.find((a) => a.getAttribute("href") === location.hash) || reviewMarked;
+    reviewMarked = cur;
+    links.forEach((a) => a.classList.toggle("is-current", a === cur));
+    reviewNav.querySelectorAll(".flow-sec").forEach((s) => s.classList.toggle("has-current", !!cur && s.contains(cur)));
+    const sec = cur && cur.closest(".flow-sec"), search = reviewNav.querySelector("[data-nav-search]");
+    if (sec && !(search && search.value)) sec.open = true;
+  }
+  (function initReviewNav() {
+    if (!reviewNav) return;
+    const secs = [...reviewNav.querySelectorAll(".flow-sec")], search = reviewNav.querySelector("[data-nav-search]"), allBtn = reviewNav.querySelector("[data-nav-all]"), none = reviewNav.querySelector("[data-nav-none]");
+    const items = (sec) => [...sec.querySelectorAll(":scope > a, :scope > button")];
+    secs.forEach((sec) => { const n = items(sec).length; if (n) sec.querySelector("summary").insertAdjacentHTML("beforeend", '<span class="flow-sec-count">' + n + "</span>"); });
+    const syncAll = () => { allBtn.textContent = secs.every((s) => s.open) ? "Close All" : "Open All"; };
+    allBtn.addEventListener("click", () => { const open = allBtn.textContent === "Open All"; secs.forEach((s) => (s.open = open)); syncAll(); });
+    secs.forEach((s) => s.addEventListener("toggle", syncAll));
+    let before = null; // search: the words or the link; sections with a match open, and close again when the search is cleared
+    search.addEventListener("input", () => {
+      const q = search.value.trim().toLowerCase(); if (q && !before) before = secs.map((s) => s.open);
+      let any = false;
+      secs.forEach((sec, i) => {
+        let hits = 0;
+        items(sec).forEach((a) => { const hit = !q || (a.textContent + " " + (a.getAttribute("href") || "")).toLowerCase().includes(q); a.hidden = !hit; hits += hit; });
+        const kids = items(sec).length; sec.classList.toggle("is-miss", !!q && (!kids || !hits));
+        if (q) sec.open = hits > 0; else if (before) sec.open = before[i];
+        if (hits) any = true;
+      });
+      if (!q) before = null;
+      none.hidden = !q || any; syncAll();
+    });
+    markReviewNav();
+  })();
   window.addEventListener("hashchange", render);
 
   /* ================= Input ================= */

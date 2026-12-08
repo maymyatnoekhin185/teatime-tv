@@ -10,17 +10,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Poppins:wght@400;600&family=Rubik:wght@400;500&family=Caveat:wght@600&family=DM+Serif+Display&display=swap" rel="stylesheet">
   <!-- ?v= : bump on every publish so browsers fetch the new files instead of a cached copy (Pages caches for 10 min) -->
-  <link rel="stylesheet" href="styles.css?v=2026-12-07a">
+  <link rel="stylesheet" href="styles.css?v=2026-12-08a">
   <link rel="stylesheet" href="opening.css?v=2026-12-07b">
   <script src="opening.js?v=2026-12-07b" defer></script>
-  <script src="app.js?v=2026-12-07a" defer></script>
+  <script src="app.js?v=2026-12-08a" defer></script>
 </head>
 <body>
 
-  <!-- Review aid: jump to any screen, simulate the phone (not part of the TV UI) -->
+  <!-- Review aid: jump to any screen, simulate the phone (not part of the TV UI). 8 Dec (May): arranged like the mobile
+       prototype's: sections in journey order (the same order as the Figma file), a search, Open All, the one you're on opens. -->
   <nav class="review" aria-label="Screens and scenarios">
     <div class="review-head">
-      <p class="review-title">TeaTime TV · design review</p>
+      <p class="review-title">TeaTime TV</p>
+      <button class="flow-nav-all" type="button" data-nav-all>Open All</button>
       <button class="review-toggle" type="button" aria-label="Hide panel" title="Hide panel">‹</button>
     </div>
     <div class="review-body">
@@ -28,56 +30,101 @@
         <button type="button" data-tv="home" title="Lisa’s TV, at home">Home</button>
         <button type="button" data-tv="care" title="Margaret’s TV, at a care home">Care Home</button>
       </div>
-      <a href="review.html" target="_blank" rel="noopener">Ed’s feedback, 2 Dec: what changed ↗</a>
-      <p class="review-group">Family timeline (new)</p>
-      <a href="#story/tl-lily">Watch a shared story (3 people)</a>
-      <a href="#story/tl-drawing">Three portraits, then a video</a>
-      <a href="#story/tl-xmas">Christmas: every layout</a>
-      <a href="#story/tl-anglesea">Longest caption, typed out</a>
-      <a href="#story/all">Play the timeline</a>
-      <p class="review-group">Memories</p>
-      <a href="#home">Home (a rail for each kind)</a>
-      <a href="#memories">All memories</a>
-      <a href="#moment/m-bulk">Sarah’s 100 photos, opened</a>
-      <a href="#play/tl-six">Play a story memory</a>
-      <a href="#play/ev-xmas">Play an event memory</a>
-      <p class="review-group">Set up</p>
-      <a href="#splash">1 · Opening (the app’s logo, then bursts)</a>
-      <a href="#connect">2 · Scan to send photos (QR)</a>
-      <a href="#code">3 · Got a code from family?</a>
-      <a href="#name">4 · Who’s watching? (their name)</a>
-      <a href="#arriving">5 · Home, first use: moments arriving</a>
-      <p class="review-group">Watching</p>
-      <a href="#viewer/m-cake">6 · Landscape photo</a>
-      <a href="#viewer/m-drawing">6p · Portrait photo</a>
-      <a href="#viewer/m-ed-video">6v · Landscape video</a>
-      <a href="#viewer/m-vid-p">6vp · Portrait video</a>
-      <a href="#viewer/m-mix">6m · Mixed: photos + videos, both shapes</a>
-      <a href="#viewer/m-shapes">6s · Every photo shape (16:9 → panorama)</a>
-      <a href="#viewer/m-long-l">6L · Longest caption, landscape</a>
-      <a href="#viewer/m-long-p">6Lp · Longest caption, portrait</a>
-      <a href="#ambient">8 · Memory wall: the family’s</a>
-      <a href="#ambient/ev-xmas">8b · Memory wall: a memory’s own</a>
-      <a href="#ambient/m-bulk">8c · Memory wall: an upload’s own (100 photos)</a>
-      <a href="#ambient/m-cake">8d · Memory wall: an upload of one photo</a>
-      <a href="#thistv">9 · This TV</a>
-      <a href="#family/johnsons">9a · The Johnsons</a>
-      <p class="review-group">Simulate</p>
-      <button type="button" data-sim="paired">Phone scanned the QR</button>
-      <button type="button" data-sim="newmoment">New moment from Tom</button>
-      <button type="button" data-sim="newmemory">AI made a new memory</button>
-      <button type="button" data-sim="live">Live: a message from the family</button>
-      <button type="button" data-sim="livebusy">Live: a busy family chat (10 messages)</button>
-      <button type="button" data-sim="kate">Kate joins and adds her photos</button>
-      <button type="button" data-sim="reset">Reset (TV not connected)</button>
-      <p class="review-group">Remote</p>
-      <dl class="review-keys">
-        <dt>Arrows</dt><dd>D-pad</dd>
-        <dt>Enter</dt><dd>OK</dd>
-        <dt>Esc</dt><dd>Back</dd>
-        <dt>0–9</dt><dd>Code digits</dd>
-      </dl>
-      <p class="review-note">Right family code: 2580</p>
+      <input class="flow-nav-search" type="search" placeholder="Find a screen" aria-label="Find a screen" data-nav-search autocomplete="off" spellcheck="false">
+      <p class="flow-nav-none" data-nav-none hidden>No screen matches.</p>
+
+      <details class="flow-sec">
+        <summary><span class="flow-sec-num">1</span>The TV opens</summary>
+        <a href="#splash">Opening: the logo, then butterflies</a>
+      </details>
+
+      <details class="flow-sec">
+        <summary><span class="flow-sec-num">2</span>Connect the TV</summary>
+        <a href="#connect">Scan to send photos (QR)</a>
+        <a href="#code">Got a code from family?</a>
+      </details>
+
+      <details class="flow-sec">
+        <summary><span class="flow-sec-num">3</span>Who’s watching?</summary>
+        <a href="#name">The TV names itself</a>
+      </details>
+
+      <details class="flow-sec">
+        <summary><span class="flow-sec-num">4</span>First use</summary>
+        <a href="#arriving">Home while the moments arrive</a>
+      </details>
+
+      <details class="flow-sec">
+        <summary><span class="flow-sec-num">5</span>Home</summary>
+        <a href="#home">The family timeline and rails</a>
+        <a href="#memories">All memories</a>
+        <a href="#moment/m-bulk">Sarah’s 100 photos, opened</a>
+      </details>
+
+      <details class="flow-sec">
+        <summary><span class="flow-sec-num">6</span>Stories and memories</summary>
+        <a href="#story/all">Play the timeline</a>
+        <a href="#story/tl-lily">A shared story (3 people)</a>
+        <a href="#story/tl-drawing">Three portraits, then a video</a>
+        <a href="#story/tl-xmas">Christmas: every layout</a>
+        <a href="#story/tl-anglesea">Longest caption, typed out</a>
+        <a href="#play/tl-six">A story memory</a>
+        <a href="#play/ev-xmas">An event memory</a>
+      </details>
+
+      <details class="flow-sec">
+        <summary><span class="flow-sec-num">7</span>Moments</summary>
+        <a href="#viewer/m-cake">Landscape photo</a>
+        <a href="#viewer/m-drawing">Portrait photo</a>
+        <a href="#viewer/m-ed-video">Landscape video</a>
+        <a href="#viewer/m-vid-p">Portrait video</a>
+        <a href="#viewer/m-mix">Mixed: photos and videos, both shapes</a>
+        <a href="#viewer/m-shapes">Every photo shape (16:9 to panorama)</a>
+        <a href="#viewer/m-long-l">Longest caption, landscape</a>
+        <a href="#viewer/m-long-p">Longest caption, portrait</a>
+      </details>
+
+      <details class="flow-sec">
+        <summary><span class="flow-sec-num">8</span>Live<span class="flow-sec-note">after 14 Dec</span></summary>
+        <button type="button" data-sim="live">A message from the family</button>
+        <button type="button" data-sim="livebusy">A busy family chat (10 messages)</button>
+      </details>
+
+      <details class="flow-sec">
+        <summary><span class="flow-sec-num">9</span>Left alone: the memory wall</summary>
+        <a href="#ambient">The family’s</a>
+        <a href="#ambient/ev-xmas">A memory’s own</a>
+        <a href="#ambient/m-bulk">An upload’s own (100 photos)</a>
+        <a href="#ambient/m-cake">An upload of one photo</a>
+      </details>
+
+      <details class="flow-sec">
+        <summary><span class="flow-sec-num">10</span>This TV</summary>
+        <a href="#thistv">This TV</a>
+        <a href="#family/johnsons">The Johnsons</a>
+      </details>
+
+      <details class="flow-sec">
+        <summary><span class="flow-sec-num">✦</span>Simulate the phone</summary>
+        <button type="button" data-sim="paired">Phone scanned the QR</button>
+        <button type="button" data-sim="newmoment">New moment from Tom</button>
+        <button type="button" data-sim="newmemory">AI made a new memory</button>
+        <button type="button" data-sim="kate">Kate joins and adds her photos</button>
+        <button type="button" data-sim="reset">Reset (TV not connected)</button>
+      </details>
+
+      <details class="flow-sec">
+        <summary><span class="flow-sec-num">⌨</span>Remote</summary>
+        <dl class="review-keys">
+          <dt>Arrows</dt><dd>D-pad</dd>
+          <dt>Enter</dt><dd>OK</dd>
+          <dt>Esc</dt><dd>Back</dd>
+          <dt>0–9</dt><dd>Code digits</dd>
+        </dl>
+        <p class="review-note">Right family code: 2580</p>
+      </details>
+
+      <a class="review-ext" href="review.html" target="_blank" rel="noopener">Ed’s feedback, 2 Dec: what changed ↗</a>
     </div>
   </nav>
   <button class="review-show" type="button" aria-label="Show panel" title="Show panel">›</button>
