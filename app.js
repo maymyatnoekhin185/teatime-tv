@@ -303,7 +303,7 @@
   // (September, October, November), the empty ones dim. May, 8 Dec: one card on its own isn't good, but nothing tried for
   // it has worked yet: Stack (photos fanned out behind the card) looked like more stories you can't reach, Collage didn't
   // work, and its photos as the cards broke the rule (May, 8 Dec: lots of stories show one card
-  // each, so one story must too). Chosen (May, 8 Dec): the Today card. The line always ends with it, in both cases (TODAY_CARD below).
+  // each, so one story must too). The timeline stays one card per story in both cases until a way that works for both is chosen.
   TLV.few = pick("few", "tlfew", "off", ["off", "one"]);
   const fewOn = () => TLV.few !== "off";
   Object.defineProperty(FIRST, "total", { get: () => (fewOn() ? 5 : 100) });
@@ -566,20 +566,6 @@
     key(k) { return k === "back"; }, // first screen: Back does nothing
   };
 
-  // 8 Dec (May): the Today card at the end of the timeline opens this: the code to send photos to this TV, big enough to scan
-  // from the sofa. Back (or the button) returns to the timeline, on the Today card.
-  S.send = {
-    html: () =>
-      '<div class="scr">' + glows + topbarCompact +
-      '<div class="qr-card connect-qr"><img src="' + A("qr-card.svg") + '" alt="QR code to send photos to this TV"></div>' +
-      '<div class="setup-copy" style="width:1000px;gap:56px">' +
-      '<div><div class="t-hero" style="width:860px">Send photos to this TV</div>' +
-      '<p class="t-body muted" style="font-size:36px;line-height:44px;margin:28px 0 0">Point your phone camera at the code. Your photos land at the end of the timeline.</p></div>' +
-      '<div><span class="btn" data-f data-act="home" id="first">Back to the Timeline</span></div></div></div>',
-    act(a) { if (a === "home") go("home"); },
-    key(k) { if (k === "back") { go("home"); return true; } },
-  };
-
   // "Got a code from family?": when the family isn't in front of this TV, the phone sends a set-up message with a 4-digit
   // PIN for the TV (Figma flow B5 → B6). Typing it here connects this TV to that family. The 4th digit checks it — no Submit to find.
   const CODE_OK = "2580", CODE_LEN = 4;
@@ -837,13 +823,6 @@
         this.lastHero = k;
         clearInterval(this.pv); clearTimeout(this.pvT); this.stopStoryHero();
         if (it.t === "story" || it.t === "year") return this.storyHero(it);
-        if (it.t === "today") { // the Today card: the newest story stays behind, the words say how to add more
-          const s = tlStories().slice(-1)[0]; if (s) this.bg(storyCover(s));
-          const copy = $("#heroCopy", stage); copy.classList.add("tl-copy");
-          copy.innerHTML = (cfg.copyTop ? cfg.copyTop() : "") + '<div class="hero-title tl-title">Today</div><div class="tl-meta"><span class="sep">' + TV.name + DOT + "Send photos to this TV</span></div>" +
-            '<div class="hero-quote is-caption">Scan the code with your phone. New photos land right here.</div>';
-          $("#heroDots", stage).style.visibility = "hidden"; return;
-        }
         const h = heroFor(it);
         this.bg(h.bg[0], h.portrait);
         // Memories preview themselves: after a moment the background starts stepping through their photos.
@@ -969,7 +948,6 @@
     // Timeline Home
     const redraw = (focusKey) => { if (focused) focused.classList.remove("is-focus"); focused = null; st.focusId = focusKey; rerender(); };
     if (it.t === "story") return playStory(it.id, { route: back, key: scr.sname });
-    if (it.t === "today") return go("send"); // the Today card: the big code to send photos
     if (it.t === "year") { TLV.view = "months"; const ys = tlStories().filter((s) => s.m.startsWith(it.y)); return redraw("st:" + ys[ys.length - 1].id); } // a year opens on its newest story
     if (it.t === "tlbtn") {
       const tr = tlRowOf(scr);
@@ -1052,9 +1030,6 @@
 
   /* ----- Timeline Home (25 Nov): the family timeline first, then Show chips and the rails ----- */
   const ST = (id) => ({ t: "story", id, key: "st:" + id });
-  // 8 Dec (May): the timeline always ends with Today, a card that says how to add more (a small code; OK opens it big). In
-  // both cases, lots of stories or only one, so a family with one story doesn't see one card alone on the line. Not a story.
-  const TODAY_CARD = { t: "today", key: "tl:today" };
   const SHOW = [["all", "All"], ["people", "People"], ["years", "Years"], ["month", "Month"], ["events", "Events"], ["places", "Places"], ["lastyear", "This Time Last Year"], ["fav", "Favourites"]];
   /* ----- For you (30 Nov, an option): what matters to the person watching, right now ----- */
   // Up to three stories (two on a care TV), each with its reason instead of a rank (family moments are never numbered).
@@ -1178,8 +1153,8 @@
   }
   function tlHomeRows() {
     const ss = tlStories();
-    const timeline = (TLV.view === "years" ? tlYears().map((y) => ({ t: "year", y, key: "yr:" + y }))
-      : ss.map((s) => ST(s.id))).concat(ss.length ? [TODAY_CARD] : []); // the line always ends with Today (8 Dec)
+    const timeline = TLV.view === "years" ? tlYears().map((y) => ({ t: "year", y, key: "yr:" + y }))
+      : ss.map((s) => ST(s.id));
     const n = ss.length, people = [...new Set(ss.flatMap(storyFrom))].filter((p) => !["activities", "priya"].includes(p)).length;
     const ok = (r) => r && r.items && r.items.length;
     // 30 Nov (calmer, after Netflix's thinking): one obvious button under the story. 1 Dec (May): Months · Years sits beside it,
@@ -1209,7 +1184,7 @@
     if (r.type !== "timeline") return null;
     let c = 0, html = "";
     if (TLV.view === "years") {
-      html = r.items.filter((it) => it.t === "year").map((it) => { // (Today is drawn after the years)
+      html = r.items.map((it) => {
         const list = tlStories().filter((s) => s.m.startsWith(it.y)), cover = storyCover(list.slice().sort((a, b) => storyFrom(b).length - storyFrom(a).length)[0]);
         return '<div class="tl-month tl-yearcol" data-m="' + it.y + '"><div class="tl-stories"><div class="tl-story"><div' + at(it, c++, "tl-thumb tl-yearcard", ' style="background-image:url(' + cover + ')"') +
           '><div class="scrim"></div><b>' + it.y + "</b><span>" + list.length + (list.length === 1 ? " story" : " stories") + '</span></div><i class="tl-dot"></i></div></div><div class="tl-mlabel">' + it.y + "</div></div>";
@@ -1230,10 +1205,6 @@
           '<div class="tl-month' + (inMonth.length ? "" : " is-empty") + '" data-m="' + mo + '"><div class="tl-stories">' + (cards || '<div class="tl-story tl-gap"><i class="tl-dot"></i></div>') + '</div><div class="tl-mlabel">' + lbl + "</div></div>";
       }).join("");
     }
-    const tday = r.items[r.items.length - 1];
-    if (tday && tday.t === "today") { const lastM = TLV.view === "years" ? (tlYears().slice(-1)[0] || thisYear) : (tlMonths().slice(-1)[0] || THIS_MONTH);
-      html += '<div class="tl-month tl-todaymo" data-m="' + lastM + '"><div class="tl-stories"><div class="tl-story tl-today-slot"><div' + at(tday, c++, "tl-thumb tl-today") + '>' +
-        '<span class="tl-tqr"><img src="' + A("qr-card.svg") + '" alt=""></span><span class="tl-tcopy"><b>Today</b><span>Send photos to this TV</span></span></div><i class="tl-dot"></i></div></div><div class="tl-mlabel">Today</div></div>'; }
     const pin = TLV.view !== "years" ?'<div class="tl-pinyear" id="tlPinYear"></div>' : ""; // the year you're on, pinned at the far left
     // the month's name huge and faint behind; no playhead arrow (3 Dec, May: it pointed into the centre card; the big pink dot marks the place)
     return '<section class="row row-timeline look-playdepth" data-row="' + ri + '"><div class="tl-ghost" id="tlGhost"></div>' +
@@ -1315,7 +1286,7 @@
   }
   function cineStep(d) {
     const scr = S.home, tr = tlRowOf(scr), st = lstate("home"); if (tr < 0) return stopCinema();
-    const n = scr.rows[tr].items.filter((x) => x.t !== "today").length, col = (st.cols[tr] || 0) + d; // Today isn't a story: it stops before it
+    const n = scr.rows[tr].items.length, col = (st.cols[tr] || 0) + d;
     if (col >= n) return stopCinema(); // the newest story has had its turn: it stops there
     CINE.last = performance.now();
     AUTO.moving = true; setFocus(scr.el(tr, Math.max(0, col))); AUTO.moving = false;
@@ -1342,14 +1313,14 @@
     if (tr < 0 || st.row !== tr || st.onChip || st.onTabs || $(".dialog-back", stage)) return; // only while you're on the timeline itself
     if (now - AUTO.last < AUTO.wait) return;
     if (!AUTO.cinema) setCinema(true);
-    const n = scr.rows[tr].items.filter((x) => x.t !== "today").length; // (not Today)
+    const n = scr.rows[tr].items.length;
     if (now - AUTO.lastStep < 8000 * PACE()) return;
     AUTO.lastStep = now;
     const next = scr.el(tr, ((st.cols[tr] || 0) + 1) % n);
     if (next) { AUTO.moving = true; setFocus(next); AUTO.moving = false; }
   }
   const TL_HOME = railScreen("home", { chip: true, home: true, tl: true, pin: (scr) => tlRowOf(scr), base: 554, rows: tlHomeRows, rowHtml: tlRowHtml, afterLayout: tlAfterLayout,
-    land(scr, st) { const tr = tlRowOf(scr); if (tr < 0) return; st.row = tr; st.cols[tr] = Math.max(0, scr.rows[tr].items.filter((x) => x.t !== "today").length - 1); // land on the newest story, at the right end of the line (just before Today)
+    land(scr, st) { const tr = tlRowOf(scr); if (tr < 0) return; st.row = tr; st.cols[tr] = scr.rows[tr].items.length - 1; // land on the newest story, at the right end of the line
       if (FIRST.greet) { st.row = 0; st.cols[0] = 0; } }, // first use: on the one button ("Watch while you wait"), so OK plays straight away
     copyTop: () => (FIRST.t0 && TLV.arrpos === "title" && arrHtml() ? arrBox() : ""), // option: the arriving status above the title
     // First use: the newest story plays behind "Welcome, Lisa." until you move to another story (or leave Home)

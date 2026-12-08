@@ -1194,13 +1194,3 @@ body.bare .viewport { left: 0 !important; }
 
 /* ---------- 7 Dec (client): from the title card to the first photo, a soft crossfade with a slight zoom (stories, memories, moments) ---------- */
 .pl-handoff { position: absolute; inset: 0; z-index: 40; pointer-events: none; transform-origin: 50% 50%; } /* the fades are script animations (handoff in app.js) */
-/* 8 Dec (May): the Today card, always last on the timeline: a small code and "Send photos to this TV"; a ring for its dot */
-.tlhome .row-timeline.look-playdepth .tl-thumb.tl-today { display: flex; align-items: center; gap: 18px; padding: 0 20px; background: rgba(40,28,52,.92);
-  border: 2px dashed rgba(255,255,255,.42); }
-.tl-today .tl-tqr { flex: none; width: 104px; height: 104px; border-radius: 12px; overflow: hidden; background: #fff; }
-.tl-today .tl-tqr img { width: 100%; height: 100%; display: block; transform: scale(1.19); }
-.tl-today .tl-tcopy { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.tl-today .tl-tcopy b { font: 700 30px/34px Outfit, sans-serif; color: #fff; }
-.tl-today .tl-tcopy span { font: 500 20px/26px Outfit, sans-serif; color: rgba(255,255,255,.75); }
-.tl-today-slot .tl-dot { background: transparent; box-shadow: inset 0 0 0 3px #fff; }
-.tl-today-slot .tl-thumb.is-focus + .tl-dot { background: transparent; box-shadow: inset 0 0 0 4px var(--pink), 0 0 0 6px rgba(246,58,144,.28); }
