@@ -1134,7 +1134,7 @@
     // 8 Dec (Ed: browse places more easily): the Places memories first, then a rail of stories for each country, the most
     // recent country first, its flag beside its name
     if (f === "places") {
-      const placed = ss.filter((s) => countryOf(s.place)).reverse(), lands = [...new Set(placed.map((s) => PLACE_IN[s.place]))];
+      const placed = ss.filter((s) => countryOf(s.place)), lands = [...new Set(placed.map((s) => PLACE_IN[s.place]))];
       return [R("Places", memIds("place").map((id) => Object.assign(MM(id), { flag: true })), "made by TeaTime")].concat(lands.map((k) => {
         const list = placed.filter((s) => PLACE_IN[s.place] === k);
         return R('<img class="flag" src="' + A(COUNTRY[k].flag) + '" alt="">' + COUNTRY[k].name, list.map((s) => Object.assign(ST(s.id), { flag: true })), list.length + (list.length === 1 ? " story" : " stories"));
