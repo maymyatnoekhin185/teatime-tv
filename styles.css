@@ -354,9 +354,8 @@ body.panel-hidden .viewport { left: 0; }
 .kind-door { background: var(--dark-glass); border: 2px solid rgba(255,255,255,.3); backdrop-filter: blur(20px); }
 /* the country's flag, drawn small (assets/flag-*.svg)  */
 .flag { flex: none; width: 36px; height: 18px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(255,255,255,.35); object-fit: cover; }
-/* 8 Dec (May): Show → Places has country chips (All · Australia · New Zealand), each with its flag; a story's place shows its
+/* 8 Dec (May): a story's place shows its
    country and flag in the hero and on the title card ("Queenstown, New Zealand"), the flag waving in as it plays. */
-.show-chip .flag { width: 40px; height: 20px; margin: 0 12px -2px 0; vertical-align: 0; }
 .in-land { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
 .in-land .flag { width: 40px; height: 20px; }
 .pl-title .in-land .flag { width: 52px; height: 26px; transform-origin: left center; animation: flag-in 1.4s .5s var(--ease) both; }

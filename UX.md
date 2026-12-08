@@ -103,7 +103,7 @@ Ed: tell the Places rail apart with the national flag of the country where the p
 - **Chosen (8 Dec, May): the cards stay clean, and the country lives in the story.** Every story with a place carries its country (from the photos' location):
   - **In the hero:** moving onto a story or a Places memory (on the timeline or in a rail), the quiet line under the title says where, with the flag: "🇳🇿 Queenstown, New Zealand" (it was the place alone). Big and readable from the sofa, and nothing on the photos.
   - **When it plays:** the story's or the memory's title card says it too, and the flag waves in (turns in from the side and settles) before the first photo.
-  - **Country chips (Show → Places):** a second row of chips under Show: **Country** All · 🇦🇺 Australia · 🇳🇿 New Zealand (the countries the family's stories are from, the most recent first; only when there's more than one). A chip filters the two Places rails (Stories with a place, Places). Choosing another Show chip resets it to All. **No rail per country** (May: the country rails tried earlier the same day are gone).
+  - **No country chips and no rail per country** (8 Dec, May: both tried the same day and removed). Show → Places stays as it was: Stories with a place, then Places.
 - **Demo:** a family trip to Queenstown, New Zealand, in April 2026 (a story and a Places memory; placeholder photos repeat), so there's more than one country. The flags are drawn as small SVGs in `assets/` (`flag-au.svg`, `flag-nz.svg`), not emoji, which don't show on every TV.
 
 ## Viewer
