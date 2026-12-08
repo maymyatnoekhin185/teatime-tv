@@ -1194,3 +1194,35 @@ body.bare .viewport { left: 0 !important; }
 
 /* ---------- 7 Dec (client): from the title card to the first photo, a soft crossfade with a slight zoom (stories, memories, moments) ---------- */
 .pl-handoff { position: absolute; inset: 0; z-index: 40; pointer-events: none; transform-origin: 50% 50%; } /* the fades are script animations (handoff in app.js) */
+/* 8 Dec (May): only one story is its own state, not a timeline (Design options → Stories → One → Look). Same height as the
+   timeline row, so everything under it stays put. */
+.tlhome .row-timeline.is-one { height: 330px; display: flex; justify-content: center; align-items: flex-start; }
+.is-one .one-note { margin: 22px 0 0; text-align: center; font: 500 28px/34px Outfit, sans-serif; color: rgba(255,255,255,.72); }
+/* Calendar: three small months, Monday first; days faint; the story's day is its photo */
+.one-cal { display: flex; gap: 64px; padding: 16px 40px 14px; border-radius: 28px; background: rgba(20,14,28,.78); border: 2px solid rgba(255,255,255,.1); backdrop-filter: blur(12px); }
+.cal-month p { margin: 0 0 6px; font: 600 26px/30px Outfit, sans-serif; color: rgba(255,255,255,.55); }
+.cal-month.is-on p { color: #ff7ab8; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 46px); grid-auto-rows: 29px; gap: 2px; }
+.cal-grid u, .cal-grid i { display: grid; place-items: center; font: 500 19px/1 Outfit, sans-serif; font-style: normal; text-decoration: none; color: rgba(255,255,255,.42); }
+.cal-grid u { color: rgba(255,255,255,.5); font-weight: 600; font-size: 17px; }
+.cal-day { position: relative; z-index: 2; display: grid; place-items: end start; border-radius: 9px; background: center/cover no-repeat; box-shadow: 0 0 0 3px var(--pink);
+  transform: scale(1.5); transition: transform .25s var(--ease), box-shadow .2s; }
+.cal-day b { margin: 0 0 2px 4px; font: 700 15px/1 Outfit, sans-serif; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.9); }
+.cal-day.is-focus { transform: scale(2.2); box-shadow: 0 0 0 2px #fff, 0 10px 30px rgba(0,0,0,.6), var(--glow); z-index: 3; }
+/* Spotlight: one panel, no line */
+.one-spot { display: flex; flex-direction: column; align-items: center; padding-top: 40px; }
+.spot-panel { display: flex; align-items: center; gap: 36px; padding: 22px 40px 22px 26px; border-radius: 999px; background: rgba(26,18,34,.72);
+  border: 2px solid rgba(255,255,255,.18); backdrop-filter: blur(10px); transition: transform .2s var(--ease), box-shadow .2s, border-color .2s; }
+.spot-panel.is-focus { transform: scale(1.04); border-color: #fff; box-shadow: var(--glow); }
+.spot-play { display: inline-flex; align-items: center; gap: 12px; padding: 14px 30px; border-radius: 999px; background: #fff; color: #1a1222; font: 600 32px/36px Outfit, sans-serif; }
+.spot-play img { filter: brightness(0); }
+.spot-meta { font: 500 30px/36px Outfit, sans-serif; color: rgba(255,255,255,.85); white-space: nowrap; }
+.spot-dots { display: flex; gap: 10px; }
+.spot-dots i { width: 14px; height: 14px; border-radius: 50%; background: rgba(255,255,255,.3); transition: background .3s, transform .3s; }
+.spot-dots i.on { background: var(--pink); transform: scale(1.2); }
+/* Frame: one big framed print */
+.one-frame { display: flex; flex-direction: column; align-items: center; }
+.frame-print { padding: 14px 14px 14px; background: #f4efe6; border-radius: 6px; box-shadow: 0 24px 50px rgba(0,0,0,.6); transform: rotate(-1.5deg);
+  transition: transform .25s var(--ease), box-shadow .2s; }
+.frame-photo { width: 330px; height: 206px; background: center/cover no-repeat; border-radius: 2px; }
+.frame-print.is-focus { transform: rotate(0) scale(1.05); box-shadow: 0 30px 60px rgba(0,0,0,.65), var(--glow); }

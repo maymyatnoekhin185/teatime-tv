@@ -50,7 +50,10 @@ The first upload covers the last 3 months, and the timeline has to work the same
 - **One card and one dot per story.** A story is everything taken on the same day (and place), so 30 photos from 3 days make 3 cards; 5 photos from one afternoon make 1 card. The greeting counts photos, not cards.
 - A marker for the year shows on the line only where the year changes; the pinned year names the start.
 
-**One story on its own: still open** (8 Dec, May). For now the one-story case is the usual timeline with one card.
+**One story is its own state, not a timeline** (8 Dec, May: "show only one story case in another unique UI"). The rule for the engineers: **1 story → this state; 2 or more → the timeline.** In this state the Months · Years switch hides (nothing to switch), there's one thing to pick, and OK plays the story; the words above and the photos behind are the story's, as on the timeline. Three looks to compare (Design options → **Look**, `?onelook=`; shows while Stories is One):
+- **Calendar** (`calendar`, the default): September, October and November as three small calendars on a dark panel (weeks start on Monday, days faint). 25 October is the story's photo with a pink ring, the one thing to pick (it grows when picked). It shows we looked at all 3 months and this is the day there is, without words; with a few stories, each day with photos would light up the same way.
+- **Spotlight** (`spotlight`): no line yet. One pill-shaped panel: **Play Story**, "5 photos · From Sarah and Ed · 25 October", and a dot for each photo that follows the photo behind. Under it: "Your timeline starts here. More stories line up as your family shares."
+- **Frame** (`frame`): one big framed print, slightly tilted like a photo on the mantel (it straightens when picked), and under it "Your first story. More arrive as your family shares."
 
 Tried and removed:
 - **A Today card** at the end of the line in both cases (a small code, "Send photos to this TV"; OK opened the code big): May didn't like a QR card on the timeline.
