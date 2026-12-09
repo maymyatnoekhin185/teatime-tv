@@ -309,9 +309,6 @@
   // name behind, pinned year, Depth lift), only styled: the card a framed print, the 3 months spread out, nothing on the
   // empty months. Years: the same card on its year. tlOne() marks the row "is-one".
   TLV.few = pick("few", "tlfew", "off", ["off", "one"]);
-  // How the opening ends (client, 8 Dec: "less explosive, more like butterflies fluttering/flying away", to compare):
-  // burst = the logo bursts into butterflies (2 Dec); flutter = they lift off the logo one by one and drift away, slower and softer
-  TLV.fly = pick("fly", "openfly", "burst", ["burst", "flutter"]);
   const fewOn = () => TLV.few !== "off";
   const tlOne = () => tlAll().length === 1; // the whole timeline (not just what has arrived) is one story
   Object.defineProperty(FIRST, "total", { get: () => (fewOn() ? 5 : 100) });
@@ -478,12 +475,11 @@
       const next = paired ? "home" : "connect";
       const run = window.TeaTimeOpening.mount($(".op-host", stage), { scale: OPEN.scale }), brand = run.brand;
       if (FRAME != null) { // the storyboard: draw this one moment and stop
-        if (FRAME < OPEN.burst) { run.seek(FRAME); if (FRAME >= OPEN.charge && TLV.fly !== "flutter") brand.classList.add("is-charge"); return; }
+        if (FRAME < OPEN.burst) { run.seek(FRAME); if (FRAME >= OPEN.charge) brand.classList.add("is-charge"); return; }
         run.seek(window.TeaTimeOpening.END);
-        return (TLV.fly === "flutter" ? flutterFlight : logoFlight)(next, FRAME - OPEN.burst);
+        return logoFlight(next, FRAME - OPEN.burst);
       }
       if (reduceMotion) { run.seek(window.TeaTimeOpening.END); this.t = setTimeout(() => go(next, true), 2400); return; } // no motion and no burst: the logo and the name, then Home
-      if (TLV.fly === "flutter") { this.t2 = setTimeout(() => flutterFlight(next), OPEN.burst * 1000); return; }
       this.t = setTimeout(() => brand.classList.add("is-charge"), OPEN.charge * 1000);
       this.t2 = setTimeout(() => logoFlight(next), OPEN.burst * 1000);
     },
@@ -549,85 +545,6 @@
       if (t >= swapAt) { showHome(); $(".bfly-veil", layer).style.cssText = "transition:none;opacity:" + Math.max(0, 1 - (t - swapAt) / 900); }
       freezeAnims(layer, at); draw(t);
       $$(".lb-flap", layer).forEach((el) => el.getAnimations().forEach((a) => (a.currentTime = rnd(0, 60)))); // wings caught mostly open, each a little different
-      return;
-    }
-    const t0 = performance.now();
-    let swapped = false;
-    const tick = (now) => {
-      const t = now - t0;
-      if (!swapped && !layer.isConnected) return; // a key skipped the opening
-      if (!swapped && t > swapAt) { swapped = true; showHome(); }
-      if (draw(t) && layer.isConnected) requestAnimationFrame(tick); else layer.remove();
-    };
-    requestAnimationFrame(tick);
-  }
-
-  // The softer ending (client, 8 Dec), to compare with the burst: no flash, no swell, no shower of sparkles. The logo fades
-  // gently while small TeaTime logos lift off it one after another (over about 1.2 s), beating their wings slowly, and drift
-  // up and away on wandering paths, each bobbing and swaying like a real butterfly; a few soft sparkles linger behind them.
-  // Home fades in behind them (more slowly than after the burst); the last one leaves at about 4 s after it starts.
-  // at: seconds since it started, for a storyboard frame (draw once, no animation)
-  const FLUTTER = { flies: 14, sparks: 10, swap: 0.9 };
-  function flutterFlight(next, at) {
-    const frame = at != null, rnd0 = seeded(11), rnd = (a, b) => a + rnd0() * (b - a);
-    const brand = $(".op-brand", stage), img = brand && $(".op-logo", brand);
-    const sr = stage.getBoundingClientRect(), sc = sr.width / 1920 || 1;
-    const ir = img ? img.getBoundingClientRect() : null;
-    const ox = ir ? (ir.left + ir.width / 2 - sr.left) / sc : 960, oy = ir ? (ir.top + ir.height / 2 - sr.top) / sc : 540;
-    if (brand) { // the logo and the name fade together where they are (the opening's own animations keep them in place)
-      brand.classList.add("is-flutter");
-      if (frame) brand.getAnimations().forEach((a) => { a.pause(); a.currentTime = at * 1000; });
-    }
-    const layer = document.createElement("div");
-    layer.className = "bfly is-soft";
-    const logo = '<img src="' + A("logo-emblem.svg") + '" alt="">';
-    layer.innerHTML = '<div class="bfly-veil">' + glows + "</div>" +
-      Array.from({ length: FLUTTER.sparks }, () => '<i class="bf-spark"></i>').join("") +
-      Array.from({ length: FLUTTER.flies }, () => '<div class="lb"><div class="lb-flap">' + logo + "</div></div>").join("");
-    stage.appendChild(layer);
-    const n = FLUTTER.flies;
-    // Mostly up and out (the way butterflies leave a flower), a few out to the sides; never straight down
-    const flies = $$(".lb", layer).map((el, i) => {
-      const ang = -Math.PI / 2 + ((i / (n - 1)) - 0.5) * Math.PI * 1.35 + rnd(-0.12, 0.12), dist = rnd(1250, 1600);
-      return { el, ang, x1: Math.cos(ang) * dist, y1: Math.sin(ang) * dist * 0.75 - 120, sx: rnd(-40, 40), sy: rnd(-30, 30),
-        s0: rnd(0.32, 0.42), s1: rnd(0.75, 1.2), delay: rnd(0, 1200), dur: rnd(2400, 3100),
-        wob: rnd(28, 55), bob: rnd(14, 26), fw: rnd(240, 330), ph: rnd(0, 6.28) };
-    });
-    flies.sort((a, b) => a.delay - b.delay);
-    flies.forEach((f) => { f.el.firstChild.style.setProperty("--beat", rnd(0.26, 0.36).toFixed(3) + "s"); f.el.firstChild.style.animationDelay = -rnd(0, 0.6).toFixed(2) + "s"; });
-    // The veil (the dark behind the opening) comes up slowly over the logo instead of covering it at once, then clears onto Home
-    const veil = $(".bfly-veil", layer), swapAt = FLUTTER.swap * 1000;
-    const sparks = $$(".bf-spark", layer).map((el) => ({ el, x1: rnd(-260, 260), y1: rnd(-320, -60), s0: rnd(0.4, 0.8), delay: rnd(200, 1400), dur: rnd(1800, 2600) }));
-    const draw = (t) => {
-      let alive = false;
-      veil.style.opacity = t < swapAt ? Math.min(1, t / swapAt) : Math.max(0, 1 - (t - swapAt) / 1800);
-      flies.forEach((f) => {
-        const k = Math.min(1, Math.max(0, (t - f.delay) / f.dur));
-        if (k < 1) alive = true;
-        const e = k * k * (3 - 2 * k) * 0.35 + k * k * 0.65; // lifts off slowly, then drifts away a little faster
-        // a soft curve out from the logo, wandering across it (side to side) and bobbing (up and down) as the wings beat
-        const tt = Math.max(0, t - f.delay);
-        let x = f.sx * (1 - e) + f.x1 * e + Math.sin(tt / f.fw + f.ph) * f.wob * Math.min(1, k * 4);
-        let y = f.sy * (1 - e) + f.y1 * e + Math.sin(tt / (f.fw * 0.55) + f.ph * 2) * f.bob * Math.min(1, k * 4);
-        const s = f.s0 + (f.s1 - f.s0) * Math.min(1, k * 1.4);
-        const rot = Math.cos(f.ang) * 14 + Math.sin(tt / f.fw + f.ph) * 10; // lean the way it goes, sway with the wander
-        f.el.style.transform = "translate(" + (ox + x).toFixed(1) + "px," + (oy + y).toFixed(1) + "px) rotate(" + rot.toFixed(1) + "deg) scale(" + s.toFixed(2) + ")";
-        f.el.style.opacity = t < f.delay ? 0 : k < 0.12 ? k / 0.12 : k > 0.72 ? (1 - k) / 0.28 : 1;
-      });
-      sparks.forEach((p) => {
-        const k = Math.min(1, Math.max(0, (t - p.delay) / p.dur));
-        if (k < 1) alive = true;
-        const e = 1 - (1 - k) * (1 - k);
-        p.el.style.transform = "translate(" + (ox + p.x1 * e).toFixed(1) + "px," + (oy + p.y1 * e).toFixed(1) + "px) scale(" + (p.s0 * (1 - k * 0.5)).toFixed(2) + ")";
-        p.el.style.opacity = t < p.delay ? 0 : Math.sin(k * Math.PI) * 0.7;
-      });
-      return alive;
-    };
-    const showHome = () => { go(next, true); stage.appendChild(layer); };
-    if (frame) {
-      const t = at * 1000;
-      if (t >= swapAt) showHome();
-      freezeAnims(layer, at); draw(t);
       return;
     }
     const t0 = performance.now();
@@ -2967,7 +2884,7 @@
   setInterval(() => $$("[data-clock]", stage).forEach((el) => (el.textContent = timeLabel(new Date()) + DOT + TV.name)), 10000);
 
   /* ================= Review panel ================= */
-  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.play !== "into" ? "play=" + TLV.play : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : "", fewOn() ? "few=one" : "", TLV.fly !== "burst" ? "fly=" + TLV.fly : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
+  const syncUrl = () => { const p = [isCare() ? "tv=care" : "", TLV.play !== "into" ? "play=" + TLV.play : "", TLV.arrpos !== "title" ? "arr=" + TLV.arrpos : "", fewOn() ? "few=one" : ""].filter(Boolean).join("&"); history.replaceState(null, "", location.pathname + (p ? "?" + p : "") + location.hash); }; // a copied link opens the same options
   // This TV: two side-by-side buttons, Home (Lisa's TV) and Care Home (Margaret's TV)
   const tvSeg = $("#tvkind");
   const showTv = () => $$("#tvkind [data-tv]").forEach((b) => { const on = b.dataset.tv === TV.kind; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); });
@@ -2993,9 +2910,6 @@
     { key: "few", store: "tlfew", title: "Stories in the last 3 months (May, 8 Dec)", to: "arriving", items: [
       ["off", "Lots of stories", "The usual first use: 100 photos, many stories over the 3 months.", "Lots"],
       ["one", "Only one story", "5 photos from one afternoon (Lily’s 6th birthday, 25 Oct), nothing else in the 3 months. One story is its own state, not a timeline: one framed print with its month and year.", "One"]] },
-    { key: "fly", store: "openfly", title: "How the opening ends (client, 8 Dec)", to: "splash", items: [
-      ["burst", "Burst", "The logo swells, then bursts with a flash into butterflies that fly out all round, with a shower of sparkles (2 Dec).", "Burst"],
-      ["flutter", "Flutter away", "Softer: no flash. The butterflies lift off the logo one by one, beat their wings slowly and drift up and away on wandering paths; Home fades in behind them.", "Flutter"]] },
   ]); // 8 Dec (May): the Places flag badge and background removed (neither liked). 8 Dec (May): the year on the timeline chosen (Pinned left), its switch removed. 7 Dec (May): story timing chosen (8 s / 15 s), its switches removed. 3 Dec (May): the Timeline look option is gone (Playhead + Depth is the timeline), and Prints is hidden for now
   const optsEl = $("#opts"), optsPanel = $("#optsPanel");
   // 30 Nov: the pill shows one small button per group (what's picked now). A button opens just that group above it;
@@ -3009,7 +2923,7 @@
         g.items.map(([v, name, sub, short]) => '<button type="button" class="opts-chip" role="radio" title="' + esc(name + ": " + sub) + '" aria-checked="' + (TLV[g.key] === v) + '" data-opt="' + g.key + '" data-v="' + v + '">' + (short || name) + "</button>").join("") +
         '</div><p class="opts-desc">' + on[2] + "</p>"; }).join("");
     $("#optsNow").innerHTML = OPTS.filter((g) => !g.when || g.when()).map((g) => { const on = g.items.find(([v]) => v === TLV[g.key]) || g.items[0];
-      const label = g.key === "photo" ? "Photo: " + on[3] : g.key === "collage" ? "Collage: " + on[3] : g.key === "look" ? "Timeline look" : g.key === "play" ? "Story: " + on[3] : g.key === "few" ? "Stories: " + on[3] : g.key === "fly" ? "Opening: " + on[3] : on[3] || on[1]; // the first button names its group (the looks are less obvious than the rest)
+      const label = g.key === "photo" ? "Photo: " + on[3] : g.key === "collage" ? "Collage: " + on[3] : g.key === "look" ? "Timeline look" : g.key === "play" ? "Story: " + on[3] : g.key === "few" ? "Stories: " + on[3] : on[3] || on[1]; // the first button names its group (the looks are less obvious than the rest)
       return '<button type="button" class="opts-pick" data-group="' + g.key + '" aria-pressed="' + (!optsPanel.hidden && optsOnly === g.key) + '" title="' + esc(g.title + ": " + on[1]) + '">' + label + "</button>"; }).join("");
   }
   const showOpts = (on, only = null) => { if (!optsEl) return; optsOnly = on ? only : null; optsPanel.hidden = !on; optsEl.classList.toggle("is-open", on); drawOpts(); };

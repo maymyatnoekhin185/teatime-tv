@@ -750,12 +750,6 @@ body.panel-hidden .viewport { left: 0; }
 .bfly-bloom { position: absolute; width: 560px; height: 560px; margin: -280px 0 0 -280px; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, rgba(255,255,255,.95) 0 8%, rgba(246,58,144,.55) 30%, rgba(97,0,165,.25) 52%, rgba(97,0,165,0) 70%); animation: bf-bloom .9s ease-out both; }
 @keyframes bf-bloom { from { transform: scale(.2); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
-/* 8 Dec, the softer ending (client): the logo and the name fade gently as the butterflies lift off; Home fades in more slowly */
-.op-brand.is-flutter { animation: brand-soft 1s ease-in-out forwards; } /* the group, so the opening's own animations on the logo stay */
-@keyframes brand-soft { from { opacity: 1; } to { opacity: 0; } }
-.bfly.is-soft .bfly-veil { transition: none; opacity: 0; } /* the script fades it up over the logo, then away onto Home */
-.bfly.is-soft .lb-flap { animation-timing-function: cubic-bezier(.45,0,.55,1); }
-.bfly.is-soft .lb-flap img { filter: drop-shadow(0 0 8px rgba(246,58,144,.4)); }
 
 /* ?bare: just the TV, filling the window (the review page shows frames of the prototype this way) */
 body.bare .review, body.bare .review-show, body.bare .opts { display: none !important; }
