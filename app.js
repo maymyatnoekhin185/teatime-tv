@@ -647,7 +647,7 @@
     html: () =>
       '<div class="scr">' + glows + topbarCompact +
       '<div class="qr-card connect-qr"><img src="' + A("qr-card.svg") + '" alt="QR code to connect this TV"></div>' +
-      '<div class="setup-copy" style="width:1000px;gap:56px">' +
+      '<div class="setup-copy" style="width:1000px;gap:56px;top:0;height:1080px">' + // 9 Dec (May): centred on the whole screen, not the space under the top bar
       '<div><div class="t-hero" style="width:860px">Put your <span class="pink">family</span><br>on this TV.</div>' +
       '<p class="t-body muted" style="width:860px;font-size:36px;line-height:48px;margin:28px 0 0">Scan the code with your phone camera. Photos and videos from everyone will arrive here.</p></div>' +
       '<div><span class="btn btn-next" data-f data-act="code" id="first">Enter a Code from Family' + chevR + "</span></div></div></div>",
