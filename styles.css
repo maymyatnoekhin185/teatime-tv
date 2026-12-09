@@ -508,7 +508,7 @@ body.panel-hidden .viewport { left: 0; }
 .player .v-pctrls { transition: opacity .4s; }
 
 /* Connect (19 Nov): QR first */
-.connect-qr { left: 1140px; top: 200px; width: 640px; height: 640px; border-radius: 40px; }
+.connect-qr { left: 1140px; top: 292px; width: 640px; height: 640px; border-radius: 40px; } /* 9 Dec: centred on the words beside it (y 612, the middle of the space under the top bar) */
 /* 8 Dec: qr-card.svg is cropped to the white card itself (its viewBox), so the code sits in the middle and no dark edge shows */
 .v-caption { margin-top: 24px; width: 1320px; font: 400 32px/46px Rubik, sans-serif; text-wrap: pretty; }
 .v-caption.is-long { font-size: 29px; line-height: 41px; }
