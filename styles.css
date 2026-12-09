@@ -156,6 +156,8 @@ body.panel-hidden .viewport { left: 0; }
 .btn.is-focus { border-width: 3px; padding: 19px 35px 19px 31px; }
 .btn.primary.is-focus { padding: 20px 36px 20px 32px; }
 .btn.is-dim { opacity: .55; }
+.btn.btn-next { padding: 20px 32px 20px 36px; } /* the chevron sits after the words (8 Dec) */
+.btn.btn-next.is-focus { padding: 19px 31px 19px 35px; }
 .btn-row { display: flex; gap: 12px; }
 
 /* ---------- Setup screens ---------- */
@@ -507,7 +509,7 @@ body.panel-hidden .viewport { left: 0; }
 
 /* Connect (19 Nov): QR first */
 .connect-qr { left: 1140px; top: 200px; width: 640px; height: 640px; border-radius: 40px; }
-.connect-qr img { transform: scale(1.19); } /* the exported SVG has a dark frame round the white card; crop to the card */
+/* 8 Dec: qr-card.svg is cropped to the white card itself (its viewBox), so the code sits in the middle and no dark edge shows */
 .v-caption { margin-top: 24px; width: 1320px; font: 400 32px/46px Rubik, sans-serif; text-wrap: pretty; }
 .v-caption.is-long { font-size: 29px; line-height: 41px; }
 .v-ptext { top: auto; bottom: 200px; width: 820px; }
@@ -748,6 +750,12 @@ body.panel-hidden .viewport { left: 0; }
 .bfly-bloom { position: absolute; width: 560px; height: 560px; margin: -280px 0 0 -280px; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, rgba(255,255,255,.95) 0 8%, rgba(246,58,144,.55) 30%, rgba(97,0,165,.25) 52%, rgba(97,0,165,0) 70%); animation: bf-bloom .9s ease-out both; }
 @keyframes bf-bloom { from { transform: scale(.2); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
+/* 8 Dec, the softer ending (client): the logo and the name fade gently as the butterflies lift off; Home fades in more slowly */
+.op-brand.is-flutter { animation: brand-soft 1s ease-in-out forwards; } /* the group, so the opening's own animations on the logo stay */
+@keyframes brand-soft { from { opacity: 1; } to { opacity: 0; } }
+.bfly.is-soft .bfly-veil { transition: none; opacity: 0; } /* the script fades it up over the logo, then away onto Home */
+.bfly.is-soft .lb-flap { animation-timing-function: cubic-bezier(.45,0,.55,1); }
+.bfly.is-soft .lb-flap img { filter: drop-shadow(0 0 8px rgba(246,58,144,.4)); }
 
 /* ?bare: just the TV, filling the window (the review page shows frames of the prototype this way) */
 body.bare .review, body.bare .review-show, body.bare .opts { display: none !important; }

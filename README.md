@@ -49,7 +49,7 @@ For example: https://maymyatnoekhin185.github.io/teatime-tv/?tv=care#home
 
 ## What's in it
 
-- **Connecting a TV:** QR first ("Scan to send photos to this TV"), or **Got a code from family?** with a 4-digit code sent from the phone.
+- **Connecting a TV:** QR first ("Put your family on this TV."), or **Enter a Code from Family** with a 4-digit code sent from the phone.
 - **Home = the family timeline:** one line through the family’s year with a story per event, and shared stories in pink. The focused story plays itself behind the text, its caption typed out. Watch a story, or Play the timeline from the start; photos that aren't landscapes pair up in twos and threes (Ed's p13). Photos change with a mix of transitions, each where it fits: Push, Zoom through and Doors take turns as the story changes; Iris when the next person's photos start; Blinds for photos side by side; Fade between one person's photos. Below it, Show chips (People, Years, Events, Places, This time last year, Favourites) and the rails. The profile chip opens This TV.
 - **Viewer:** photos and **real videos** in every shape (16:9, 4:3, 3:2, square, 3:4, 9:16, panorama), each shown whole, never cropped. Captions up to 250 characters are shown in full, with time to read them.
 - **Memories:** People, Events, Places and "Looking back" (A year ago, Story, Month). Memory channels were removed on 1 Dec; Live replaces them (while you choose to watch, the family can send messages that show as a family chat on the right; Up reacts (❤️ 😂 😮 👏), Back hides it; This TV → Manage turns it off).
